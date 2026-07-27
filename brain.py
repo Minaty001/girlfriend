@@ -554,25 +554,49 @@ class Brain:
         return plan
 
     @staticmethod
-    def build_local_response(text, analysis, intent, state):
-        """Build a response from local pools"""
+    def build_local_response(text, analysis, intent, state=None, chat_history=None):
+        """Build a response from local pools with context awareness.
+
+        Tracks recently used responses from chat_history to avoid repetition
+        and replaces {name} placeholders when possible.
+        """
+        if state is None:
+            state = {}
         gender = state.get("gender_mode", "girlfriend")
         mod = state.get("mod", "friendly")
 
         # Get pools for current gender mode
         gender_pools = R.get(gender, R["girlfriend"])
-        
+
         # Check mod-specific pools first
         pool = None
         if mod != "friendly" and mod in gender_pools:
             mod_pool = gender_pools[mod]
             pool = mod_pool.get(intent) or mod_pool.get("default")
-            
+
         if not pool:
             # Fallback to general pools for this gender
             pool = gender_pools.get(intent) or gender_pools.get("default")
 
-        selected = random.choice(pool)
+        # Track recently used responses to avoid repetition
+        used_recently = set()
+        if chat_history:
+            recent_entries = chat_history[-20:]
+            for entry in recent_entries:
+                if entry["role"] == "assistant" and entry["content"]:
+                    used_recently.add(entry["content"])
+
+        # Build a candidate list, excluding recently used responses
+        candidates = [r for r in pool if r not in used_recently]
+        if not candidates:
+            candidates = pool
+
+        selected = random.choice(candidates)
+
+        # Replace {name} placeholder if present
+        if "{name}" in selected:
+            name_to_use = state.get("user_name", "sweetie")
+            selected = selected.replace("{name}", name_to_use)
 
         # If question, occasionally add follow-up
         if analysis["is_question"] and random.random() < 0.3:
@@ -662,9 +686,9 @@ class Brain:
 
         selected = random.choice(candidates)
 
-        # Personalize with user name if available (fallback to generic term)
+        # Personalize with user name if available (fallback to state, then generic term)
         if "{name}" in selected:
-            name_to_use = user_name if user_name else "sweetie"
+            name_to_use = user_name if user_name else state.get("user_name", "sweetie")
             selected = selected.replace("{name}", name_to_use)
 
         # If question, occasionally add follow-up

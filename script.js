@@ -370,7 +370,7 @@ const App = () => {
   const [groqModel, setGroqModel] = useState(() => localStorage.getItem('groqModel') || 'mixtral-8x7b-32768');
 
   // OpenRouter state
-  const [apiProvider, setApiProvider] = useState(() => localStorage.getItem('apiProvider') || 'groq');
+  const [apiProvider, setApiProvider] = useState(() => localStorage.getItem('apiProvider') || 'opencode_zen');
   const [thinkingMode, setThinkingMode] = useState(() => localStorage.getItem('thinkingMode') === 'true');
   const [openrouterKey, setOpenrouterKey] = useState(() => localStorage.getItem('openrouterKey') || '');
   const [openrouterModel, setOpenrouterModel] = useState(() => localStorage.getItem('openrouterModel') || 'deepseek/deepseek-r1:free');
@@ -391,6 +391,9 @@ const App = () => {
   const [tempOpencodeZenModel, setTempOpencodeZenModel] = useState(opencodeZenModel);
   const [tempMode, setTempMode] = useState(mode);
   const [tempTheme, setTempTheme] = useState(theme);
+
+  // Track if API key warning was shown this session (to avoid repeat spam)
+  const [apiKeyWarningShown, setApiKeyWarningShown] = useState(false);
 
   // Memories log state
   const [memories, setMemories] = useState(["Hates Cilantro", "Birthday: Oct 14", "Loves Indie Rock", "Has a dog named Max"]);
@@ -702,7 +705,7 @@ const App = () => {
   const detectLocalIntent = text => {
     const t = text.toLowerCase();
     // Greeting (English + Hindi)
-    if (/hi|hey|hello|greet|sup|yo|hola|hai|namaste|namaskar/.test(t)) return 'greeting';
+    if (/\b(hi|hey|hello|greet|sup|yo|hola|hai|namaste|namaskar)\b/.test(t)) return 'greeting';
     // Farewell
     if (/bye|goodbye|see you|farewell|exit|quit|alvida|phir mil/.test(t)) return 'farewell';
     // Thanks
@@ -710,7 +713,7 @@ const App = () => {
     // How are you (English + abbreviation + Hindi)
     if (/how\s+(are|r)\s+(you|u|ya)|kaise\s+ho|kese\s+ho|kesi\s+ho|kya\s+haal|sab theek/.test(t)) return 'howareyou';
     // Name (English + abbreviation + Hindi)
-    if (/(your\s+name|who\s+(are|r)\s+(you|u|ya)|what\s+are\s+you|kaun\s+ho|kon\s+ho|aap\s+kaun|tum\s+kaun)/.test(t)) return 'name';
+    if (/(your\s+name|who\s+(are|r)\s+(you|u|ya)|what\s+(are|r)\s+(you|u|ya)|kaun\s+ho|kon\s+ho|aap\s+kaun|tum\s+kaun)/.test(t)) return 'name';
     // Love/affection
     if (/love|like you|care|adore|cute|beautiful|pyaar|mohabbat/.test(t)) return 'love';
     // Sad
@@ -735,7 +738,7 @@ const App = () => {
     } else {
       pool = genderPools[intent] || genderPools.default;
     }
-    const response = pool[Math.floor(Math.random() * pool.length)];
+    const response = pool[Math.floor(Math.random() * pool.length)].replace(/\{name\}/g, "darling");
     return {
       response,
       intent
@@ -888,6 +891,18 @@ const App = () => {
             }
           } catch (e) {
             console.warn("Backend failed, using local model.", e);
+            // Show API key warning once per session when LLM is unavailable
+            if (!apiKeyWarningShown) {
+              setApiKeyWarningShown(true);
+              const warningMsg = {
+                id: Date.now() + 999,
+                role: 'ai',
+                text: "⚠️ **LLM not available** — No API key configured. Go to Settings → Backend and add your API key, or get a **free key** at [opencode.ai/zen](https://opencode.ai/zen) to enable intelligent responses.",
+                type: 'text',
+                timestamp: new Date()
+              };
+              setMessages(prev => [...prev, warningMsg]);
+            }
             const {
               response,
               intent
@@ -896,7 +911,18 @@ const App = () => {
             updateLocalMetrics(intent);
           }
         } else {
-          // Local mode
+          // Local mode — show API warning once if no provider is configured
+          if (!apiKeyWarningShown && !groqKey && !openrouterKey && !opencodeZenKey) {
+            setApiKeyWarningShown(true);
+            const warningMsg = {
+              id: Date.now() + 999,
+              role: 'ai',
+              text: "⚠️ **Configure an API key** to enable intelligent AI responses. Go to Settings → Backend → API Provider and add your key, or get a **free key** at [opencode.ai/zen](https://opencode.ai/zen).",
+              type: 'text',
+              timestamp: new Date()
+            };
+            setMessages(prev => [...prev, warningMsg]);
+          }
           const {
             response,
             intent
@@ -1643,7 +1669,7 @@ const App = () => {
     name: "x",
     className: "w-5 h-5"
   }))), /*#__PURE__*/React.createElement("div", {
-    className: "space-y-4"
+    className: "space-y-4 overflow-y-auto max-h-[65vh] pr-1 custom-scroll"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     className: "text-xs font-semibold text-pastelPink-400 uppercase tracking-wider block mb-1.5"
   }, "Theme Settings"), /*#__PURE__*/React.createElement("div", {
@@ -1662,6 +1688,16 @@ const App = () => {
     className: "w-4 h-4"
   }), " Dark Mode"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     className: "text-xs font-semibold text-pastelPink-400 uppercase tracking-wider block mb-1.5"
+  }, "Gender Mode"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-2 gap-2 bg-pastelPink-100/50 dark:bg-plum-900/50 p-1 rounded-xl"
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => setCurrentGenderMode('girlfriend'),
+    className: `py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${currentGenderMode === 'girlfriend' ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' : 'text-pastelPink-400'}`
+  }, "\uD83D\uDC69 Girlfriend"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setCurrentGenderMode('boyfriend'),
+    className: `py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${currentGenderMode === 'boyfriend' ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' : 'text-pastelPink-400'}`
+  }, "\uD83D\uDC68 Boyfriend"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    className: "text-xs font-semibold text-pastelPink-400 uppercase tracking-wider block mb-1.5"
   }, "Personality Mod"), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-2 gap-2 pr-1"
   }, modSelectorItems.map(item => /*#__PURE__*/React.createElement("button", {
@@ -1671,11 +1707,11 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-base"
   }, item.emoji), /*#__PURE__*/React.createElement("div", {
-    className: "truncate"
+    className: "whitespace-normal"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-semibold"
   }, item.name), /*#__PURE__*/React.createElement("p", {
-    className: "text-[9px] opacity-75 truncate"
+    className: "text-[10px] opacity-75"
   }, item.desc)))))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     className: "text-xs font-semibold text-pastelPink-400 uppercase tracking-wider block mb-1.5"
   }, "Processing Engine"), /*#__PURE__*/React.createElement("div", {
@@ -1686,8 +1722,12 @@ const App = () => {
   }, "Local Engine"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setTempMode('backend'),
     className: `py-1.5 rounded-lg text-xs font-semibold transition-all ${tempMode === 'backend' ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' : 'text-pastelPink-400'}`
-  }, "FastAPI Server"))), tempMode === 'backend' && /*#__PURE__*/React.createElement("div", {
-    className: "space-y-3.5 p-3 rounded-2xl bg-pastelPink-100/30 dark:bg-plum-900/30 border border-pastelPink-200/40 dark:border-plum-800"
+  }, "FastAPI Server")), tempMode === 'local' && /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-1.5 text-[10px] text-yellow-600 dark:text-yellow-400 bg-yellow-100/50 dark:bg-yellow-900/30 px-2 py-1 rounded-lg mt-1"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse"
+  }), "Running in local mode \u2014 no server connection needed")), tempMode === 'backend' && /*#__PURE__*/React.createElement("div", {
+    className: "space-y-3.5 p-3 rounded-2xl bg-pastelPink-100/40 dark:bg-plum-900/40 border border-pastelPink-300/50 dark:border-plum-700"
   }, /*#__PURE__*/React.createElement("div", {
     className: "space-y-1"
   }, /*#__PURE__*/React.createElement("label", {
@@ -1709,10 +1749,15 @@ const App = () => {
   }, "Groq"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setTempApiProvider('openrouter'),
     className: `py-1.5 rounded-lg text-[10px] font-semibold transition-all ${tempApiProvider === 'openrouter' ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' : 'text-pastelPink-400'}`
-  }, "OpenRouter"), /*#__PURE__*/React.createElement("button", {
+  }, "Router"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setTempApiProvider('opencode_zen'),
     className: `py-1.5 rounded-lg text-[10px] font-semibold transition-all ${tempApiProvider === 'opencode_zen' ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' : 'text-pastelPink-400'}`
-  }, "Zen"))), tempApiProvider === 'groq' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, "Zen")), /*#__PURE__*/React.createElement("a", {
+    href: "https://opencode.ai/zen",
+    target: "_blank",
+    rel: "noopener noreferrer",
+    className: "text-[10px] text-pastelPink-400 hover:text-pastelPink-500 dark:text-purple-400 dark:hover:text-purple-300 underline underline-offset-2 inline-block mt-1"
+  }, "Get a free API key at opencode.ai/zen \u2192")), tempApiProvider === 'groq' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "space-y-1"
   }, /*#__PURE__*/React.createElement("label", {
     className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block"
@@ -1824,6 +1869,9 @@ const App = () => {
   }, "Enables step-by-step reasoning for complex conversations. Works with compatible models.")))), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-2 pt-2"
   }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => setShowSettingsModal(false),
+    className: "flex-1 py-2 rounded-xl border border-pastelPink-300 dark:border-plum-700 text-pastelPink-500 dark:text-plum-300 text-xs font-semibold hover:bg-pastelPink-50 dark:hover:bg-plum-900/50 active:scale-[0.98] transition-all"
+  }, "Cancel"), /*#__PURE__*/React.createElement("button", {
     onClick: saveSettings,
     className: "flex-1 py-2 rounded-xl bg-pastelPink-400 hover:bg-pastelPink-500 dark:bg-purple-600 text-white text-xs font-semibold shadow-sm active:scale-[0.98] transition-all"
   }, "Save configurations")))));

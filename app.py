@@ -46,7 +46,7 @@ OPENCODE_ZEN_API_URL = "https://opencode.ai/zen/v1/chat/completions"
 OPENCODE_ZEN_MODEL = os.environ.get("OPENCODE_ZEN_MODEL", "deepseek-v4-flash-free")
 
 # Default API provider: "groq", "openrouter", or "opencode_zen"
-DEFAULT_API_PROVIDER = os.environ.get("API_PROVIDER", "groq")
+DEFAULT_API_PROVIDER = os.environ.get("API_PROVIDER", "opencode_zen")
 
 # ─── Persistent Chat History ───────────────────────────────────
 CHAT_HISTORY_FILE = "chat_history.json"

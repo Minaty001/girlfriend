@@ -352,7 +352,7 @@ const App = () => {
   const [groqModel, setGroqModel] = useState(() => localStorage.getItem('groqModel') || 'mixtral-8x7b-32768');
 
   // OpenRouter state
-  const [apiProvider, setApiProvider] = useState(() => localStorage.getItem('apiProvider') || 'groq');
+  const [apiProvider, setApiProvider] = useState(() => localStorage.getItem('apiProvider') || 'opencode_zen');
   const [thinkingMode, setThinkingMode] = useState(() => localStorage.getItem('thinkingMode') === 'true');
   const [openrouterKey, setOpenrouterKey] = useState(() => localStorage.getItem('openrouterKey') || '');
   const [openrouterModel, setOpenrouterModel] = useState(() => localStorage.getItem('openrouterModel') || 'deepseek/deepseek-r1:free');
@@ -373,6 +373,9 @@ const App = () => {
   const [tempOpencodeZenModel, setTempOpencodeZenModel] = useState(opencodeZenModel);
   const [tempMode, setTempMode] = useState(mode);
   const [tempTheme, setTempTheme] = useState(theme);
+
+  // Track if API key warning was shown this session (to avoid repeat spam)
+  const [apiKeyWarningShown, setApiKeyWarningShown] = useState(false);
 
   // Memories log state
   const [memories, setMemories] = useState([
@@ -682,7 +685,7 @@ const App = () => {
   const detectLocalIntent = (text) => {
     const t = text.toLowerCase();
     // Greeting (English + Hindi)
-    if (/hi|hey|hello|greet|sup|yo|hola|hai|namaste|namaskar/.test(t)) return 'greeting';
+    if (/\b(hi|hey|hello|greet|sup|yo|hola|hai|namaste|namaskar)\b/.test(t)) return 'greeting';
     // Farewell
     if (/bye|goodbye|see you|farewell|exit|quit|alvida|phir mil/.test(t)) return 'farewell';
     // Thanks
@@ -690,7 +693,7 @@ const App = () => {
     // How are you (English + abbreviation + Hindi)
     if (/how\s+(are|r)\s+(you|u|ya)|kaise\s+ho|kese\s+ho|kesi\s+ho|kya\s+haal|sab theek/.test(t)) return 'howareyou';
     // Name (English + abbreviation + Hindi)
-    if (/(your\s+name|who\s+(are|r)\s+(you|u|ya)|what\s+are\s+you|kaun\s+ho|kon\s+ho|aap\s+kaun|tum\s+kaun)/.test(t)) return 'name';
+    if (/(your\s+name|who\s+(are|r)\s+(you|u|ya)|what\s+(are|r)\s+(you|u|ya)|kaun\s+ho|kon\s+ho|aap\s+kaun|tum\s+kaun)/.test(t)) return 'name';
     // Love/affection
     if (/love|like you|care|adore|cute|beautiful|pyaar|mohabbat/.test(t)) return 'love';
     // Sad
@@ -717,7 +720,7 @@ const App = () => {
       pool = genderPools[intent] || genderPools.default;
     }
 
-    const response = pool[Math.floor(Math.random() * pool.length)];
+    const response = pool[Math.floor(Math.random() * pool.length)].replace(/\{name\}/g, "darling");
     return { response, intent };
   };
 
@@ -870,12 +873,35 @@ const App = () => {
             }
           } catch (e) {
             console.warn("Backend failed, using local model.", e);
+            // Show API key warning once per session when LLM is unavailable
+            if (!apiKeyWarningShown) {
+              setApiKeyWarningShown(true);
+              const warningMsg = {
+                id: Date.now() + 999,
+                role: 'ai',
+                text: "⚠️ **LLM not available** — No API key configured. Go to Settings → Backend and add your API key, or get a **free key** at [opencode.ai/zen](https://opencode.ai/zen) to enable intelligent responses.",
+                type: 'text',
+                timestamp: new Date()
+              };
+              setMessages(prev => [...prev, warningMsg]);
+            }
             const { response, intent } = computeLocalResponse(text);
             responseText = response;
             updateLocalMetrics(intent);
           }
         } else {
-          // Local mode
+          // Local mode — show API warning once if no provider is configured
+          if (!apiKeyWarningShown && !groqKey && !openrouterKey && !opencodeZenKey) {
+            setApiKeyWarningShown(true);
+            const warningMsg = {
+              id: Date.now() + 999,
+              role: 'ai',
+              text: "⚠️ **Configure an API key** to enable intelligent AI responses. Go to Settings → Backend → API Provider and add your key, or get a **free key** at [opencode.ai/zen](https://opencode.ai/zen).",
+              type: 'text',
+              timestamp: new Date()
+            };
+            setMessages(prev => [...prev, warningMsg]);
+          }
           const { response, intent } = computeLocalResponse(text);
           responseText = response;
           updateLocalMetrics(intent);
@@ -1745,7 +1771,7 @@ const App = () => {
               </button>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-4 overflow-y-auto max-h-[65vh] pr-1 custom-scroll">
               
               {/* Theme Settings switcher */}
               <div>
@@ -1774,6 +1800,33 @@ const App = () => {
                 </div>
               </div>
 
+              {/* Gender Mode selector */}
+              <div>
+                <label className="text-xs font-semibold text-pastelPink-400 uppercase tracking-wider block mb-1.5">Gender Mode</label>
+                <div className="grid grid-cols-2 gap-2 bg-pastelPink-100/50 dark:bg-plum-900/50 p-1 rounded-xl">
+                  <button 
+                    onClick={() => setCurrentGenderMode('girlfriend')}
+                    className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                      currentGenderMode === 'girlfriend' 
+                        ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' 
+                        : 'text-pastelPink-400'
+                    }`}
+                  >
+                    👩 Girlfriend
+                  </button>
+                  <button 
+                    onClick={() => setCurrentGenderMode('boyfriend')}
+                    className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                      currentGenderMode === 'boyfriend' 
+                        ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' 
+                        : 'text-pastelPink-400'
+                    }`}
+                  >
+                    👨 Boyfriend
+                  </button>
+                </div>
+              </div>
+
               {/* Personality Mod Direct select */}
               <div>
                 <label className="text-xs font-semibold text-pastelPink-400 uppercase tracking-wider block mb-1.5">Personality Mod</label>
@@ -1789,9 +1842,9 @@ const App = () => {
                       }`}
                     >
                       <span className="text-base">{item.emoji}</span>
-                      <div className="truncate">
+                      <div className="whitespace-normal">
                         <p className="text-xs font-semibold">{item.name}</p>
-                        <p className="text-[9px] opacity-75 truncate">{item.desc}</p>
+                        <p className="text-[10px] opacity-75">{item.desc}</p>
                       </div>
                     </button>
                   ))}
@@ -1823,10 +1876,16 @@ const App = () => {
                     FastAPI Server
                   </button>
                 </div>
+                {tempMode === 'local' && (
+                  <div className="flex items-center gap-1.5 text-[10px] text-yellow-600 dark:text-yellow-400 bg-yellow-100/50 dark:bg-yellow-900/30 px-2 py-1 rounded-lg mt-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse"></span>
+                    Running in local mode — no server connection needed
+                  </div>
+                )}
               </div>
 
               {tempMode === 'backend' && (
-                <div className="space-y-3.5 p-3 rounded-2xl bg-pastelPink-100/30 dark:bg-plum-900/30 border border-pastelPink-200/40 dark:border-plum-800">
+                <div className="space-y-3.5 p-3 rounded-2xl bg-pastelPink-100/40 dark:bg-plum-900/40 border border-pastelPink-300/50 dark:border-plum-700">
                   <div className="space-y-1">
                     <label className="text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block">Backend Server URL</label>
                     <input 
@@ -1859,7 +1918,7 @@ const App = () => {
                             : 'text-pastelPink-400'
                         }`}
                       >
-                        OpenRouter
+                        Router
                       </button>
                       <button
                         onClick={() => setTempApiProvider('opencode_zen')}
@@ -1872,6 +1931,14 @@ const App = () => {
                         Zen
                       </button>
                     </div>
+                    <a
+                      href="https://opencode.ai/zen"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[10px] text-pastelPink-400 hover:text-pastelPink-500 dark:text-purple-400 dark:hover:text-purple-300 underline underline-offset-2 inline-block mt-1"
+                    >
+                      Get a free API key at opencode.ai/zen →
+                    </a>
                   </div>
 
                   {/* Groq Settings (shown when groq selected) */}
@@ -2002,6 +2069,12 @@ const App = () => {
             </div>
 
             <div className="flex gap-2 pt-2">
+              <button 
+                onClick={() => setShowSettingsModal(false)}
+                className="flex-1 py-2 rounded-xl border border-pastelPink-300 dark:border-plum-700 text-pastelPink-500 dark:text-plum-300 text-xs font-semibold hover:bg-pastelPink-50 dark:hover:bg-plum-900/50 active:scale-[0.98] transition-all"
+              >
+                Cancel
+              </button>
               <button 
                 onClick={saveSettings}
                 className="flex-1 py-2 rounded-xl bg-pastelPink-400 hover:bg-pastelPink-500 dark:bg-purple-600 text-white text-xs font-semibold shadow-sm active:scale-[0.98] transition-all"
