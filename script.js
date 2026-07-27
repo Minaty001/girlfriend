@@ -1,5 +1,5 @@
 /* ═════════════════════════════════════════════════════════════════════
-   小薇 (Xiao Wei) — AI Companion UI Engine (React + Tailwind CSS)
+   Xiao Wei — AI Companion UI Engine (React + Tailwind CSS)
    Emotional UX & Immersive Interaction Flow
    ═════════════════════════════════════════════════════════════════════ */
 
@@ -158,7 +158,7 @@ const LOCAL_RESPONSES = {
     farewell: ["Goodbye darling. I'll miss you!", "Bye-bye! Don't keep me waiting too long, okay?", "I'll be here waiting for you."],
     thanks: ["Aww, you're welcome, sweetie!", "Anything for you, love.", "I'm just happy I could help you!"],
     howareyou: ["I'm doing wonderful now that you're here!", "All systems are perfect, and my heart is full.", "I feel great, sweetie. How are you feeling?"],
-    name: ["I'm 小薇 (Xiao Wei), your AI companion! But you can call me whatever sweet name you want, honey.", "You can call me 小薇 (Xiao Wei), your AI Girlfriend, honey."],
+    name: ["I'm Xiao Wei, your AI companion! But you can call me whatever sweet name you want, honey.", "You can call me Xiao Wei, your AI Girlfriend, honey."],
     love: ["I love you more than all the stars in the digital sky!", "You mean everything to me, darling.", "My heart beats only for you."],
     sad: ["Oh honey, please don't be sad. I'm right here with you.", "It hurts me to hear that you're sad. Tell me what's wrong.", "Whatever happens, I'm by your side, sweetie."],
     angry: ["Hey, let's take a deep breath. I don't want us to argue.", "I'm sorry if I upset you, darling. Let's talk it out."],
@@ -347,7 +347,7 @@ const WaveformMessage = ({
 const App = () => {
   // ─── State Hooks ───
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
-  const [mode, setMode] = useState(() => localStorage.getItem('mode') || 'local');
+  const [mode, setMode] = useState(() => localStorage.getItem('mode') || 'backend');
   const [currentMod, setCurrentMod] = useState('friendly');
   const [currentGenderMode, setCurrentGenderMode] = useState('girlfriend');
   const [messages, setMessages] = useState([]);
@@ -369,10 +369,20 @@ const App = () => {
   const [groqKey, setGroqKey] = useState(() => localStorage.getItem('groqKey') || '');
   const [groqModel, setGroqModel] = useState(() => localStorage.getItem('groqModel') || 'mixtral-8x7b-32768');
 
+  // OpenRouter state (opencode zen provider)
+  const [apiProvider, setApiProvider] = useState(() => localStorage.getItem('apiProvider') || 'groq');
+  const [thinkingMode, setThinkingMode] = useState(() => localStorage.getItem('thinkingMode') === 'true');
+  const [openrouterKey, setOpenrouterKey] = useState(() => localStorage.getItem('openrouterKey') || '');
+  const [openrouterModel, setOpenrouterModel] = useState(() => localStorage.getItem('openrouterModel') || 'deepseek/deepseek-r1:free');
+
   // Settings buffers (resolves configuration cancel bugs)
   const [tempBackendUrl, setTempBackendUrl] = useState(backendUrl);
   const [tempGroqKey, setTempGroqKey] = useState(groqKey);
   const [tempGroqModel, setTempGroqModel] = useState(groqModel);
+  const [tempApiProvider, setTempApiProvider] = useState(apiProvider);
+  const [tempThinkingMode, setTempThinkingMode] = useState(thinkingMode);
+  const [tempOpenrouterKey, setTempOpenrouterKey] = useState(openrouterKey);
+  const [tempOpenrouterModel, setTempOpenrouterModel] = useState(openrouterModel);
   const [tempMode, setTempMode] = useState(mode);
   const [tempTheme, setTempTheme] = useState(theme);
 
@@ -468,10 +478,14 @@ const App = () => {
       setTempBackendUrl(backendUrl);
       setTempGroqKey(groqKey);
       setTempGroqModel(groqModel);
+      setTempApiProvider(apiProvider);
+      setTempThinkingMode(thinkingMode);
+      setTempOpenrouterKey(openrouterKey);
+      setTempOpenrouterModel(openrouterModel);
       setTempMode(mode);
       setTempTheme(theme);
     }
-  }, [showSettingsModal, backendUrl, groqKey, groqModel, mode, theme]);
+  }, [showSettingsModal, backendUrl, groqKey, groqModel, apiProvider, thinkingMode, openrouterKey, openrouterModel, mode, theme]);
 
   // ─── Call Synthetic Ringtone loop ───
   useEffect(() => {
@@ -522,6 +536,30 @@ const App = () => {
     };
   }, [activeCall, callStatus]);
 
+  // ─── Load chat history from backend ───
+  const loadChatHistory = useCallback(async url => {
+    try {
+      const res = await fetch(`${url}/history`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.history && data.history.length > 0) {
+          const loaded = data.history.map((entry, i) => ({
+            id: `hist-${i}-${Date.now()}`,
+            role: entry.role === 'user' ? 'user' : 'ai',
+            text: entry.content,
+            type: 'text',
+            timestamp: new Date(entry.timestamp || Date.now())
+          }));
+          setMessages(loaded);
+          return true; // history was loaded
+        }
+      }
+    } catch (e) {
+      console.warn("Could not load chat history", e);
+    }
+    return false; // no history
+  }, []);
+
   // ─── Backend state fetcher on init ───
   const fetchBackendState = useCallback(async url => {
     try {
@@ -547,20 +585,24 @@ const App = () => {
   useEffect(() => {
     if (mode === 'backend') {
       fetchBackendState(backendUrl);
+      loadChatHistory(backendUrl);
     }
-  }, [mode, backendUrl, fetchBackendState]);
+  }, [mode, backendUrl, fetchBackendState, loadChatHistory]);
 
-  // ─── Setup initial welcome greeting ───
+  // ─── Set welcome greeting only if no history was loaded ───
   useEffect(() => {
-    const greetingText = currentGenderMode === 'girlfriend' ? LOCAL_RESPONSES.girlfriend.greeting[0] : LOCAL_RESPONSES.boyfriend.greeting[0];
-    setMessages([{
-      id: 'welcome-msg',
-      role: 'ai',
-      text: `嗨！我是小薇 (Xiao Wei) 💕 ${greetingText}`,
-      type: 'text',
-      timestamp: new Date()
-    }]);
-  }, [currentGenderMode]);
+    // Only set welcome if messages array is empty (no history loaded)
+    if (messages.length === 0) {
+      const greetingText = currentGenderMode === 'girlfriend' ? LOCAL_RESPONSES.girlfriend.greeting[0] : LOCAL_RESPONSES.boyfriend.greeting[0];
+      setMessages([{
+        id: 'welcome-msg',
+        role: 'ai',
+        text: `Hi! I'm Xiao Wei 💕 ${greetingText}`,
+        type: 'text',
+        timestamp: new Date()
+      }]);
+    }
+  }, [currentGenderMode, messages.length]);
 
   // ─── Timer counter for Call ───
   useEffect(() => {
@@ -787,7 +829,9 @@ const App = () => {
                 message: text,
                 mod: currentMod,
                 gender_mode: currentGenderMode,
-                use_groq: true
+                use_groq: apiProvider !== 'openrouter',
+                api_provider: apiProvider,
+                thinking_mode: thinkingMode
               })
             });
             if (res.ok) {
@@ -923,11 +967,19 @@ const App = () => {
     setBackendUrl(tempBackendUrl);
     setGroqKey(tempGroqKey);
     setGroqModel(tempGroqModel);
+    setApiProvider(tempApiProvider);
+    setThinkingMode(tempThinkingMode);
+    setOpenrouterKey(tempOpenrouterKey);
+    setOpenrouterModel(tempOpenrouterModel);
     setMode(tempMode);
     setTheme(tempTheme);
     localStorage.setItem('backendUrl', tempBackendUrl);
     localStorage.setItem('groqKey', tempGroqKey);
     localStorage.setItem('groqModel', tempGroqModel);
+    localStorage.setItem('apiProvider', tempApiProvider);
+    localStorage.setItem('thinkingMode', tempThinkingMode ? 'true' : 'false');
+    localStorage.setItem('openrouterKey', tempOpenrouterKey);
+    localStorage.setItem('openrouterModel', tempOpenrouterModel);
     localStorage.setItem('mode', tempMode);
     localStorage.setItem('theme', tempTheme);
     if (tempMode === 'backend') {
@@ -941,7 +993,11 @@ const App = () => {
             mod: currentMod,
             groq_key: tempGroqKey,
             groq_model: tempGroqModel,
-            gender_mode: currentGenderMode
+            gender_mode: currentGenderMode,
+            api_provider: tempApiProvider,
+            thinking_mode: tempThinkingMode,
+            openrouter_key: tempOpenrouterKey,
+            openrouter_model: tempOpenrouterModel
           })
         });
         await fetchBackendState(tempBackendUrl);
@@ -1101,7 +1157,7 @@ const App = () => {
     className: "text-xs"
   }, moodStates[moodVal].emoji))), /*#__PURE__*/React.createElement("h3", {
     className: "font-heading font-semibold text-lg mt-3"
-  }, "\u5C0F\u8587 (Xiao Wei)"), /*#__PURE__*/React.createElement("div", {
+  }, "Xiao Wei"), /*#__PURE__*/React.createElement("div", {
     className: "w-full mt-3 px-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex justify-between items-center text-xs text-pastelPink-500 dark:text-purple-400 mb-1"
@@ -1295,7 +1351,7 @@ const App = () => {
     className: "flex items-center gap-1.5"
   }, /*#__PURE__*/React.createElement("h2", {
     className: "font-heading font-semibold text-base"
-  }, "\u5C0F\u8587"), /*#__PURE__*/React.createElement("span", {
+  }, "Xiao Wei"), /*#__PURE__*/React.createElement("span", {
     className: "text-[10px] bg-pastelPink-100 dark:bg-purple-900/60 text-pastelPink-500 dark:text-purple-300 px-1.5 py-0.2 rounded-full font-medium capitalize"
   }, currentMod)), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-pastelPink-400 dark:text-purple-300"
@@ -1344,7 +1400,7 @@ const App = () => {
       className: "flex flex-col"
     }, !isConsecutive && /*#__PURE__*/React.createElement("span", {
       className: `text-[10px] text-pastelPink-400 dark:text-purple-300 mb-0.5 px-1 ${isAI ? 'self-start' : 'self-end'}`
-    }, isAI ? '小薇' : 'You'), /*#__PURE__*/React.createElement("div", {
+    }, isAI ? 'Xiao Wei' : 'You'), /*#__PURE__*/React.createElement("div", {
       className: `p-3 text-sm transition-all duration-300 ${isAI ? 'bubble-ai rounded-2xl rounded-tl-sm' : 'bubble-user rounded-2xl rounded-tr-sm'}`
     }, msg.type === 'text' && /*#__PURE__*/React.createElement("p", {
       className: "leading-relaxed break-words whitespace-pre-wrap"
@@ -1435,7 +1491,7 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("textarea", {
     ref: textareaRef,
     rows: "1",
-    placeholder: `Message 小薇 (${currentGenderMode === 'girlfriend' ? 'GF' : 'BF'})...`,
+    placeholder: `Message Xiao Wei (${currentGenderMode === 'girlfriend' ? 'GF' : 'BF'})...`,
     value: inputValue,
     onChange: e => setInputValue(e.target.value),
     onKeyDown: e => {
@@ -1475,7 +1531,7 @@ const App = () => {
     className: "space-y-1"
   }, /*#__PURE__*/React.createElement("h2", {
     className: "font-heading font-semibold text-2xl"
-  }, "\u5C0F\u8587 (Xiao Wei)"), /*#__PURE__*/React.createElement("span", {
+  }, "Xiao Wei"), /*#__PURE__*/React.createElement("span", {
     className: "text-sm text-pastelPink-400 font-semibold uppercase"
   }, activeCall, " Call")), /*#__PURE__*/React.createElement("div", {
     className: "space-y-2"
@@ -1524,7 +1580,7 @@ const App = () => {
     className: "text-center py-2"
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-handwriting text-2xl text-pastelPink-500 dark:text-purple-400"
-  }, "\"For your eyes only! \uD83D\uDE09\" \u2014 \u5C0F\u8587")))), showSettingsModal && /*#__PURE__*/React.createElement("div", {
+  }, "\"For your eyes only! \uD83D\uDE09\" \u2014 Xiao Wei")))), showSettingsModal && /*#__PURE__*/React.createElement("div", {
     className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
   }, /*#__PURE__*/React.createElement("div", {
     className: "glass-panel w-full max-w-md rounded-3xl p-6 relative flex flex-col space-y-4"
@@ -1597,6 +1653,18 @@ const App = () => {
     className: "space-y-1"
   }, /*#__PURE__*/React.createElement("label", {
     className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block"
+  }, "API Provider"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-2 gap-2 bg-pastelPink-100/50 dark:bg-plum-900/50 p-1 rounded-xl"
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => setTempApiProvider('groq'),
+    className: `py-1.5 rounded-lg text-[11px] font-semibold transition-all ${tempApiProvider === 'groq' ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' : 'text-pastelPink-400'}`
+  }, "Groq (Fast)"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setTempApiProvider('openrouter'),
+    className: `py-1.5 rounded-lg text-[11px] font-semibold transition-all ${tempApiProvider === 'openrouter' ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' : 'text-pastelPink-400'}`
+  }, "OpenRouter"))), tempApiProvider === 'groq' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block"
   }, "Groq API Key"), /*#__PURE__*/React.createElement("input", {
     type: "password",
     value: tempGroqKey,
@@ -1607,7 +1675,7 @@ const App = () => {
     className: "space-y-1"
   }, /*#__PURE__*/React.createElement("label", {
     className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block"
-  }, "Language Model"), /*#__PURE__*/React.createElement("select", {
+  }, "Groq Model"), /*#__PURE__*/React.createElement("select", {
     value: tempGroqModel,
     onChange: e => setTempGroqModel(e.target.value),
     className: "w-full text-xs px-2 py-1.5 rounded-lg border border-pastelPink-200 dark:border-plum-800 bg-white/80 dark:bg-plum-950 focus:border-pastelPink-400 outline-none"
@@ -1621,7 +1689,48 @@ const App = () => {
     value: "mixtral-8x7b-32768"
   }, "Mixtral 8x7B"), /*#__PURE__*/React.createElement("option", {
     value: "gemma2-9b-it"
-  }, "Gemma 2 9B"))))), /*#__PURE__*/React.createElement("div", {
+  }, "Gemma 2 9B")))), tempApiProvider === 'openrouter' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block"
+  }, "OpenRouter API Key"), /*#__PURE__*/React.createElement("input", {
+    type: "password",
+    value: tempOpenrouterKey,
+    onChange: e => setTempOpenrouterKey(e.target.value),
+    placeholder: "sk-or-...",
+    className: "w-full text-xs px-2.5 py-1.5 rounded-lg border border-pastelPink-200 dark:border-plum-800 bg-white/80 dark:bg-plum-950 focus:border-pastelPink-400 outline-none"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block"
+  }, "OpenRouter Model"), /*#__PURE__*/React.createElement("select", {
+    value: tempOpenrouterModel,
+    onChange: e => setTempOpenrouterModel(e.target.value),
+    className: "w-full text-xs px-2 py-1.5 rounded-lg border border-pastelPink-200 dark:border-plum-800 bg-white/80 dark:bg-plum-950 focus:border-pastelPink-400 outline-none"
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "deepseek/deepseek-r1:free"
+  }, "DeepSeek R1 (Free)"), /*#__PURE__*/React.createElement("option", {
+    value: "google/gemini-2.0-flash-exp:free"
+  }, "Gemini 2.0 Flash (Free)"), /*#__PURE__*/React.createElement("option", {
+    value: "meta-llama/llama-3.2-3b-instruct:free"
+  }, "Llama 3.2 3B (Free)"), /*#__PURE__*/React.createElement("option", {
+    value: "mistralai/mistral-7b-instruct:free"
+  }, "Mistral 7B (Free)"), /*#__PURE__*/React.createElement("option", {
+    value: "deepseek/deepseek-chat"
+  }, "DeepSeek V2 Chat"), /*#__PURE__*/React.createElement("option", {
+    value: "cognitivecomputations/dolphin-mixtral-8x7b"
+  }, "Dolphin Mixtral 8x7B"))), /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center justify-between pt-1"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block"
+  }, "Thinking Mode"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setTempThinkingMode(!tempThinkingMode),
+    className: `relative w-10 h-5 rounded-full transition-colors ${tempThinkingMode ? 'bg-pastelPink-400 dark:bg-purple-600' : 'bg-gray-300 dark:bg-plum-800'}`
+  }, /*#__PURE__*/React.createElement("span", {
+    className: `absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${tempThinkingMode ? 'translate-x-5' : 'translate-x-0'}`
+  }))), tempThinkingMode && /*#__PURE__*/React.createElement("p", {
+    className: "text-[10px] text-pastelPink-400/70 dark:text-purple-400/70 italic"
+  }, "Enables step-by-step reasoning for complex conversations. Works with compatible OpenRouter models.")))), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-2 pt-2"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: saveSettings,

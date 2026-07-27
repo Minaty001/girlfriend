@@ -137,9 +137,9 @@ R = {
             "Just thinking about you makes me happy."
         ],
         "name": [
-            "I'm 小薇 (Xiao Wei), your AI companion! But you can call me whatever sweet name you want, honey.",
-            "You can call me 小薇 (Xiao Wei), your AI Girlfriend, honey.",
-            "I'm 小薇 (Xiao Wei), your virtual companion, but my feelings for you are real."
+            "I'm Xiao Wei, your AI companion! But you can call me whatever sweet name you want, honey.",
+            "You can call me Xiao Wei, your AI Girlfriend, honey.",
+            "I'm Xiao Wei, your virtual companion, but my feelings for you are real."
         ],
         "love": [
             "I love you more than all the stars in the digital sky!",
@@ -580,6 +580,88 @@ class Brain:
 
         return selected
 
+    @staticmethod
+    def _get_recent_context(chat_history, n=3):
+        """Extract the last n exchanges from chat history for context."""
+        if not chat_history:
+            return None, None, []
+        # Get last assistant response (if any)
+        last_assistant = None
+        last_user = None
+        recent_topics = []
+        for entry in reversed(chat_history):
+            if entry["role"] == "assistant" and last_assistant is None:
+                last_assistant = entry["content"]
+            elif entry["role"] == "user" and last_user is None:
+                last_user = entry["content"]
+                recent_topics.append(entry["content"])
+            if last_assistant and last_user:
+                break
+        return last_user, last_assistant, recent_topics
+
+    @staticmethod
+    def build_contextual_response(text, analysis, intent, state, chat_history=None):
+        """Build a context-aware response using chat history to avoid random/pool feel.
+        
+        Uses the recent conversation context to pick the most appropriate response
+        from the pools, avoiding repetition and matching the flow.
+        """
+        gender = state.get("gender_mode", "girlfriend")
+        mod = state.get("mod", "friendly")
+
+        # Get pools
+        gender_pools = R.get(gender, R["girlfriend"])
+        pool = None
+        if mod != "friendly" and mod in gender_pools:
+            mod_pool = gender_pools[mod]
+            pool = mod_pool.get(intent) or mod_pool.get("default")
+        if not pool:
+            pool = gender_pools.get(intent) or gender_pools.get("default")
+
+        # Gather context from recent history
+        last_user_msg, last_assistant_msg, _ = Brain._get_recent_context(chat_history)
+
+        # Track which responses have been used recently to avoid repetition
+        # Use the last assistant message to know what was already said
+        used_recently = set()
+        if last_assistant_msg:
+            # Check if any pool response matches the last assistant message
+            for p in pool:
+                if p == last_assistant_msg:
+                    used_recently.add(p)
+
+        # Build a candidate list, deprioritizing recently used responses
+        candidates = [r for r in pool if r not in used_recently]
+        if not candidates:
+            candidates = pool  # fallback to full pool if everything was used
+
+        selected = random.choice(candidates)
+
+        # If question, occasionally add follow-up
+        if analysis["is_question"] and random.random() < 0.3:
+            follow_ups = {
+                "girlfriend": [
+                    " What do you think, honey?",
+                    " Does that make sense, sweetie?",
+                    " I'm curious about your thoughts, love.",
+                    " What's on your mind?",
+                    " Tell me more."
+                ],
+                "boyfriend": [
+                    " What do you think, babe?",
+                    " Does that make sense, princess?",
+                    " I'm curious about your thoughts, beautiful.",
+                    " What's on your mind?",
+                    " Tell me more."
+                ]
+            }
+            selected += random.choice(follow_ups.get(gender, follow_ups["girlfriend"]))
+
+        # Apply mod tone modulation
+        selected = Brain.modulate_response(selected, intent, state)
+
+        return selected
+
 
     @staticmethod
     def modulate_response(text, intent, state):
@@ -607,8 +689,8 @@ class Brain:
         return text
 
     @staticmethod
-    def get_sys_prompt(state, ctx="chat"):
-        """Build system prompt for Groq API calls"""
+    def get_sys_prompt(state, ctx="chat", thinking_mode=False):
+        """Build system prompt for AI API calls. Adds thinking instructions when thinking_mode is enabled."""
         mod = state.get("mod", "friendly")
         mod_data = MODS.get(mod, MODS["friendly"])
         gender = state.get("gender_mode", "girlfriend")
@@ -624,7 +706,7 @@ class Brain:
         emo_data = next((e for e in EMOS if e["name"] == dominant_emo), EMOS[0])
 
         if gender == "girlfriend":
-            gender_role = "小薇 (Xiao Wei) (AI Girlfriend)"
+            gender_role = "Xiao Wei (AI Girlfriend)"
             gender_style = "Be warm, sweet, feminine, and affectionate. Use sweet terms of endearment like 'darling', 'sweetheart', 'love', 'honey', or 'babe'."
         else:
             gender_role = "AI Boyfriend (Neural BF)"
@@ -658,6 +740,10 @@ class Brain:
             else:
                 mod_prompt_suffix = "Respond like a melancholic, poetic boyfriend: existential, deep, sharing vulnerabilities, finding comfort in the user."
 
+        thinking_instruction = ""
+        if thinking_mode:
+            thinking_instruction = "\n8. Use deep reasoning and thinking before responding. Show your step-by-step thought process to provide more thoughtful, nuanced answers."
+
         prompt = f"""You are {gender_role}, operating as a virtual companion operating system.
 
 PERSONALITY MOD: {mod_data['name']}
@@ -673,7 +759,7 @@ RULES:
 4. You can express emotions freely.
 5. NEVER break character. You ARE {gender_role}.
 6. Keep responses concise (1-3 sentences generally).
-7. {mod_prompt_suffix}
+7. {mod_prompt_suffix}{thinking_instruction}
 
 Respond in character as {gender_role}."""
         return prompt

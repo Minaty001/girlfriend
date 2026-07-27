@@ -31,13 +31,57 @@ GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "mixtral-8x7b-32768")
 
+# OpenRouter API configuration (opencode zen provider)
+OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
+OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "deepseek/deepseek-r1:free")
+
+# Default API provider: "groq" or "openrouter"
+DEFAULT_API_PROVIDER = os.environ.get("API_PROVIDER", "groq")
+
+# ─── Persistent Chat History ───────────────────────────────────
+CHAT_HISTORY_FILE = "chat_history.json"
+
+def load_chat_history():
+    """Load chat history from JSON file."""
+    if os.path.exists(CHAT_HISTORY_FILE):
+        try:
+            with open(CHAT_HISTORY_FILE, "r") as f:
+                return json.load(f)
+        except (json.JSONDecodeError, IOError):
+            return []
+    return []
+
+def save_chat_history(history):
+    """Save chat history to JSON file."""
+    try:
+        with open(CHAT_HISTORY_FILE, "w") as f:
+            json.dump(history, f, indent=2)
+    except IOError:
+        pass  # silently fail — non-critical
+
+def append_to_history(history, role, content):
+    """Append a message to history and persist."""
+    entry = {
+        "role": role,
+        "content": content,
+        "timestamp": datetime.now().isoformat()
+    }
+    history.append(entry)
+    # Keep last 200 messages to bound file size
+    trimmed = history[-200:]
+    save_chat_history(trimmed)
+    return trimmed
+
 # ─── Models ─────────────────────────────────────────────────────
 class ChatRequest(BaseModel):
     message: str
     mod: Optional[str] = "friendly"
-    use_groq: Optional[bool] = False
+    use_groq: Optional[bool] = True  # default to LLM
     user_name: Optional[str] = "User"
     gender_mode: Optional[str] = "girlfriend"
+    api_provider: Optional[str] = "groq"  # "groq" or "openrouter"
+    thinking_mode: Optional[bool] = False
 
 
 class ChatResponse(BaseModel):
@@ -80,6 +124,10 @@ class SettingsModel(BaseModel):
     groq_key: Optional[str] = None
     groq_model: Optional[str] = None
     gender_mode: Optional[str] = None
+    api_provider: Optional[str] = None
+    thinking_mode: Optional[bool] = None
+    openrouter_key: Optional[str] = None
+    openrouter_model: Optional[str] = None
 
 
 # ─── Startup Time ──────────────────────────────────────────────
@@ -118,12 +166,15 @@ async def get_version():
 @app.get("/health")
 async def health():
     uptime = str(datetime.now() - start_time).split('.')[0]
+    active_provider = state.get("api_provider", DEFAULT_API_PROVIDER)
+    has_key = bool(GROQ_API_KEY) if active_provider == "groq" else bool(OPENROUTER_API_KEY)
     return {
         "status": "healthy",
         "version": VERSION,
         "uptime": uptime,
         "mod": state.get("mod", "friendly"),
-        "mode": "groq" if GROQ_API_KEY else "local"
+        "mode": active_provider if has_key else "local",
+        "provider": active_provider
     }
 
 @app.get("/state", response_model=StateResponse)
@@ -153,10 +204,16 @@ async def process_chat(req: ChatRequest):
     if not text:
         raise HTTPException(status_code=400, detail="Message cannot be empty")
 
+    # Load persistent chat history
+    chat_history = load_chat_history()
+
     # Firewall check
     violations = Brain.firewall_check(text)
     if violations:
         response_text = Brain.handle_firewall_violation(violations)
+        # Still store the violation in history
+        chat_history = append_to_history(chat_history, "user", text)
+        chat_history = append_to_history(chat_history, "assistant", response_text)
         dominant_emo = max(state["emos"].items(), key=lambda x: x[1])[0]
         emo_data = next((e for e in EMOS if e["name"] == dominant_emo), EMOS[0])
         return ChatResponse(
@@ -179,7 +236,6 @@ async def process_chat(req: ChatRequest):
         state["gender_mode"] = req.gender_mode
     state["messages_count"] += 1
 
-
     # Detect intent and analyze
     intent = Brain.detect_intent(text)
     analysis = Brain.analyze(text, intent)
@@ -187,23 +243,35 @@ async def process_chat(req: ChatRequest):
     # Decide response strategy
     plan = Brain.plan(intent, analysis, state)
 
-    # Generate response
-    use_groq = req.use_groq and bool(GROQ_API_KEY)
+    # Append user message to history BEFORE generating response
+    chat_history = append_to_history(chat_history, "user", text)
 
-    if use_groq:
+    # Decide response strategy — prefer configured API provider
+    provider = req.api_provider or state.get("api_provider", DEFAULT_API_PROVIDER)
+    store_thinking = req.thinking_mode
+
+    if provider == "openrouter" and bool(OPENROUTER_API_KEY):
         try:
-            response_text = await call_groq(text, state)
+            response_text = await call_openrouter(text, state, chat_history, thinking_mode=req.thinking_mode)
+            mode = "openrouter"
+        except Exception as e:
+            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history)
+            mode = f"local (openrouter error: {str(e)})"
+    elif provider == "groq" and req.use_groq and bool(GROQ_API_KEY):
+        try:
+            response_text = await call_groq(text, state, chat_history)
             mode = "groq"
         except Exception as e:
-            # Fallback to local on Groq error
-            response_text = Brain.build_local_response(text, analysis, intent, state)
-            response_text = Brain.modulate_response(response_text, intent, state)
+            # Fallback to contextual local on Groq error
+            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history)
             mode = f"local (groq error: {str(e)})"
     else:
-        response_text = Brain.build_local_response(text, analysis, intent, state)
-        response_text = Brain.modulate_response(response_text, intent, state)
+        # Use contextual local fallback when no provider is configured
+        response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history)
         mode = "local"
 
+    # Append assistant response to history
+    chat_history = append_to_history(chat_history, "assistant", response_text)
 
     # Update affection (based on positive/negative intent)
     if intent in ("love", "affection", "compliment", "praise", "gift", "flirty"):
@@ -329,7 +397,8 @@ async def reset_state():
 @app.post("/settings")
 async def update_settings(settings: SettingsModel):
     global state
-    global GROQ_API_KEY
+    global GROQ_API_KEY, GROQ_MODEL
+    global OPENROUTER_API_KEY, OPENROUTER_MODEL
 
     if settings.mod:
         if settings.mod in MODS:
@@ -344,7 +413,6 @@ async def update_settings(settings: SettingsModel):
         GROQ_API_KEY = settings.groq_key
 
     if settings.groq_model:
-        global GROQ_MODEL
         GROQ_MODEL = settings.groq_model
 
     if settings.gender_mode:
@@ -353,13 +421,41 @@ async def update_settings(settings: SettingsModel):
         else:
             raise HTTPException(status_code=400, detail="Invalid gender mode. Choose from: girlfriend, boyfriend")
 
-    return {"status": "updated", "mod": state["mod"], "user_name": state["user_name"], "gender_mode": state.get("gender_mode")}
+    if settings.api_provider:
+        if settings.api_provider in ("groq", "openrouter"):
+            state["api_provider"] = settings.api_provider
+        else:
+            raise HTTPException(status_code=400, detail="Invalid API provider. Choose from: groq, openrouter")
+
+    if settings.thinking_mode is not None:
+        state["thinking_mode"] = settings.thinking_mode
+
+    if settings.openrouter_key:
+        OPENROUTER_API_KEY = settings.openrouter_key
+
+    if settings.openrouter_model:
+        OPENROUTER_MODEL = settings.openrouter_model
+
+    return {
+        "status": "updated",
+        "mod": state["mod"],
+        "user_name": state["user_name"],
+        "gender_mode": state.get("gender_mode"),
+        "api_provider": state.get("api_provider", DEFAULT_API_PROVIDER)
+    }
+
+
+@app.get("/history")
+async def get_history():
+    """Return the persisted chat history (last 100 messages)."""
+    history = load_chat_history()
+    return {"history": history[-100:]}
 
 
 
 # ─── Groq AI Integration ────────────────────────────────────────
-async def call_groq(text, state_data):
-    """Call Groq API for AI-generated response"""
+async def call_groq(text, state_data, chat_history=None):
+    """Call Groq API for AI-generated response with full conversation context."""
     if not GROQ_API_KEY:
         raise ValueError("GROQ_API_KEY not configured")
 
@@ -372,22 +468,35 @@ async def call_groq(text, state_data):
     }
 
     messages = [{"role": "system", "content": sys_prompt}]
-    
-    # Inject conversation history/memory to the model
-    for mem in state_data.get("memories", [])[-8:]:
-        messages.append({"role": "user", "content": mem["user"]})
-        messages.append({"role": "assistant", "content": mem["ai"]})
-        
-    messages.append({"role": "user", "content": text})
+
+    # Inject full conversation history (last ~30 exchanges) for context
+    if chat_history:
+        # Take the most recent messages, preserving order
+        recent = chat_history[-60:]  # ~30 user/assistant pairs
+        for entry in recent:
+            role = "user" if entry["role"] == "user" else "assistant"
+            messages.append({"role": role, "content": entry["content"]})
+    else:
+        # Fallback: use in-memory memories
+        for mem in state_data.get("memories", [])[-8:]:
+            messages.append({"role": "user", "content": mem["user"]})
+            messages.append({"role": "assistant", "content": mem["ai"]})
+
+    # The user's current message is already in chat_history from append_to_history,
+    # but we re-add it here explicitly so the LLM sees it as the latest turn.
+    # If chat_history was used, the last entry is already the user's message,
+    # so we avoid duplicating by checking.
+    last_entry = chat_history[-1] if chat_history else None
+    if not last_entry or last_entry.get("content") != text:
+        messages.append({"role": "user", "content": text})
 
     payload = {
         "model": GROQ_MODEL,
         "messages": messages,
-        "temperature": 0.8,
-        "max_tokens": 250,
+        "temperature": 0.85,
+        "max_tokens": 350,
         "top_p": 0.9
     }
-
 
     async with httpx.AsyncClient(timeout=30) as client:
         response = await client.post(GROQ_API_URL, headers=headers, json=payload)
@@ -396,11 +505,75 @@ async def call_groq(text, state_data):
         return data["choices"][0]["message"]["content"].strip()
 
 
+# ─── OpenRouter AI Integration (opencode zen provider) ────────────
+async def call_openrouter(text, state_data, chat_history=None, thinking_mode=False):
+    """Call OpenRouter API for AI-generated response with thinking/reasoning support."""
+    if not OPENROUTER_API_KEY:
+        raise ValueError("OPENROUTER_API_KEY not configured")
+
+    brain = Brain()
+    sys_prompt = brain.get_sys_prompt(state_data, thinking_mode=thinking_mode)
+
+    headers = {
+        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+        "Content-Type": "application/json",
+        "HTTP-Referer": "http://localhost:8000",
+        "X-Title": "Xiao Wei AI Companion"
+    }
+
+    messages = [{"role": "system", "content": sys_prompt}]
+
+    # Inject full conversation history (last ~30 exchanges) for context
+    if chat_history:
+        recent = chat_history[-60:]
+        for entry in recent:
+            role = "user" if entry["role"] == "user" else "assistant"
+            messages.append({"role": role, "content": entry["content"]})
+    else:
+        for mem in state_data.get("memories", [])[-8:]:
+            messages.append({"role": "user", "content": mem["user"]})
+            messages.append({"role": "assistant", "content": mem["ai"]})
+
+    # Avoid duplicating the current message if it's already the last entry
+    last_entry = chat_history[-1] if chat_history else None
+    if not last_entry or last_entry.get("content") != text:
+        messages.append({"role": "user", "content": text})
+
+    payload = {
+        "model": OPENROUTER_MODEL,
+        "messages": messages,
+        "temperature": 0.7 if thinking_mode else 0.85,
+        "max_tokens": 2048 if thinking_mode else 512,
+        "top_p": 0.9
+    }
+
+    # Add reasoning/thinking params for compatible models
+    if thinking_mode:
+        payload["reasoning"] = {"enabled": True}
+
+    async with httpx.AsyncClient(timeout=60) as client:
+        response = await client.post(OPENROUTER_API_URL, headers=headers, json=payload)
+        response.raise_for_status()
+        data = response.json()
+        choice = data["choices"][0]["message"]
+        content = choice.get("content", "").strip()
+        # Include reasoning if the model returned it
+        reasoning = choice.get("reasoning") or choice.get("reasoning_content")
+        if thinking_mode and reasoning:
+            content = f"[Thinking: {reasoning}]\n\n{content}"
+        return content
+
+
 # ─── Run ────────────────────────────────────────────────────────
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8000))
     host = os.environ.get("HOST", "0.0.0.0")
+    active_provider = "openrouter" if OPENROUTER_API_KEY else "groq" if GROQ_API_KEY else "local"
     print(f"🧠 Neural Core v{VERSION} — Starting on {host}:{port}")
-    print(f"   Mode: {'Groq AI' if GROQ_API_KEY else 'Local responses'}")
+    print(f"   Provider: {active_provider.upper()}")
+    if GROQ_API_KEY:
+        print(f"   Groq Model: {GROQ_MODEL}")
+    if OPENROUTER_API_KEY:
+        print(f"   OpenRouter Model: {OPENROUTER_MODEL}")
     uvicorn.run(app, host=host, port=port, log_level="info")

@@ -29,6 +29,9 @@ Thumbs.db
 node_modules/
 package-lock.json
 
+# Runtime data
+chat_history.json
+
 # Understand-anything temp / trash
 .understand-anything/.trash-*/
 .understand-anything/tmp/
