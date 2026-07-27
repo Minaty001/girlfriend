@@ -683,6 +683,7 @@ This is only needed if you modify the JSX source. The pre-compiled `script.js` i
 ├── .gitignore             # Git ignore rules
 ├── AGENTS.md              # Agent/loop configuration
 ├── LOOP.md                # Loop engineering configuration
+├── LICENSE                # MIT license
 ├── README.md              # This file
 ├── user_profile.json      # (auto-generated) Learned user profile data
 └── chat_history.json      # (auto-generated) Persisted conversation history
