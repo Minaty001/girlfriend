@@ -369,11 +369,15 @@ const App = () => {
   const [groqKey, setGroqKey] = useState(() => localStorage.getItem('groqKey') || '');
   const [groqModel, setGroqModel] = useState(() => localStorage.getItem('groqModel') || 'mixtral-8x7b-32768');
 
-  // OpenRouter state (opencode zen provider)
+  // OpenRouter state
   const [apiProvider, setApiProvider] = useState(() => localStorage.getItem('apiProvider') || 'groq');
   const [thinkingMode, setThinkingMode] = useState(() => localStorage.getItem('thinkingMode') === 'true');
   const [openrouterKey, setOpenrouterKey] = useState(() => localStorage.getItem('openrouterKey') || '');
   const [openrouterModel, setOpenrouterModel] = useState(() => localStorage.getItem('openrouterModel') || 'deepseek/deepseek-r1:free');
+
+  // OpenCode Zen state (https://opencode.ai/zen/v1)
+  const [opencodeZenKey, setOpencodeZenKey] = useState(() => localStorage.getItem('opencodeZenKey') || '');
+  const [opencodeZenModel, setOpencodeZenModel] = useState(() => localStorage.getItem('opencodeZenModel') || 'deepseek-v4-flash-free');
 
   // Settings buffers (resolves configuration cancel bugs)
   const [tempBackendUrl, setTempBackendUrl] = useState(backendUrl);
@@ -383,6 +387,8 @@ const App = () => {
   const [tempThinkingMode, setTempThinkingMode] = useState(thinkingMode);
   const [tempOpenrouterKey, setTempOpenrouterKey] = useState(openrouterKey);
   const [tempOpenrouterModel, setTempOpenrouterModel] = useState(openrouterModel);
+  const [tempOpencodeZenKey, setTempOpencodeZenKey] = useState(opencodeZenKey);
+  const [tempOpencodeZenModel, setTempOpencodeZenModel] = useState(opencodeZenModel);
   const [tempMode, setTempMode] = useState(mode);
   const [tempTheme, setTempTheme] = useState(theme);
 
@@ -482,10 +488,12 @@ const App = () => {
       setTempThinkingMode(thinkingMode);
       setTempOpenrouterKey(openrouterKey);
       setTempOpenrouterModel(openrouterModel);
+      setTempOpencodeZenKey(opencodeZenKey);
+      setTempOpencodeZenModel(opencodeZenModel);
       setTempMode(mode);
       setTempTheme(theme);
     }
-  }, [showSettingsModal, backendUrl, groqKey, groqModel, apiProvider, thinkingMode, openrouterKey, openrouterModel, mode, theme]);
+  }, [showSettingsModal, backendUrl, groqKey, groqModel, apiProvider, thinkingMode, openrouterKey, openrouterModel, opencodeZenKey, opencodeZenModel, mode, theme]);
 
   // ─── Call Synthetic Ringtone loop ───
   useEffect(() => {
@@ -971,6 +979,8 @@ const App = () => {
     setThinkingMode(tempThinkingMode);
     setOpenrouterKey(tempOpenrouterKey);
     setOpenrouterModel(tempOpenrouterModel);
+    setOpencodeZenKey(tempOpencodeZenKey);
+    setOpencodeZenModel(tempOpencodeZenModel);
     setMode(tempMode);
     setTheme(tempTheme);
     localStorage.setItem('backendUrl', tempBackendUrl);
@@ -980,6 +990,8 @@ const App = () => {
     localStorage.setItem('thinkingMode', tempThinkingMode ? 'true' : 'false');
     localStorage.setItem('openrouterKey', tempOpenrouterKey);
     localStorage.setItem('openrouterModel', tempOpenrouterModel);
+    localStorage.setItem('opencodeZenKey', tempOpencodeZenKey);
+    localStorage.setItem('opencodeZenModel', tempOpencodeZenModel);
     localStorage.setItem('mode', tempMode);
     localStorage.setItem('theme', tempTheme);
     if (tempMode === 'backend') {
@@ -997,7 +1009,9 @@ const App = () => {
             api_provider: tempApiProvider,
             thinking_mode: tempThinkingMode,
             openrouter_key: tempOpenrouterKey,
-            openrouter_model: tempOpenrouterModel
+            openrouter_model: tempOpenrouterModel,
+            opencode_zen_key: tempOpencodeZenKey,
+            opencode_zen_model: tempOpencodeZenModel
           })
         });
         await fetchBackendState(tempBackendUrl);
@@ -1654,14 +1668,17 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("label", {
     className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block"
   }, "API Provider"), /*#__PURE__*/React.createElement("div", {
-    className: "grid grid-cols-2 gap-2 bg-pastelPink-100/50 dark:bg-plum-900/50 p-1 rounded-xl"
+    className: "grid grid-cols-3 gap-1 bg-pastelPink-100/50 dark:bg-plum-900/50 p-1 rounded-xl"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => setTempApiProvider('groq'),
-    className: `py-1.5 rounded-lg text-[11px] font-semibold transition-all ${tempApiProvider === 'groq' ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' : 'text-pastelPink-400'}`
-  }, "Groq (Fast)"), /*#__PURE__*/React.createElement("button", {
+    className: `py-1.5 rounded-lg text-[10px] font-semibold transition-all ${tempApiProvider === 'groq' ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' : 'text-pastelPink-400'}`
+  }, "Groq"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setTempApiProvider('openrouter'),
-    className: `py-1.5 rounded-lg text-[11px] font-semibold transition-all ${tempApiProvider === 'openrouter' ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' : 'text-pastelPink-400'}`
-  }, "OpenRouter"))), tempApiProvider === 'groq' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: `py-1.5 rounded-lg text-[10px] font-semibold transition-all ${tempApiProvider === 'openrouter' ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' : 'text-pastelPink-400'}`
+  }, "OpenRouter"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setTempApiProvider('opencode_zen'),
+    className: `py-1.5 rounded-lg text-[10px] font-semibold transition-all ${tempApiProvider === 'opencode_zen' ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm' : 'text-pastelPink-400'}`
+  }, "Zen"))), tempApiProvider === 'groq' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "space-y-1"
   }, /*#__PURE__*/React.createElement("label", {
     className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block"
@@ -1719,7 +1736,47 @@ const App = () => {
     value: "deepseek/deepseek-chat"
   }, "DeepSeek V2 Chat"), /*#__PURE__*/React.createElement("option", {
     value: "cognitivecomputations/dolphin-mixtral-8x7b"
-  }, "Dolphin Mixtral 8x7B"))), /*#__PURE__*/React.createElement("div", {
+  }, "Dolphin Mixtral 8x7B")))), tempApiProvider === 'opencode_zen' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block"
+  }, "OpenCode Zen API Key"), /*#__PURE__*/React.createElement("input", {
+    type: "password",
+    value: tempOpencodeZenKey,
+    onChange: e => setTempOpencodeZenKey(e.target.value),
+    placeholder: "oc_...",
+    className: "w-full text-xs px-2.5 py-1.5 rounded-lg border border-pastelPink-200 dark:border-plum-800 bg-white/80 dark:bg-plum-950 focus:border-pastelPink-400 outline-none"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block"
+  }, "Zen Model (Free models available)"), /*#__PURE__*/React.createElement("select", {
+    value: tempOpencodeZenModel,
+    onChange: e => setTempOpencodeZenModel(e.target.value),
+    className: "w-full text-xs px-2 py-1.5 rounded-lg border border-pastelPink-200 dark:border-plum-800 bg-white/80 dark:bg-plum-950 focus:border-pastelPink-400 outline-none"
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "deepseek-v4-flash-free"
+  }, "DeepSeek V4 Flash (Free)"), /*#__PURE__*/React.createElement("option", {
+    value: "mimo-v2.5-free"
+  }, "MiMo V2.5 (Free)"), /*#__PURE__*/React.createElement("option", {
+    value: "nemotron-3-ultra-free"
+  }, "Nemotron 3 Ultra (Free)"), /*#__PURE__*/React.createElement("option", {
+    value: "laguna-s-2.1-free"
+  }, "Laguna S 2.1 (Free)"), /*#__PURE__*/React.createElement("option", {
+    value: "ling-3.0-flash-free"
+  }, "Ling 3.0 Flash (Free)"), /*#__PURE__*/React.createElement("option", {
+    value: "north-mini-code-free"
+  }, "North Mini Code (Free)"), /*#__PURE__*/React.createElement("option", {
+    value: "big-pickle"
+  }, "Big Pickle (Free)"), /*#__PURE__*/React.createElement("option", {
+    value: "gemini-3.5-flash"
+  }, "Gemini 3.5 Flash"), /*#__PURE__*/React.createElement("option", {
+    value: "deepseek-v4-flash"
+  }, "DeepSeek V4 Flash"), /*#__PURE__*/React.createElement("option", {
+    value: "claude-sonnet-4-6"
+  }, "Claude Sonnet 4.6"), /*#__PURE__*/React.createElement("option", {
+    value: "claude-haiku-4-5"
+  }, "Claude Haiku 4.5")))), (tempApiProvider === 'openrouter' || tempApiProvider === 'opencode_zen') && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between pt-1"
   }, /*#__PURE__*/React.createElement("label", {
     className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block"
@@ -1730,7 +1787,7 @@ const App = () => {
     className: `absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${tempThinkingMode ? 'translate-x-5' : 'translate-x-0'}`
   }))), tempThinkingMode && /*#__PURE__*/React.createElement("p", {
     className: "text-[10px] text-pastelPink-400/70 dark:text-purple-400/70 italic"
-  }, "Enables step-by-step reasoning for complex conversations. Works with compatible OpenRouter models.")))), /*#__PURE__*/React.createElement("div", {
+  }, "Enables step-by-step reasoning for complex conversations. Works with compatible models.")))), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-2 pt-2"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: saveSettings,

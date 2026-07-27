@@ -31,12 +31,17 @@ GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "mixtral-8x7b-32768")
 
-# OpenRouter API configuration (opencode zen provider)
+# OpenRouter API configuration
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
 OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "deepseek/deepseek-r1:free")
 
-# Default API provider: "groq" or "openrouter"
+# OpenCode Zen API configuration (https://opencode.ai/zen/v1)
+OPENCODE_ZEN_API_KEY = os.environ.get("OPENCODE_ZEN_API_KEY", "")
+OPENCODE_ZEN_API_URL = "https://opencode.ai/zen/v1/chat/completions"
+OPENCODE_ZEN_MODEL = os.environ.get("OPENCODE_ZEN_MODEL", "deepseek-v4-flash-free")
+
+# Default API provider: "groq", "openrouter", or "opencode_zen"
 DEFAULT_API_PROVIDER = os.environ.get("API_PROVIDER", "groq")
 
 # ─── Persistent Chat History ───────────────────────────────────
@@ -80,7 +85,7 @@ class ChatRequest(BaseModel):
     use_groq: Optional[bool] = True  # default to LLM
     user_name: Optional[str] = "User"
     gender_mode: Optional[str] = "girlfriend"
-    api_provider: Optional[str] = "groq"  # "groq" or "openrouter"
+    api_provider: Optional[str] = "groq"  # "groq", "openrouter", or "opencode_zen"
     thinking_mode: Optional[bool] = False
 
 
@@ -128,6 +133,8 @@ class SettingsModel(BaseModel):
     thinking_mode: Optional[bool] = None
     openrouter_key: Optional[str] = None
     openrouter_model: Optional[str] = None
+    opencode_zen_key: Optional[str] = None
+    opencode_zen_model: Optional[str] = None
 
 
 # ─── Startup Time ──────────────────────────────────────────────
@@ -167,7 +174,12 @@ async def get_version():
 async def health():
     uptime = str(datetime.now() - start_time).split('.')[0]
     active_provider = state.get("api_provider", DEFAULT_API_PROVIDER)
-    has_key = bool(GROQ_API_KEY) if active_provider == "groq" else bool(OPENROUTER_API_KEY)
+    provider_key_map = {
+        "groq": GROQ_API_KEY,
+        "openrouter": OPENROUTER_API_KEY,
+        "opencode_zen": OPENCODE_ZEN_API_KEY,
+    }
+    has_key = bool(provider_key_map.get(active_provider, ""))
     return {
         "status": "healthy",
         "version": VERSION,
@@ -250,7 +262,14 @@ async def process_chat(req: ChatRequest):
     provider = req.api_provider or state.get("api_provider", DEFAULT_API_PROVIDER)
     store_thinking = req.thinking_mode
 
-    if provider == "openrouter" and bool(OPENROUTER_API_KEY):
+    if provider == "opencode_zen" and bool(OPENCODE_ZEN_API_KEY):
+        try:
+            response_text = await call_opencode_zen(text, state, chat_history, thinking_mode=req.thinking_mode)
+            mode = "opencode_zen"
+        except Exception as e:
+            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history)
+            mode = f"local (opencode_zen error: {str(e)})"
+    elif provider == "openrouter" and bool(OPENROUTER_API_KEY):
         try:
             response_text = await call_openrouter(text, state, chat_history, thinking_mode=req.thinking_mode)
             mode = "openrouter"
@@ -399,6 +418,7 @@ async def update_settings(settings: SettingsModel):
     global state
     global GROQ_API_KEY, GROQ_MODEL
     global OPENROUTER_API_KEY, OPENROUTER_MODEL
+    global OPENCODE_ZEN_API_KEY, OPENCODE_ZEN_MODEL
 
     if settings.mod:
         if settings.mod in MODS:
@@ -422,10 +442,10 @@ async def update_settings(settings: SettingsModel):
             raise HTTPException(status_code=400, detail="Invalid gender mode. Choose from: girlfriend, boyfriend")
 
     if settings.api_provider:
-        if settings.api_provider in ("groq", "openrouter"):
+        if settings.api_provider in ("groq", "openrouter", "opencode_zen"):
             state["api_provider"] = settings.api_provider
         else:
-            raise HTTPException(status_code=400, detail="Invalid API provider. Choose from: groq, openrouter")
+            raise HTTPException(status_code=400, detail="Invalid API provider. Choose from: groq, openrouter, opencode_zen")
 
     if settings.thinking_mode is not None:
         state["thinking_mode"] = settings.thinking_mode
@@ -435,6 +455,12 @@ async def update_settings(settings: SettingsModel):
 
     if settings.openrouter_model:
         OPENROUTER_MODEL = settings.openrouter_model
+
+    if settings.opencode_zen_key:
+        OPENCODE_ZEN_API_KEY = settings.opencode_zen_key
+
+    if settings.opencode_zen_model:
+        OPENCODE_ZEN_MODEL = settings.opencode_zen_model
 
     return {
         "status": "updated",
@@ -564,16 +590,76 @@ async def call_openrouter(text, state_data, chat_history=None, thinking_mode=Fal
         return content
 
 
+# ─── OpenCode Zen AI Integration (https://opencode.ai/zen/v1) ────
+async def call_opencode_zen(text, state_data, chat_history=None, thinking_mode=False):
+    """Call OpenCode Zen API for AI-generated response with free models and thinking support."""
+    if not OPENCODE_ZEN_API_KEY:
+        raise ValueError("OPENCODE_ZEN_API_KEY not configured")
+
+    brain = Brain()
+    sys_prompt = brain.get_sys_prompt(state_data, thinking_mode=thinking_mode)
+
+    headers = {
+        "Authorization": f"Bearer {OPENCODE_ZEN_API_KEY}",
+        "Content-Type": "application/json"
+    }
+
+    messages = [{"role": "system", "content": sys_prompt}]
+
+    # Inject full conversation history (last ~30 exchanges) for context
+    if chat_history:
+        recent = chat_history[-60:]
+        for entry in recent:
+            role = "user" if entry["role"] == "user" else "assistant"
+            messages.append({"role": role, "content": entry["content"]})
+    else:
+        for mem in state_data.get("memories", [])[-8:]:
+            messages.append({"role": "user", "content": mem["user"]})
+            messages.append({"role": "assistant", "content": mem["ai"]})
+
+    # Avoid duplicating the current message if it's already the last entry
+    last_entry = chat_history[-1] if chat_history else None
+    if not last_entry or last_entry.get("content") != text:
+        messages.append({"role": "user", "content": text})
+
+    payload = {
+        "model": OPENCODE_ZEN_MODEL,
+        "messages": messages,
+        "temperature": 0.7 if thinking_mode else 0.85,
+        "max_tokens": 4096 if thinking_mode else 1024,
+        "top_p": 0.9
+    }
+
+    # Some OpenCode Zen free models support reasoning/thinking via the
+    # OpenAI-compatible reasoning parameter.
+    if thinking_mode:
+        payload["reasoning"] = {"enabled": True}
+
+    async with httpx.AsyncClient(timeout=90) as client:
+        response = await client.post(OPENCODE_ZEN_API_URL, headers=headers, json=payload)
+        response.raise_for_status()
+        data = response.json()
+        choice = data["choices"][0]["message"]
+        content = choice.get("content", "").strip()
+        # Include reasoning if the model returned it
+        reasoning = choice.get("reasoning") or choice.get("reasoning_content")
+        if thinking_mode and reasoning:
+            content = f"[Thinking: {reasoning}]\n\n{content}"
+        return content
+
+
 # ─── Run ────────────────────────────────────────────────────────
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8000))
     host = os.environ.get("HOST", "0.0.0.0")
-    active_provider = "openrouter" if OPENROUTER_API_KEY else "groq" if GROQ_API_KEY else "local"
+    active_provider = "opencode_zen" if OPENCODE_ZEN_API_KEY else "openrouter" if OPENROUTER_API_KEY else "groq" if GROQ_API_KEY else "local"
     print(f"🧠 Neural Core v{VERSION} — Starting on {host}:{port}")
     print(f"   Provider: {active_provider.upper()}")
     if GROQ_API_KEY:
         print(f"   Groq Model: {GROQ_MODEL}")
     if OPENROUTER_API_KEY:
         print(f"   OpenRouter Model: {OPENROUTER_MODEL}")
+    if OPENCODE_ZEN_API_KEY:
+        print(f"   OpenCode Zen Model: {OPENCODE_ZEN_MODEL}")
     uvicorn.run(app, host=host, port=port, log_level="info")

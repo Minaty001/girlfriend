@@ -351,11 +351,15 @@ const App = () => {
   const [groqKey, setGroqKey] = useState(() => localStorage.getItem('groqKey') || '');
   const [groqModel, setGroqModel] = useState(() => localStorage.getItem('groqModel') || 'mixtral-8x7b-32768');
 
-  // OpenRouter state (opencode zen provider)
+  // OpenRouter state
   const [apiProvider, setApiProvider] = useState(() => localStorage.getItem('apiProvider') || 'groq');
   const [thinkingMode, setThinkingMode] = useState(() => localStorage.getItem('thinkingMode') === 'true');
   const [openrouterKey, setOpenrouterKey] = useState(() => localStorage.getItem('openrouterKey') || '');
   const [openrouterModel, setOpenrouterModel] = useState(() => localStorage.getItem('openrouterModel') || 'deepseek/deepseek-r1:free');
+
+  // OpenCode Zen state (https://opencode.ai/zen/v1)
+  const [opencodeZenKey, setOpencodeZenKey] = useState(() => localStorage.getItem('opencodeZenKey') || '');
+  const [opencodeZenModel, setOpencodeZenModel] = useState(() => localStorage.getItem('opencodeZenModel') || 'deepseek-v4-flash-free');
 
   // Settings buffers (resolves configuration cancel bugs)
   const [tempBackendUrl, setTempBackendUrl] = useState(backendUrl);
@@ -365,6 +369,8 @@ const App = () => {
   const [tempThinkingMode, setTempThinkingMode] = useState(thinkingMode);
   const [tempOpenrouterKey, setTempOpenrouterKey] = useState(openrouterKey);
   const [tempOpenrouterModel, setTempOpenrouterModel] = useState(openrouterModel);
+  const [tempOpencodeZenKey, setTempOpencodeZenKey] = useState(opencodeZenKey);
+  const [tempOpencodeZenModel, setTempOpencodeZenModel] = useState(opencodeZenModel);
   const [tempMode, setTempMode] = useState(mode);
   const [tempTheme, setTempTheme] = useState(theme);
 
@@ -454,10 +460,12 @@ const App = () => {
       setTempThinkingMode(thinkingMode);
       setTempOpenrouterKey(openrouterKey);
       setTempOpenrouterModel(openrouterModel);
+      setTempOpencodeZenKey(opencodeZenKey);
+      setTempOpencodeZenModel(opencodeZenModel);
       setTempMode(mode);
       setTempTheme(theme);
     }
-  }, [showSettingsModal, backendUrl, groqKey, groqModel, apiProvider, thinkingMode, openrouterKey, openrouterModel, mode, theme]);
+  }, [showSettingsModal, backendUrl, groqKey, groqModel, apiProvider, thinkingMode, openrouterKey, openrouterModel, opencodeZenKey, opencodeZenModel, mode, theme]);
 
   // ─── Call Synthetic Ringtone loop ───
   useEffect(() => {
@@ -951,6 +959,8 @@ const App = () => {
     setThinkingMode(tempThinkingMode);
     setOpenrouterKey(tempOpenrouterKey);
     setOpenrouterModel(tempOpenrouterModel);
+    setOpencodeZenKey(tempOpencodeZenKey);
+    setOpencodeZenModel(tempOpencodeZenModel);
     setMode(tempMode);
     setTheme(tempTheme);
 
@@ -961,6 +971,8 @@ const App = () => {
     localStorage.setItem('thinkingMode', tempThinkingMode ? 'true' : 'false');
     localStorage.setItem('openrouterKey', tempOpenrouterKey);
     localStorage.setItem('openrouterModel', tempOpenrouterModel);
+    localStorage.setItem('opencodeZenKey', tempOpencodeZenKey);
+    localStorage.setItem('opencodeZenModel', tempOpencodeZenModel);
     localStorage.setItem('mode', tempMode);
     localStorage.setItem('theme', tempTheme);
 
@@ -977,7 +989,9 @@ const App = () => {
             api_provider: tempApiProvider,
             thinking_mode: tempThinkingMode,
             openrouter_key: tempOpenrouterKey,
-            openrouter_model: tempOpenrouterModel
+            openrouter_model: tempOpenrouterModel,
+            opencode_zen_key: tempOpencodeZenKey,
+            opencode_zen_model: tempOpencodeZenModel
           })
         });
         await fetchBackendState(tempBackendUrl);
@@ -1796,29 +1810,39 @@ const App = () => {
                     />
                   </div>
 
-                  {/* API Provider Selector */}
+                  {/* API Provider Selector — 3 providers */}
                   <div className="space-y-1">
                     <label className="text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block">API Provider</label>
-                    <div className="grid grid-cols-2 gap-2 bg-pastelPink-100/50 dark:bg-plum-900/50 p-1 rounded-xl">
+                    <div className="grid grid-cols-3 gap-1 bg-pastelPink-100/50 dark:bg-plum-900/50 p-1 rounded-xl">
                       <button
                         onClick={() => setTempApiProvider('groq')}
-                        className={`py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
+                        className={`py-1.5 rounded-lg text-[10px] font-semibold transition-all ${
                           tempApiProvider === 'groq'
                             ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm'
                             : 'text-pastelPink-400'
                         }`}
                       >
-                        Groq (Fast)
+                        Groq
                       </button>
                       <button
                         onClick={() => setTempApiProvider('openrouter')}
-                        className={`py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
+                        className={`py-1.5 rounded-lg text-[10px] font-semibold transition-all ${
                           tempApiProvider === 'openrouter'
                             ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm'
                             : 'text-pastelPink-400'
                         }`}
                       >
                         OpenRouter
+                      </button>
+                      <button
+                        onClick={() => setTempApiProvider('opencode_zen')}
+                        className={`py-1.5 rounded-lg text-[10px] font-semibold transition-all ${
+                          tempApiProvider === 'opencode_zen'
+                            ? 'bg-white dark:bg-purple-600 text-pastelPink-500 dark:text-white shadow-sm'
+                            : 'text-pastelPink-400'
+                        }`}
+                      >
+                        Zen
                       </button>
                     </div>
                   </div>
@@ -1881,8 +1905,48 @@ const App = () => {
                           <option value="cognitivecomputations/dolphin-mixtral-8x7b">Dolphin Mixtral 8x7B</option>
                         </select>
                       </div>
+                    </>
+                  )}
 
-                      {/* Thinking Mode Toggle */}
+                  {/* OpenCode Zen Settings (shown when opencode_zen selected) */}
+                  {tempApiProvider === 'opencode_zen' && (
+                    <>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block">OpenCode Zen API Key</label>
+                        <input 
+                          type="password" 
+                          value={tempOpencodeZenKey}
+                          onChange={(e) => setTempOpencodeZenKey(e.target.value)}
+                          placeholder="oc_..."
+                          className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-pastelPink-200 dark:border-plum-800 bg-white/80 dark:bg-plum-950 focus:border-pastelPink-400 outline-none" 
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block">Zen Model (Free models available)</label>
+                        <select
+                          value={tempOpencodeZenModel}
+                          onChange={(e) => setTempOpencodeZenModel(e.target.value)}
+                          className="w-full text-xs px-2 py-1.5 rounded-lg border border-pastelPink-200 dark:border-plum-800 bg-white/80 dark:bg-plum-950 focus:border-pastelPink-400 outline-none"
+                        >
+                          <option value="deepseek-v4-flash-free">DeepSeek V4 Flash (Free)</option>
+                          <option value="mimo-v2.5-free">MiMo V2.5 (Free)</option>
+                          <option value="nemotron-3-ultra-free">Nemotron 3 Ultra (Free)</option>
+                          <option value="laguna-s-2.1-free">Laguna S 2.1 (Free)</option>
+                          <option value="ling-3.0-flash-free">Ling 3.0 Flash (Free)</option>
+                          <option value="north-mini-code-free">North Mini Code (Free)</option>
+                          <option value="big-pickle">Big Pickle (Free)</option>
+                          <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+                          <option value="deepseek-v4-flash">DeepSeek V4 Flash</option>
+                          <option value="claude-sonnet-4-6">Claude Sonnet 4.6</option>
+                          <option value="claude-haiku-4-5">Claude Haiku 4.5</option>
+                        </select>
+                      </div>
+                    </>
+                  )}
+
+                  {/* Thinking Mode Toggle — visible for OpenRouter and OpenCode Zen */}
+                  {(tempApiProvider === 'openrouter' || tempApiProvider === 'opencode_zen') && (
+                    <>
                       <div className="flex items-center justify-between pt-1">
                         <label className="text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 block">Thinking Mode</label>
                         <button
@@ -1900,7 +1964,7 @@ const App = () => {
                       </div>
                       {tempThinkingMode && (
                         <p className="text-[10px] text-pastelPink-400/70 dark:text-purple-400/70 italic">
-                          Enables step-by-step reasoning for complex conversations. Works with compatible OpenRouter models.
+                          Enables step-by-step reasoning for complex conversations. Works with compatible models.
                         </p>
                       )}
                     </>
