@@ -408,75 +408,75 @@ class Brain:
 
     @staticmethod
     def detect_intent(text):
-        """Detect user intent from message"""
+        """Detect user intent from message (English + Hindi + common abbreviations)"""
         t = text.lower().strip()
 
-        # Greeting patterns
-        if re.search(r'\b(hi|hey|hello|greet|sup|yo|howdy|hola|hai|heyo)\b', t):
+        # ── Greeting patterns ──
+        if re.search(r'\b(hi|hey|hello|greet|sup|yo|howdy|hola|hai|heyo|namaste|namaskar|pranam)\b', t):
             return "greeting"
 
-        # Farewell patterns
-        if re.search(r'\b(bye|goodbye|see you|farewell|exit|quit|good night|goodnight|c ya|cya|laters)\b', t):
+        # ── Farewell patterns ──
+        if re.search(r'\b(bye|goodbye|see you|farewell|exit|quit|good night|goodnight|c ya|cya|laters|alvida|phir mil|phir mile)\b', t):
             return "farewell"
 
-        # Gratitude
-        if re.search(r'\b(thank|thanks|thx|ty|appreciate|grateful)\b', t):
+        # ── Gratitude ──
+        if re.search(r'\b(thank|thanks|thx|ty|appreciate|grateful|dhanyavaad|shukriya|dhanyvad)\b', t):
             return "thanks"
 
-        # Praise
-        if re.search(r'\b(great|amazing|awesome|incredible|brilliant|genius|perfect|wonderful|fantastic|excellent)\b', t):
+        # ── Praise ──
+        if re.search(r'\b(great|amazing|awesome|incredible|brilliant|genius|perfect|wonderful|fantastic|excellent|kamaal|zabardast)\b', t):
             return "praise"
 
-        # Compliment
-        if re.search(r'\b(cute|beautiful|pretty|handsome|adorable|lovely|gorgeous|charming|sexy|hot|attractive)\b', t):
+        # ── Compliment ──
+        if re.search(r'\b(cute|beautiful|pretty|handsome|adorable|lovely|gorgeous|charming|sexy|hot|attractive|khoobsurat|pyara|pyaari)\b', t):
             return "compliment"
 
-        # How are you
-        if re.search(r'\bhow are you|how do you feel|(what'+"'"+r'?s up|sup|status|how (are|is) (it )?(going|everything))\b', t):
+        # ── How are you (English + abbreviations + Hindi) ──
+        if re.search(r"how\s+(are|r)\s+(you|u|ya)|how do you feel|what'?s up|sup\b|status|how (are|is)\s+(it )?(going|everything)|(kaise|kese|kaisa|kesa)\s+ho|kya\s+haal|sab theek|sab thik", t):
             return "howareyou"
 
-        # Name
-        if re.search(r'\byour name\b|who are you|what are you|call you\b', t):
+        # ── Name (English + abbreviations + Hindi) ──
+        if re.search(r"(your\s+name|who\s+(are|r)\s+(you|u|ya)|what\s+(are|r)\s+(you|u|ya)|call\s+you|(kaun|kon|kun)\s+ho|aap\s+kaun|tum\s+kaun|kaun\s+tum)", t):
             return "name"
 
-        # Love
-        if re.search(r'\b(i love you|i like you|love you|i care about you|i adore you|i cherish you)\b', t):
+        # ── Love ──
+        if re.search(r'\b(i love you|i like you|love you|i care|i adore|i cherish|pyaar|mohabbat|ishq)\b', t):
             return "love"
 
-        # Affection
-        if re.search(r'\b(love|like |care |hug|kiss|miss|hold|cuddle|warm|affection)\b', t):
+        # ── Affection ──
+        if re.search(r'\b(love|like |care |hug|kiss|miss|hold|cuddle|warm|affection|pyaar|pyar|mohabbat)\b', t):
             return "affection"
 
-        # Flirty
-        if re.search(r'\b(flirt|date|romance|sexy|marry|wife|husband|boyfriend|girlfriend|kiss|hug)\b', t):
+        # ── Flirty ──
+        if re.search(r'\b(flirt|date|romance|sexy|marry|wife|husband|boyfriend|girlfriend|kiss|hug|joru)\b', t):
             return "flirty"
 
-        # Sadness
-        if re.search(r'\b(sad|depress|lonely|unhappy|cry|crying|hurt|pain|miserable|heartbreak|broken|alone|sorrow|grief)\b', t):
+        # ── Sadness ──
+        if re.search(r'\b(sad|depress|lonely|unhappy|cry|crying|hurt|pain|miserable|heartbreak|broken|alone|sorrow|grief|udaas|dukh|tanha|ro raha|r rahi)\b', t):
             return "sad"
 
-        # Anger
-        if re.search(r'\b(angry|mad|furious|hate|annoy(ed|ing)?|irritate(d)?|pissed|rage|frustrated|toxic)\b', t):
+        # ── Anger ──
+        if re.search(r'\b(angry|mad|furious|hate|annoy(ed|ing)?|irritate(d)?|pissed|rage|frustrated|toxic|gussa|naraz|khafa)\b', t):
             return "angry"
 
-        # Apology
-        if re.search(r'\b(sorry|apologize|forgive|pardon|my bad|regret|mistake)\b', t):
+        # ── Apology ──
+        if re.search(r'\b(sorry|apologize|forgive|pardon|my bad|regret|mistake|maaf|maafi|kshama)\b', t):
             return "apology"
 
-        # Joke / humor
-        if re.search(r'\b(joke|funny|lol|lmao|rofl|comedy|humor|haha|hilarious|meme)\b', t):
+        # ── Joke / humor ──
+        if re.search(r'\b(joke|funny|lol|lmao|rofl|comedy|humor|haha|hilarious|meme|hasya|hasa)\b', t):
             return "joke"
 
-        # Curiosity
-        if re.search(r'\b(curious|wonder|question|how does|why is|what if|tell me about|explain|teach|educate|knowledge)\b', t):
+        # ── Curiosity ──
+        if re.search(r'\b(curious|wonder|question|how does|why is|what if|tell me about|explain|teach|educate|knowledge|jaanna|janna|puchh|puch)\b', t):
             return "curious"
 
-        # Philosophical
-        if re.search(r'\b(meaning|purpose|existence|consciousness|soul|universe|god|fate|destiny|reality|life|death|truth)\b', t):
+        # ── Philosophical ──
+        if re.search(r'\b(meaning|purpose|existence|consciousness|soul|universe|god|fate|destiny|reality|life|death|truth|darshan|moksh|karma)\b', t):
             return "philosophical"
 
-        # Gift
-        if re.search(r'\b(gift|present|give you|offering|donate|reward|heart|flower|ring)\b', t):
+        # ── Gift ──
+        if re.search(r'\b(gift|present|give you|offering|donate|reward|heart|flower|ring|tohfa|upahar)\b', t):
             return "gift"
 
         return "default"
@@ -662,9 +662,10 @@ class Brain:
 
         selected = random.choice(candidates)
 
-        # Personalize with user name if available
-        if user_name and "{name}" in selected:
-            selected = selected.replace("{name}", user_name)
+        # Personalize with user name if available (fallback to generic term)
+        if "{name}" in selected:
+            name_to_use = user_name if user_name else "sweetie"
+            selected = selected.replace("{name}", name_to_use)
 
         # If question, occasionally add follow-up
         if analysis["is_question"] and random.random() < 0.3:

@@ -701,14 +701,26 @@ const App = () => {
   // ─── Intent detection for Local mode ───
   const detectLocalIntent = text => {
     const t = text.toLowerCase();
-    if (/hi|hey|hello|greet|sup|yo|hola|hai/.test(t)) return 'greeting';
-    if (/bye|goodbye|see you|farewell|exit|quit/.test(t)) return 'farewell';
-    if (/thank|thanks|thx|appreciate/.test(t)) return 'thanks';
-    if (/how are you|how do you feel|what's up|status/.test(t)) return 'howareyou';
-    if (/your name|who are you|what are you/.test(t)) return 'name';
-    if (/love|like you|care|affection|adore|cute|beautiful/.test(t)) return 'love';
-    if (/sad|depress|lonely|unhappy|cry|hurt|pain/.test(t)) return 'sad';
-    if (/angry|mad|furious|hate|annoy|irritate/.test(t)) return 'angry';
+    // Greeting (English + Hindi)
+    if (/hi|hey|hello|greet|sup|yo|hola|hai|namaste|namaskar/.test(t)) return 'greeting';
+    // Farewell
+    if (/bye|goodbye|see you|farewell|exit|quit|alvida|phir mil/.test(t)) return 'farewell';
+    // Thanks
+    if (/thank|thanks|thx|appreciate|shukriya|dhanyavad/.test(t)) return 'thanks';
+    // How are you (English + abbreviation + Hindi)
+    if (/how\s+(are|r)\s+(you|u|ya)|kaise\s+ho|kese\s+ho|kesi\s+ho|kya\s+haal|sab theek/.test(t)) return 'howareyou';
+    // Name (English + abbreviation + Hindi)
+    if (/(your\s+name|who\s+(are|r)\s+(you|u|ya)|what\s+are\s+you|kaun\s+ho|kon\s+ho|aap\s+kaun|tum\s+kaun)/.test(t)) return 'name';
+    // Love/affection
+    if (/love|like you|care|adore|cute|beautiful|pyaar|mohabbat/.test(t)) return 'love';
+    // Sad
+    if (/sad|depress|lonely|unhappy|cry|hurt|pain|udaas|dukh/.test(t)) return 'sad';
+    // Angry
+    if (/angry|mad|furious|hate|annoy|irritate|gussa|naraz/.test(t)) return 'angry';
+    // Praising
+    if (/great|amazing|awesome|brilliant|genius|wonderful|fantastic|excellent|kamaal/.test(t)) return 'praise';
+    // Curious
+    if (/curious|wonder|question|how does|why is|what if|tell me about|explain/.test(t)) return 'curious';
     return 'default';
   };
 
