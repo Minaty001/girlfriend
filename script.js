@@ -321,25 +321,25 @@ const WaveformMessage = ({
     synthChime(nextState);
   };
   return /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-3 py-2 px-3 rounded-lg bg-black/5 dark:bg-white/10 max-w-[280px]"
+    className: "flex items-center gap-2 sm:gap-3 py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg bg-black/5 dark:bg-white/10 max-w-[220px] sm:max-w-[280px]"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: handleTogglePlay,
-    className: `w-9 h-9 rounded-full flex items-center justify-center transition-all shadow-sm ${sender === 'ai' ? 'bg-pastelPink-400 text-white dark:bg-plum-500 hover:scale-105 active:scale-95' : 'bg-white text-pastelPink-500 dark:bg-plum-950 dark:text-plum-300 hover:scale-105 active:scale-95'}`
+    className: `w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all shadow-sm ${sender === 'ai' ? 'bg-pastelPink-400 text-white dark:bg-plum-500 hover:scale-105 active:scale-95' : 'bg-white text-pastelPink-500 dark:bg-plum-950 dark:text-plum-300 hover:scale-105 active:scale-95'}`
   }, /*#__PURE__*/React.createElement(Icon, {
     name: isPlaying ? 'pause' : 'play',
-    className: "w-4 h-4 fill-current"
+    className: "w-3 h-3 sm:w-4 sm:h-4 fill-current"
   })), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-end gap-[3px] h-8 flex-1"
+    className: "flex items-end gap-[2px] sm:gap-[3px] h-5 sm:h-8 flex-1"
   }, bars.map((height, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
-    className: `w-[3px] rounded-full transition-all duration-300 ${sender === 'ai' ? 'bg-pastelPink-400 dark:bg-plum-300' : 'bg-white/80 dark:bg-plum-200'} ${isPlaying ? 'waveform-bar-active' : ''}`,
+    className: `w-[2px] sm:w-[3px] rounded-full transition-all duration-300 ${sender === 'ai' ? 'bg-pastelPink-400 dark:bg-plum-300' : 'bg-white/80 dark:bg-plum-200'} ${isPlaying ? 'waveform-bar-active' : ''}`,
     style: {
       height: `${height}%`,
       animationDelay: `${i * 0.04}s`,
       transformOrigin: 'bottom'
     }
   }))), /*#__PURE__*/React.createElement("span", {
-    className: "text-xs opacity-75 font-mono select-none"
+    className: "text-[10px] sm:text-xs opacity-75 font-mono select-none"
   }, duration));
 };
 
@@ -852,9 +852,10 @@ const App = () => {
                 message: text,
                 mod: currentMod,
                 gender_mode: currentGenderMode,
-                use_groq: apiProvider !== 'openrouter',
+                use_groq: apiProvider === 'groq',
                 api_provider: apiProvider,
-                thinking_mode: thinkingMode
+                thinking_mode: thinkingMode,
+                user_name: localStorage.getItem('userName') || 'User'
               })
             });
             if (res.ok) {
@@ -1174,9 +1175,17 @@ const App = () => {
     desc: 'Existential & poetic'
   }];
   return /*#__PURE__*/React.createElement("div", {
-    className: "flex w-full h-screen overflow-hidden text-sm md:text-base font-body bg-cream-50 dark:bg-plum-950 transition-colors duration-500"
-  }, /*#__PURE__*/React.createElement("aside", {
-    className: `fixed lg:static inset-y-0 left-0 w-80 lg:w-[340px] z-40 transform ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 transition-transform duration-300 ease-in-out glass-panel border-r flex flex-col h-full`
+    className: "flex w-full overflow-hidden text-sm md:text-base font-body bg-cream-50 dark:bg-plum-950 transition-colors duration-500",
+    style: {
+      height: '100dvh',
+      paddingBottom: 'env(safe-area-inset-bottom, 0px)'
+    }
+  }, sidebarOpen && /*#__PURE__*/React.createElement("div", {
+    className: "fixed inset-0 bg-black/40 backdrop-blur-sm z-30 lg:hidden animate-fade-in",
+    onClick: () => setSidebarOpen(false),
+    "aria-hidden": "true"
+  }), /*#__PURE__*/React.createElement("aside", {
+    className: `fixed lg:static inset-y-0 left-0 w-72 sm:w-80 lg:w-[340px] landscape:lg:w-[280px] z-40 transform ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 transition-transform duration-300 ease-in-out glass-panel border-r flex flex-col h-full`
   }, /*#__PURE__*/React.createElement("div", {
     className: "p-4 border-b border-pastelPink-100/30 dark:border-plum-800 flex items-center justify-between"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1385,9 +1394,9 @@ const App = () => {
   }))))), /*#__PURE__*/React.createElement("main", {
     className: "flex-1 flex flex-col h-full relative z-10"
   }, /*#__PURE__*/React.createElement("header", {
-    className: "glass-panel border-b px-4 py-3 flex items-center justify-between"
+    className: "glass-panel border-b px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-3"
+    className: "flex items-center gap-2 sm:gap-3"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => setSidebarOpen(true),
     className: "lg:hidden p-1.5 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400",
@@ -1398,13 +1407,13 @@ const App = () => {
   })), /*#__PURE__*/React.createElement("div", {
     className: "relative"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "w-10 h-10 rounded-full overflow-hidden border border-pastelPink-300 dark:border-purple-600"
+    className: "w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-pastelPink-300 dark:border-purple-600"
   }, /*#__PURE__*/React.createElement("img", {
     src: "/xiaowei_avatar.jpg",
     alt: "Xiao Wei",
     className: "w-full h-full object-cover"
   })), /*#__PURE__*/React.createElement("div", {
-    className: "absolute bottom-0 right-0 w-3 h-3 rounded-full bg-green-500 border-2 border-white dark:border-plum-950 ring-pulse"
+    className: "absolute bottom-0 right-0 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-green-500 border-2 border-white dark:border-plum-950 ring-pulse"
   })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-1.5"
   }, /*#__PURE__*/React.createElement("h2", {
@@ -1414,23 +1423,23 @@ const App = () => {
   }, currentMod)), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-pastelPink-400 dark:text-purple-300"
   }, isTyping ? '💕 typing...' : moodStates[moodVal].subline))), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1 md:gap-2"
+    className: "flex items-center gap-0.5 sm:gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => initiateCall('voice'),
-    className: "p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 transition-colors",
+    className: "hidden sm:inline-flex p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 transition-colors",
     title: "Voice Call",
     "aria-label": "Start voice call"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "phone",
-    className: "w-5 h-5"
+    className: "w-4 h-4 sm:w-5 sm:h-5"
   })), /*#__PURE__*/React.createElement("button", {
     onClick: () => initiateCall('video'),
-    className: "p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 transition-colors",
+    className: "hidden sm:inline-flex p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 transition-colors",
     title: "Video Call",
     "aria-label": "Start video call"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "video",
-    className: "w-5 h-5"
+    className: "w-4 h-4 sm:w-5 sm:h-5"
   })), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowSettingsModal(true),
     className: "p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 transition-colors",
@@ -1441,16 +1450,16 @@ const App = () => {
     className: "w-5 h-5"
   })))), /*#__PURE__*/React.createElement("div", {
     ref: chatContainerRef,
-    className: "flex-1 overflow-y-auto p-4 space-y-4 scroll-smooth"
+    className: "flex-1 overflow-y-auto px-3 sm:px-4 pt-3 sm:pt-4 pb-2 space-y-3 sm:space-y-4 scroll-smooth"
   }, messages.map((msg, idx) => {
     const isAI = msg.role === 'ai';
     // Spacing check: if consecutive message from same sender within 2 mins
     const isConsecutive = idx > 0 && messages[idx].role === messages[idx - 1].role && new Date(msg.timestamp) - new Date(messages[idx - 1].timestamp) < 120000;
     return /*#__PURE__*/React.createElement("div", {
       key: msg.id,
-      className: `flex gap-2.5 max-w-[85%] sm:max-w-[75%] ${isAI ? 'self-start' : 'self-end ml-auto flex-row-reverse'} ${isConsecutive ? 'mt-1' : 'mt-4'}`
+      className: `flex gap-2 sm:gap-2.5 max-w-[90%] sm:max-w-[75%] ${isAI ? 'self-start' : 'self-end ml-auto flex-row-reverse'} ${isConsecutive ? 'mt-1' : 'mt-3 sm:mt-4'}`
     }, isAI && /*#__PURE__*/React.createElement("div", {
-      className: "w-8 h-8 rounded-full overflow-hidden flex-shrink-0 border border-pastelPink-200 dark:border-purple-800"
+      className: "w-6 h-6 sm:w-8 sm:h-8 rounded-full overflow-hidden flex-shrink-0 border border-pastelPink-200 dark:border-purple-800"
     }, !isConsecutive ? /*#__PURE__*/React.createElement("img", {
       src: "/xiaowei_avatar.jpg",
       alt: "Companion Footprint",
@@ -1458,11 +1467,11 @@ const App = () => {
     }) : /*#__PURE__*/React.createElement("div", {
       className: "w-full h-full bg-transparent"
     })), /*#__PURE__*/React.createElement("div", {
-      className: "flex flex-col"
+      className: "flex flex-col min-w-0 max-w-full"
     }, !isConsecutive && /*#__PURE__*/React.createElement("span", {
       className: `text-[10px] text-pastelPink-400 dark:text-purple-300 mb-0.5 px-1 ${isAI ? 'self-start' : 'self-end'}`
     }, isAI ? 'Xiao Wei' : 'You'), /*#__PURE__*/React.createElement("div", {
-      className: `p-3 text-sm transition-all duration-300 ${isAI ? 'bubble-ai rounded-2xl rounded-tl-sm' : 'bubble-user rounded-2xl rounded-tr-sm'}`
+      className: `p-2.5 sm:p-3 text-sm transition-all duration-300 ${isAI ? 'bubble-ai rounded-2xl rounded-tl-sm' : 'bubble-user rounded-2xl rounded-tr-sm'}`
     }, msg.type === 'text' && /*#__PURE__*/React.createElement("p", {
       className: "leading-relaxed break-words whitespace-pre-wrap"
     }, msg.text, msg.text === "" && /*#__PURE__*/React.createElement("span", {
@@ -1470,12 +1479,12 @@ const App = () => {
     })), msg.type === 'image' && /*#__PURE__*/React.createElement("div", {
       className: "space-y-2"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "relative rounded-xl overflow-hidden cursor-zoom-in max-w-[240px] shadow-sm hover:scale-[1.01] transition-transform",
+      className: "relative rounded-xl overflow-hidden cursor-zoom-in max-w-[180px] sm:max-w-[240px] shadow-sm hover:scale-[1.01] transition-transform",
       onClick: () => setActiveLightboxImage(msg.mediaUrl)
     }, /*#__PURE__*/React.createElement("img", {
       src: msg.mediaUrl,
       alt: "Selfie Attachment",
-      className: "w-full h-40 object-cover"
+      className: "w-full h-32 sm:h-40 object-cover"
     }), /*#__PURE__*/React.createElement("div", {
       className: "absolute inset-0 bg-black/10 hover:bg-black/0 transition-colors"
     })), msg.text && /*#__PURE__*/React.createElement("p", {
@@ -1494,66 +1503,69 @@ const App = () => {
       minute: '2-digit'
     }))));
   }), messages.length <= 1 && /*#__PURE__*/React.createElement("div", {
-    className: "mt-6 max-w-lg mx-auto space-y-4 p-4 rounded-3xl border border-pastelPink-100/40 dark:border-plum-800 glass-panel"
+    className: "mt-4 sm:mt-6 max-w-lg mx-auto space-y-3 sm:space-y-4 p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-pastelPink-100/40 dark:border-plum-800 glass-panel"
   }, /*#__PURE__*/React.createElement("p", {
-    className: "text-xs text-center font-semibold text-pastelPink-400 dark:text-purple-300 uppercase tracking-widest"
+    className: "text-[10px] sm:text-xs text-center font-semibold text-pastelPink-400 dark:text-purple-300 uppercase tracking-widest"
   }, "Start with an idea"), /*#__PURE__*/React.createElement("div", {
-    className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+    className: "grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5"
   }, suggestedPrompts.map((p, idx) => /*#__PURE__*/React.createElement("button", {
     key: idx,
     onClick: () => handleSendMessage(p.text),
-    className: "text-left p-3 rounded-2xl border border-pastelPink-100/30 dark:border-plum-800 hover:border-pastelPink-300 dark:hover:border-purple-600 bg-white/60 dark:bg-plum-900/30 hover:bg-white dark:hover:bg-plum-900 transition-all duration-300 group shadow-sm"
+    className: "text-left p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border border-pastelPink-100/30 dark:border-plum-800 hover:border-pastelPink-300 dark:hover:border-purple-600 bg-white/60 dark:bg-plum-900/30 hover:bg-white dark:hover:bg-plum-900 transition-all duration-300 group shadow-sm"
   }, /*#__PURE__*/React.createElement("p", {
-    className: "text-xs font-semibold text-pastelPink-500 dark:text-purple-400 group-hover:text-pastelPink-600 transition-colors mb-0.5"
+    className: "text-[11px] sm:text-xs font-semibold text-pastelPink-500 dark:text-purple-400 group-hover:text-pastelPink-600 transition-colors mb-0.5"
   }, p.title), /*#__PURE__*/React.createElement("p", {
-    className: "text-[11px] opacity-75 line-clamp-2 font-light"
+    className: "text-[10px] sm:text-[11px] opacity-75 line-clamp-2 font-light"
   }, "\"", p.text, "\""))))), isTyping && /*#__PURE__*/React.createElement("div", {
-    className: "flex gap-2.5 max-w-[70%] mt-3"
+    className: "flex gap-2 sm:gap-2.5 max-w-[85%] sm:max-w-[70%] mt-2 sm:mt-3"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "w-8 h-8 rounded-full overflow-hidden flex-shrink-0 border border-pastelPink-200 dark:border-purple-800"
+    className: "w-6 h-6 sm:w-8 sm:h-8 rounded-full overflow-hidden flex-shrink-0 border border-pastelPink-200 dark:border-purple-800"
   }, /*#__PURE__*/React.createElement("img", {
     src: "/xiaowei_avatar.jpg",
     alt: "Typing...",
     className: "w-full h-full object-cover"
   })), /*#__PURE__*/React.createElement("div", {
-    className: "bubble-ai rounded-2xl rounded-tl-sm p-3 flex items-center justify-center gap-1.5 h-9"
+    className: "bubble-ai rounded-2xl rounded-tl-sm p-2.5 sm:p-3 flex items-center justify-center gap-1.5 h-8 sm:h-9"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot",
+    className: "w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot",
     "aria-hidden": "true"
   }), /*#__PURE__*/React.createElement("div", {
-    className: "w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot",
+    className: "w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot",
     "aria-hidden": "true"
   }), /*#__PURE__*/React.createElement("div", {
-    className: "w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot",
+    className: "w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot",
     "aria-hidden": "true"
   })))), /*#__PURE__*/React.createElement("div", {
     className: "px-4 text-[10px] text-center text-pastelPink-300 dark:text-purple-400/50 flex items-center justify-between pb-1.5"
   }, /*#__PURE__*/React.createElement("span", null, "Uptime Monitor: ", uptime), /*#__PURE__*/React.createElement("span", {
     className: "hidden sm:inline"
   }, "Personality Mod Selector in Sidebar config")), /*#__PURE__*/React.createElement("footer", {
-    className: "glass-panel border-t p-3"
+    className: "glass-panel border-t p-2 sm:p-3",
+    style: {
+      paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.5rem)'
+    }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-end gap-2 max-w-4xl mx-auto"
+    className: "flex items-end gap-1.5 sm:gap-2 max-w-4xl mx-auto"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex gap-1.5 mb-1"
+    className: "flex gap-1 sm:gap-1.5 mb-1"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: triggerVoiceRecord,
-    className: "p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 hover:text-pastelPink-500 transition-colors",
+    className: "p-1.5 sm:p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 hover:text-pastelPink-500 transition-colors",
     title: "Send Simulated Voice Note",
     "aria-label": "Send voice message"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "mic",
-    className: "w-5 h-5"
+    className: "w-4 h-4 sm:w-5 sm:h-5"
   })), /*#__PURE__*/React.createElement("button", {
     onClick: triggerSelfieUpload,
-    className: "p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 hover:text-pastelPink-500 transition-colors",
+    className: "p-1.5 sm:p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 hover:text-pastelPink-500 transition-colors",
     title: "Send Photo Attachment",
     "aria-label": "Send photo attachment"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "image",
-    className: "w-5 h-5"
+    className: "w-4 h-4 sm:w-5 sm:h-5"
   }))), /*#__PURE__*/React.createElement("div", {
-    className: "flex-1 flex items-center gap-2 bg-pastelPink-100/40 dark:bg-plum-900/40 border border-pastelPink-200/50 dark:border-plum-800 rounded-2xl px-3 py-1.5 min-h-[44px]"
+    className: "flex-1 flex items-center gap-1 sm:gap-2 bg-pastelPink-100/40 dark:bg-plum-900/40 border border-pastelPink-200/50 dark:border-plum-800 rounded-2xl px-2.5 sm:px-3 py-1.5 min-h-[40px] sm:min-h-[44px]"
   }, /*#__PURE__*/React.createElement("textarea", {
     ref: textareaRef,
     rows: "1",
@@ -1566,9 +1578,9 @@ const App = () => {
         handleSendMessage();
       }
     },
-    className: "flex-1 bg-transparent border-0 focus:ring-0 outline-none text-sm resize-none max-h-32 text-pastelPink-700 dark:text-plum-100 placeholder-pastelPink-300 dark:placeholder-purple-400"
+    className: "flex-1 bg-transparent border-0 focus:ring-0 outline-none text-xs sm:text-sm resize-none max-h-28 sm:max-h-32 text-pastelPink-700 dark:text-plum-100 placeholder-pastelPink-300 dark:placeholder-purple-400"
   }), /*#__PURE__*/React.createElement("button", {
-    className: "text-pastelPink-400 hover:text-pastelPink-500 p-1 rounded-full",
+    className: "hidden sm:inline-flex text-pastelPink-400 hover:text-pastelPink-500 p-1 rounded-full",
     "aria-label": "Add emoji"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "smile",
@@ -1576,18 +1588,21 @@ const App = () => {
   }))), /*#__PURE__*/React.createElement("button", {
     onClick: () => handleSendMessage(),
     disabled: !inputValue.trim(),
-    className: `p-2.5 rounded-full transition-all duration-300 flex items-center justify-center shadow-md mb-0.5 ${inputValue.trim() ? 'bg-pastelPink-400 text-white hover:bg-pastelPink-500 scale-105 active:scale-95' : 'bg-pastelPink-100 text-pastelPink-300 dark:bg-plum-900 dark:text-purple-500 cursor-not-allowed'}`
+    className: `p-2 sm:p-2.5 rounded-full transition-all duration-300 flex items-center justify-center shadow-md mb-0.5 ${inputValue.trim() ? 'bg-pastelPink-400 text-white hover:bg-pastelPink-500 scale-105 active:scale-95' : 'bg-pastelPink-100 text-pastelPink-300 dark:bg-plum-900 dark:text-purple-500 cursor-not-allowed'}`
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "send",
-    className: "w-4 h-4 fill-current rotate-45"
+    className: "w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current rotate-45"
   }))))), activeCall && /*#__PURE__*/React.createElement("div", {
-    className: "fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/85 backdrop-blur-md text-white p-6 animate-fade-in"
+    className: "fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/85 backdrop-blur-md text-white p-4 sm:p-6 animate-fade-in landscape:py-2",
+    style: {
+      paddingBottom: 'env(safe-area-inset-bottom, 0px)'
+    }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-col items-center max-w-sm w-full text-center space-y-6"
+    className: "flex flex-col items-center max-w-sm w-full text-center space-y-4 sm:space-y-6 landscape:space-y-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "relative flex justify-center"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "w-32 h-32 rounded-full overflow-hidden border-4 border-pastelPink-400 relative z-10 shadow-2xl"
+    className: "w-28 h-28 sm:w-32 sm:h-32 landscape:w-20 landscape:h-20 rounded-full overflow-hidden border-4 border-pastelPink-400 relative z-10 shadow-2xl"
   }, /*#__PURE__*/React.createElement("img", {
     src: "/xiaowei_avatar.jpg",
     alt: "Call Avatar",
@@ -1597,37 +1612,37 @@ const App = () => {
   })), /*#__PURE__*/React.createElement("div", {
     className: "space-y-1"
   }, /*#__PURE__*/React.createElement("h2", {
-    className: "font-heading font-semibold text-2xl"
+    className: "font-heading font-semibold text-xl sm:text-2xl"
   }, "Xiao Wei"), /*#__PURE__*/React.createElement("span", {
-    className: "text-sm text-pastelPink-400 font-semibold uppercase"
+    className: "text-xs sm:text-sm text-pastelPink-400 font-semibold uppercase"
   }, activeCall, " Call")), /*#__PURE__*/React.createElement("div", {
     className: "space-y-2"
   }, /*#__PURE__*/React.createElement("p", {
-    className: "text-base text-gray-300 font-medium"
+    className: "text-sm sm:text-base text-gray-300 font-medium"
   }, callStatus), callStatus === 'Connected' && /*#__PURE__*/React.createElement("p", {
-    className: "font-mono text-2xl tracking-widest text-pastelPink-300 font-bold"
+    className: "font-mono text-xl sm:text-2xl tracking-widest text-pastelPink-300 font-bold"
   }, formatCallTime(callTime))), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-6 py-6"
+    className: "flex items-center gap-4 sm:gap-6 py-3 sm:py-6"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => setIsMuted(!isMuted),
-    className: `p-4 rounded-full border transition-all ${isMuted ? 'bg-red-500/20 border-red-500 text-red-500' : 'bg-white/10 border-white/20 text-white hover:bg-white/20'}`,
+    className: `p-3 sm:p-4 rounded-full border transition-all ${isMuted ? 'bg-red-500/20 border-red-500 text-red-500' : 'bg-white/10 border-white/20 text-white hover:bg-white/20'}`,
     "aria-label": isMuted ? 'Unmute microphone' : 'Mute microphone'
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "mic",
-    className: "w-6 h-6"
+    className: "w-5 h-5 sm:w-6 sm:h-6"
   })), activeCall === 'video' && /*#__PURE__*/React.createElement("button", {
     onClick: () => setIsCameraOff(!isCameraOff),
-    className: `p-4 rounded-full border transition-all ${isCameraOff ? 'bg-red-500/20 border-red-500 text-red-500' : 'bg-white/10 border-white/20 text-white hover:bg-white/20'}`,
+    className: `p-3 sm:p-4 rounded-full border transition-all ${isCameraOff ? 'bg-red-500/20 border-red-500 text-red-500' : 'bg-white/10 border-white/20 text-white hover:bg-white/20'}`,
     "aria-label": isCameraOff ? 'Turn camera on' : 'Turn camera off'
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "video",
-    className: "w-6 h-6"
+    className: "w-5 h-5 sm:w-6 sm:h-6"
   }))), /*#__PURE__*/React.createElement("button", {
     onClick: endCall,
-    className: "w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center shadow-xl active:scale-95 transition-transform",
+    className: "w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center shadow-xl active:scale-95 transition-transform",
     "aria-label": "End call"
   }, /*#__PURE__*/React.createElement("svg", {
-    className: "w-7 h-7 text-white fill-current transform rotate-[135deg]",
+    className: "w-6 h-6 sm:w-7 sm:h-7 text-white fill-current transform rotate-[135deg]",
     viewBox: "0 0 24 24"
   }, /*#__PURE__*/React.createElement("path", {
     d: "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
@@ -1650,12 +1665,12 @@ const App = () => {
   }), /*#__PURE__*/React.createElement("div", {
     className: "text-center py-2"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "font-handwriting text-2xl text-pastelPink-500 dark:text-purple-400"
+    className: "font-handwriting text-lg sm:text-2xl text-pastelPink-500 dark:text-purple-400"
   }, "\"For your eyes only! \uD83D\uDE09\" \u2014 Xiao Wei")))), showSettingsModal && /*#__PURE__*/React.createElement("div", {
     className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in",
     onClick: () => setShowSettingsModal(false)
   }, /*#__PURE__*/React.createElement("div", {
-    className: "glass-panel w-full max-w-md rounded-3xl p-6 relative flex flex-col space-y-4",
+    className: "glass-panel w-full max-w-md rounded-2xl sm:rounded-3xl p-4 sm:p-6 relative flex flex-col space-y-3 sm:space-y-4",
     onClick: e => e.stopPropagation()
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between border-b pb-3 border-pastelPink-100/30"
@@ -1669,7 +1684,7 @@ const App = () => {
     name: "x",
     className: "w-5 h-5"
   }))), /*#__PURE__*/React.createElement("div", {
-    className: "space-y-4 overflow-y-auto max-h-[65vh] pr-1 custom-scroll"
+    className: "space-y-4 overflow-y-auto max-h-[70dvh] sm:max-h-[65vh] pr-1 custom-scroll"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     className: "text-xs font-semibold text-pastelPink-400 uppercase tracking-wider block mb-1.5"
   }, "Theme Settings"), /*#__PURE__*/React.createElement("div", {

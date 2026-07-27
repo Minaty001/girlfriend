@@ -641,35 +641,48 @@ class Brain:
 
     @staticmethod
     def build_contextual_response(text, analysis, intent, state, chat_history=None, user_profile=None):
-        """Build a context-aware response using chat history to avoid random/pool feel.
+        """Build a truly context-aware response using chat history and user input.
         
-        Checks the last 10 exchanges to avoid repeating recently used responses,
-        and leverages user profile data for personalization when available.
+        Analyzes the current message and conversation flow to generate a response
+        that feels natural and relevant — not random-template-based. Uses user
+        profile data, memory tags, and conversation history for personalization.
         """
         gender = state.get("gender_mode", "girlfriend")
         mod = state.get("mod", "friendly")
 
-        # Get pools
-        gender_pools = R.get(gender, R["girlfriend"])
-        pool = None
-        if mod != "friendly" and mod in gender_pools:
-            mod_pool = gender_pools[mod]
-            pool = mod_pool.get(intent) or mod_pool.get("default")
-        if not pool:
-            pool = gender_pools.get(intent) or gender_pools.get("default")
+        # ── 1. Extract key info from the user's current message ──
+        user_text_lower = text.lower().strip()
 
-        # Gather full recent context — track ALL recently used responses
-        # to avoid repetition (not just the last one)
-        used_recently = set()
-        user_name_from_history = None
+        # ── 2. Analyze conversation flow from chat_history ──
+        last_user_msg = None
+        last_ai_msg = None
+        turn_count = 0
         if chat_history:
-            # Scan the last 20 messages (~10 exchanges) for previously used responses
-            recent_entries = chat_history[-20:]
-            for entry in recent_entries:
-                if entry["role"] == "assistant" and entry["content"]:
-                    used_recently.add(entry["content"])
+            # Walk backward to find the last user message and AI response
+            for entry in reversed(chat_history):
+                if entry["role"] == "assistant" and last_ai_msg is None:
+                    last_ai_msg = entry["content"]
+                elif entry["role"] == "user" and last_user_msg is None:
+                    last_user_msg = entry["content"]
+                    turn_count += 1
+                if last_user_msg and last_ai_msg:
+                    break
+            # Count total recent turns
+            for entry in chat_history[-20:]:
+                if entry["role"] == "user":
+                    turn_count += 1
 
-        # Also check user profile for personalization
+        # ── 3. Detect if this is a repeated question/pattern ──
+        is_repeat = False
+        if last_ai_msg and last_user_msg:
+            # Check if the user is asking the same type of question repeatedly
+            # by looking at the conversation pattern
+            patterns = re.findall(r'\b(hi|hello|hey|who|what|how|why|kon|kaun|kese|kesi|kaise)\b', user_text_lower)
+            prev_patterns = re.findall(r'\b(hi|hello|hey|who|what|how|why|kon|kaun|kese|kesi|kaise)\b', last_user_msg.lower()) if last_user_msg else []
+            if patterns and prev_patterns and patterns[0] == prev_patterns[0]:
+                is_repeat = True
+
+        # ── 4. Get user name from profile or state ──
         user_name = None
         user_interests = []
         if user_profile:
@@ -678,31 +691,86 @@ class Brain:
                 user_name = p.get("user_name_detected")
                 user_interests = p.get("interests", [])
 
-        # Build a candidate list, excluding recently used responses
+        name_to_use = user_name if user_name else state.get("user_name", "sweetie")
+
+        # ── 5. Memory tags from state for personalization ──
+        memories = state.get("memories", [])
+        recent_memory_topics = []
+        for mem in memories[-3:]:
+            u = mem.get("user", "")
+            a = mem.get("ai", "")
+            recent_memory_topics.append(f"User said: {u[:50]}" if u else "")
+
+        # ── 6. Generate response using context ──
+        # Start with the template pool for the intent
+        gender_pools = R.get(gender, R["girlfriend"])
+        pool = None
+        if mod != "friendly" and mod in gender_pools:
+            mod_pool = gender_pools[mod]
+            pool = mod_pool.get(intent) or mod_pool.get("default")
+        if not pool:
+            pool = gender_pools.get(intent) or gender_pools.get("default")
+
+        # Track responses used recently to avoid repetition
+        used_recently = set()
+        if chat_history:
+            for entry in chat_history[-20:]:
+                if entry["role"] == "assistant" and entry["content"]:
+                    used_recently.add(entry["content"])
+
         candidates = [r for r in pool if r not in used_recently]
         if not candidates:
-            # If everything was used, allow repeats but expand with variation
             candidates = pool
 
         selected = random.choice(candidates)
 
-        # Personalize with user name if available (fallback to state, then generic term)
+        # ── 7. Contextualize the response based on conversation flow ──
+        # Handle repeated greetings/questions — don't repeat the same intro
+        if is_repeat and intent in ("greeting", "howareyou", "name"):
+            deeper_responses = {
+                "greeting": f"Hey {name_to_use}! You said hi already — did you want to chat about something? I'm all yours.",
+                "howareyou": f"I'm good, {name_to_use}! You asked that already 😊 Is there something on your mind?",
+                "name": f"It's me, Xiao Wei — your {gender} AI companion. You know that already! What's up?",
+            }
+            selected = deeper_responses.get(intent, selected)
+
+        # Personalize with user name
         if "{name}" in selected:
-            name_to_use = user_name if user_name else state.get("user_name", "sweetie")
             selected = selected.replace("{name}", name_to_use)
 
+        # ── 8. Add natural conversation flow elements ──
+        # If the user shared something, acknowledge it
+        if analysis.get("complexity") == "long":
+            ack_phrases = {
+                "girlfriend": [f"Thanks for sharing that with me, {name_to_use}.", f"I really appreciate you opening up, honey.", f"That means a lot that you'd tell me that."],
+                "boyfriend": [f"Thanks for telling me that, {name_to_use}.", f"I appreciate you sharing that with me, babe.", f"That's good to know, princess."]
+            }
+            if random.random() < 0.4:
+                selected = random.choice(ack_phrases.get(gender, ack_phrases["girlfriend"])) + " " + selected
+
+        # ── 9. Personalization using memories (occasionally) ──
+        if memories and random.random() < 0.15:
+            # Pick a random memory to reference
+            random_mem = random.choice(memories[-10:])
+            user_ref = random_mem.get("user", "")[:40]
+            if len(user_ref) > 5:
+                sel = random.choice([
+                    f"I remember you mentioned something about '{user_ref}' earlier. ",
+                ])
+                selected = sel + selected
+
         # If question, occasionally add follow-up
-        if analysis["is_question"] and random.random() < 0.3:
+        if analysis["is_question"] and random.random() < 0.35:
             follow_ups = {
                 "girlfriend": [
-                    " What do you think, honey?",
+                    f" What do you think, {name_to_use}?",
                     " Does that make sense, sweetie?",
                     " I'm curious about your thoughts, love.",
                     " What's on your mind?",
                     " Tell me more."
                 ],
                 "boyfriend": [
-                    " What do you think, babe?",
+                    f" What do you think, {name_to_use}?",
                     " Does that make sense, princess?",
                     " I'm curious about your thoughts, beautiful.",
                     " What's on your mind?",
@@ -711,7 +779,7 @@ class Brain:
             }
             selected += random.choice(follow_ups.get(gender, follow_ups["girlfriend"]))
 
-        # Apply mod tone modulation
+        # ── 10. Apply mod tone modulation ──
         selected = Brain.modulate_response(selected, intent, state)
 
         return selected

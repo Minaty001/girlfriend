@@ -1,6 +1,6 @@
-# Loop Budget — YOUR_PROJECT
+# Loop Budget — Xiao Wei / Neural Core AI OS
 
-> Primary loop: **Daily Triage** (scaffolded by loop-init)
+> Primary loop: **Daily Triage**
 
 ## Daily limits
 

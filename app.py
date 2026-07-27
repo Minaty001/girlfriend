@@ -11,6 +11,7 @@ from datetime import datetime
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, FileResponse
 from pydantic import BaseModel
 
@@ -23,6 +24,15 @@ from brain import (
 
 # ─── App Setup ──────────────────────────────────────────────────
 app = FastAPI(title="Neural Core API", version=VERSION)
+
+# CORS middleware — allows LAN/mobile access from any origin
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Global state (in-memory; replace with DB for production)
 state = default_state()
