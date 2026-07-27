@@ -1149,7 +1149,8 @@ const App = () => {
     className: "font-heading font-semibold text-lg bg-gradient-to-r from-pastelPink-500 to-purple-600 dark:from-pastelPink-300 dark:to-plum-400 bg-clip-text text-transparent"
   }, "Xiao Wei Companion")), /*#__PURE__*/React.createElement("button", {
     onClick: () => setSidebarOpen(false),
-    className: "lg:hidden p-1.5 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400"
+    className: "lg:hidden p-1.5 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400",
+    "aria-label": "Close sidebar"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "x",
     className: "w-5 h-5"
@@ -1225,7 +1226,8 @@ const App = () => {
     className: "font-heading font-medium text-pastelPink-500 dark:text-purple-400 flex items-center gap-1.5"
   }, /*#__PURE__*/React.createElement("span", null, "Things I Remember")), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowAddMemInput(!showAddMemInput),
-    className: "p-1 rounded-md text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800"
+    className: "p-1 rounded-md text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800",
+    "aria-label": showAddMemInput ? 'Cancel adding memory' : 'Add memory tag'
   }, /*#__PURE__*/React.createElement(Icon, {
     name: showAddMemInput ? 'x' : 'plus',
     className: "w-4 h-4"
@@ -1252,7 +1254,8 @@ const App = () => {
     className: "group flex items-center gap-1 text-xs bg-pastelPink-100/60 dark:bg-plum-900/60 border border-pastelPink-200/50 dark:border-plum-800 text-pastelPink-700 dark:text-plum-200 px-2.5 py-1 rounded-full hover:bg-pastelPink-200/40 dark:hover:bg-plum-800 transition-colors"
   }, /*#__PURE__*/React.createElement("span", null, tag), /*#__PURE__*/React.createElement("button", {
     onClick: () => removeMemoryTag(tag),
-    className: "opacity-0 group-hover:opacity-100 text-[10px] text-pastelPink-400 hover:text-pastelPink-600 transition-opacity ml-0.5"
+    className: "opacity-0 group-hover:opacity-100 text-[10px] text-pastelPink-400 hover:text-pastelPink-600 transition-opacity ml-0.5",
+    "aria-label": `Remove memory: ${tag}`
   }, "\u2715")))))), /*#__PURE__*/React.createElement("div", {
     className: "glass-panel rounded-2xl p-4"
   }, /*#__PURE__*/React.createElement("span", {
@@ -1328,14 +1331,16 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowSettingsModal(true),
     className: "p-1.5 rounded-md hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400",
-    title: "API Settings"
+    title: "API Settings",
+    "aria-label": "Settings"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "settings",
     className: "w-4 h-4"
   })), /*#__PURE__*/React.createElement("button", {
     onClick: handleReset,
     className: "p-1.5 rounded-md hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400",
-    title: "Reset State"
+    title: "Reset State",
+    "aria-label": "Reset all state"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "rotateCcw",
     className: "w-4 h-4"
@@ -1347,7 +1352,8 @@ const App = () => {
     className: "flex items-center gap-3"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => setSidebarOpen(true),
-    className: "lg:hidden p-1.5 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400"
+    className: "lg:hidden p-1.5 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400",
+    "aria-label": "Open sidebar"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "user",
     className: "w-5 h-5"
@@ -1366,7 +1372,7 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("h2", {
     className: "font-heading font-semibold text-base"
   }, "Xiao Wei"), /*#__PURE__*/React.createElement("span", {
-    className: "text-[10px] bg-pastelPink-100 dark:bg-purple-900/60 text-pastelPink-500 dark:text-purple-300 px-1.5 py-0.2 rounded-full font-medium capitalize"
+    className: "text-[10px] bg-pastelPink-100 dark:bg-purple-900/60 text-pastelPink-500 dark:text-purple-300 px-1.5 py-px rounded-full font-medium capitalize"
   }, currentMod)), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-pastelPink-400 dark:text-purple-300"
   }, isTyping ? '💕 typing...' : moodStates[moodVal].subline))), /*#__PURE__*/React.createElement("div", {
@@ -1374,21 +1380,24 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => initiateCall('voice'),
     className: "p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 transition-colors",
-    title: "Voice Call"
+    title: "Voice Call",
+    "aria-label": "Start voice call"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "phone",
     className: "w-5 h-5"
   })), /*#__PURE__*/React.createElement("button", {
     onClick: () => initiateCall('video'),
     className: "p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 transition-colors",
-    title: "Video Call"
+    title: "Video Call",
+    "aria-label": "Start video call"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "video",
     className: "w-5 h-5"
   })), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowSettingsModal(true),
     className: "p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 transition-colors",
-    title: "Config UI / API"
+    title: "Config UI / API",
+    "aria-label": "Open settings"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "moreVertical",
     className: "w-5 h-5"
@@ -1471,11 +1480,14 @@ const App = () => {
   })), /*#__PURE__*/React.createElement("div", {
     className: "bubble-ai rounded-2xl rounded-tl-sm p-3 flex items-center justify-center gap-1.5 h-9"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot"
+    className: "w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot",
+    "aria-hidden": "true"
   }), /*#__PURE__*/React.createElement("div", {
-    className: "w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot"
+    className: "w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot",
+    "aria-hidden": "true"
   }), /*#__PURE__*/React.createElement("div", {
-    className: "w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot"
+    className: "w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot",
+    "aria-hidden": "true"
   })))), /*#__PURE__*/React.createElement("div", {
     className: "px-4 text-[10px] text-center text-pastelPink-300 dark:text-purple-400/50 flex items-center justify-between pb-1.5"
   }, /*#__PURE__*/React.createElement("span", null, "Uptime Monitor: ", uptime), /*#__PURE__*/React.createElement("span", {
@@ -1489,14 +1501,16 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("button", {
     onClick: triggerVoiceRecord,
     className: "p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 hover:text-pastelPink-500 transition-colors",
-    title: "Send Simulated Voice Note"
+    title: "Send Simulated Voice Note",
+    "aria-label": "Send voice message"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "mic",
     className: "w-5 h-5"
   })), /*#__PURE__*/React.createElement("button", {
     onClick: triggerSelfieUpload,
     className: "p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 hover:text-pastelPink-500 transition-colors",
-    title: "Send Photo Attachment"
+    title: "Send Photo Attachment",
+    "aria-label": "Send photo attachment"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "image",
     className: "w-5 h-5"
@@ -1516,7 +1530,8 @@ const App = () => {
     },
     className: "flex-1 bg-transparent border-0 focus:ring-0 outline-none text-sm resize-none max-h-32 text-pastelPink-700 dark:text-plum-100 placeholder-pastelPink-300 dark:placeholder-purple-400"
   }), /*#__PURE__*/React.createElement("button", {
-    className: "text-pastelPink-400 hover:text-pastelPink-500 p-1 rounded-full"
+    className: "text-pastelPink-400 hover:text-pastelPink-500 p-1 rounded-full",
+    "aria-label": "Add emoji"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "smile",
     className: "w-5 h-5"
@@ -1557,19 +1572,22 @@ const App = () => {
     className: "flex items-center gap-6 py-6"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => setIsMuted(!isMuted),
-    className: `p-4 rounded-full border transition-all ${isMuted ? 'bg-red-500/20 border-red-500 text-red-500' : 'bg-white/10 border-white/20 text-white hover:bg-white/20'}`
+    className: `p-4 rounded-full border transition-all ${isMuted ? 'bg-red-500/20 border-red-500 text-red-500' : 'bg-white/10 border-white/20 text-white hover:bg-white/20'}`,
+    "aria-label": isMuted ? 'Unmute microphone' : 'Mute microphone'
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "mic",
     className: "w-6 h-6"
   })), activeCall === 'video' && /*#__PURE__*/React.createElement("button", {
     onClick: () => setIsCameraOff(!isCameraOff),
-    className: `p-4 rounded-full border transition-all ${isCameraOff ? 'bg-red-500/20 border-red-500 text-red-500' : 'bg-white/10 border-white/20 text-white hover:bg-white/20'}`
+    className: `p-4 rounded-full border transition-all ${isCameraOff ? 'bg-red-500/20 border-red-500 text-red-500' : 'bg-white/10 border-white/20 text-white hover:bg-white/20'}`,
+    "aria-label": isCameraOff ? 'Turn camera on' : 'Turn camera off'
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "video",
     className: "w-6 h-6"
   }))), /*#__PURE__*/React.createElement("button", {
     onClick: endCall,
-    className: "w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center shadow-xl active:scale-95 transition-transform"
+    className: "w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center shadow-xl active:scale-95 transition-transform",
+    "aria-label": "End call"
   }, /*#__PURE__*/React.createElement("svg", {
     className: "w-7 h-7 text-white fill-current transform rotate-[135deg]",
     viewBox: "0 0 24 24"
@@ -1582,7 +1600,8 @@ const App = () => {
     className: "relative max-w-md w-full bg-white dark:bg-plum-900 rounded-2xl overflow-hidden shadow-2xl p-4 space-y-3"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => setActiveLightboxImage(null),
-    className: "absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80"
+    className: "absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80",
+    "aria-label": "Close image"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "x",
     className: "w-5 h-5"
@@ -1595,16 +1614,19 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-handwriting text-2xl text-pastelPink-500 dark:text-purple-400"
   }, "\"For your eyes only! \uD83D\uDE09\" \u2014 Xiao Wei")))), showSettingsModal && /*#__PURE__*/React.createElement("div", {
-    className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+    className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in",
+    onClick: () => setShowSettingsModal(false)
   }, /*#__PURE__*/React.createElement("div", {
-    className: "glass-panel w-full max-w-md rounded-3xl p-6 relative flex flex-col space-y-4"
+    className: "glass-panel w-full max-w-md rounded-3xl p-6 relative flex flex-col space-y-4",
+    onClick: e => e.stopPropagation()
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between border-b pb-3 border-pastelPink-100/30"
   }, /*#__PURE__*/React.createElement("h3", {
     className: "font-heading font-semibold text-lg text-pastelPink-500 dark:text-purple-400"
   }, "App Configurations"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowSettingsModal(false),
-    className: "p-1 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400"
+    className: "p-1 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400",
+    "aria-label": "Close settings"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "x",
     className: "w-5 h-5"
@@ -1629,7 +1651,7 @@ const App = () => {
   }), " Dark Mode"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     className: "text-xs font-semibold text-pastelPink-400 uppercase tracking-wider block mb-1.5"
   }, "Personality Mod"), /*#__PURE__*/React.createElement("div", {
-    className: "grid grid-cols-2 gap-2 max-h-32 overflow-y-auto pr-1"
+    className: "grid grid-cols-2 gap-2 pr-1"
   }, modSelectorItems.map(item => /*#__PURE__*/React.createElement("button", {
     key: item.key,
     onClick: () => setCurrentMod(item.key),
@@ -1791,7 +1813,7 @@ const App = () => {
     className: "flex gap-2 pt-2"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: saveSettings,
-    className: "flex-1 py-2 rounded-xl bg-pastelPink-400 hover:bg-pastelPink-500 dark:bg-purple-600 text-white text-xs font-semibold shadow-sm active:scale-98 transition-all"
+    className: "flex-1 py-2 rounded-xl bg-pastelPink-400 hover:bg-pastelPink-500 dark:bg-purple-600 text-white text-xs font-semibold shadow-sm active:scale-[0.98] transition-all"
   }, "Save configurations")))));
 };
 

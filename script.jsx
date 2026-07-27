@@ -1079,7 +1079,7 @@ const App = () => {
             <span className="text-xl heart-beat">💖</span>
             <span className="font-heading font-semibold text-lg bg-gradient-to-r from-pastelPink-500 to-purple-600 dark:from-pastelPink-300 dark:to-plum-400 bg-clip-text text-transparent">Xiao Wei Companion</span>
           </div>
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden p-1.5 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400">
+          <button onClick={() => setSidebarOpen(false)} className="lg:hidden p-1.5 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400" aria-label="Close sidebar">
             <Icon name="x" className="w-5 h-5" />
           </button>
         </div>
@@ -1164,6 +1164,7 @@ const App = () => {
               <button 
                 onClick={() => setShowAddMemInput(!showAddMemInput)}
                 className="p-1 rounded-md text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800"
+                aria-label={showAddMemInput ? 'Cancel adding memory' : 'Add memory tag'}
               >
                 <Icon name={showAddMemInput ? 'x' : 'plus'} className="w-4 h-4" />
               </button>
@@ -1204,6 +1205,7 @@ const App = () => {
                       <button 
                         onClick={() => removeMemoryTag(tag)}
                         className="opacity-0 group-hover:opacity-100 text-[10px] text-pastelPink-400 hover:text-pastelPink-600 transition-opacity ml-0.5"
+                        aria-label={`Remove memory: ${tag}`}
                       >
                         ✕
                       </button>
@@ -1350,10 +1352,10 @@ const App = () => {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => setShowSettingsModal(true)} className="p-1.5 rounded-md hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400" title="API Settings">
+            <button onClick={() => setShowSettingsModal(true)} className="p-1.5 rounded-md hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400" title="API Settings" aria-label="Settings">
               <Icon name="settings" className="w-4 h-4" />
             </button>
-            <button onClick={handleReset} className="p-1.5 rounded-md hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400" title="Reset State">
+            <button onClick={handleReset} className="p-1.5 rounded-md hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400" title="Reset State" aria-label="Reset all state">
               <Icon name="rotateCcw" className="w-4 h-4" />
             </button>
           </div>
@@ -1367,7 +1369,7 @@ const App = () => {
         {/* Header Section */}
         <header className="glass-panel border-b px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-1.5 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400">
+            <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-1.5 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400" aria-label="Open sidebar">
               <Icon name="user" className="w-5 h-5" />
             </button>
 
@@ -1382,7 +1384,7 @@ const App = () => {
             <div>
               <div className="flex items-center gap-1.5">
                 <h2 className="font-heading font-semibold text-base">Xiao Wei</h2>
-                <span className="text-[10px] bg-pastelPink-100 dark:bg-purple-900/60 text-pastelPink-500 dark:text-purple-300 px-1.5 py-0.2 rounded-full font-medium capitalize">
+                <span className="text-[10px] bg-pastelPink-100 dark:bg-purple-900/60 text-pastelPink-500 dark:text-purple-300 px-1.5 py-px rounded-full font-medium capitalize">
                   {currentMod}
                 </span>
               </div>
@@ -1398,6 +1400,7 @@ const App = () => {
               onClick={() => initiateCall('voice')}
               className="p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 transition-colors"
               title="Voice Call"
+              aria-label="Start voice call"
             >
               <Icon name="phone" className="w-5 h-5" />
             </button>
@@ -1405,6 +1408,7 @@ const App = () => {
               onClick={() => initiateCall('video')}
               className="p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 transition-colors"
               title="Video Call"
+              aria-label="Start video call"
             >
               <Icon name="video" className="w-5 h-5" />
             </button>
@@ -1412,6 +1416,7 @@ const App = () => {
               onClick={() => setShowSettingsModal(true)} 
               className="p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 transition-colors"
               title="Config UI / API"
+              aria-label="Open settings"
             >
               <Icon name="moreVertical" className="w-5 h-5" />
             </button>
@@ -1538,9 +1543,9 @@ const App = () => {
                 <img src="/xiaowei_avatar.jpg" alt="Typing..." className="w-full h-full object-cover" />
               </div>
               <div className="bubble-ai rounded-2xl rounded-tl-sm p-3 flex items-center justify-center gap-1.5 h-9">
-                <div className="w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot"></div>
-                <div className="w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot"></div>
-                <div className="w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot"></div>
+                <div className="w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot" aria-hidden="true"></div>
+                <div className="w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot" aria-hidden="true"></div>
+                <div className="w-2 h-2 rounded-full bg-pastelPink-400 dark:bg-purple-400 typing-dot" aria-hidden="true"></div>
               </div>
             </div>
           )}
@@ -1562,6 +1567,7 @@ const App = () => {
                 onClick={triggerVoiceRecord}
                 className="p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 hover:text-pastelPink-500 transition-colors"
                 title="Send Simulated Voice Note"
+                aria-label="Send voice message"
               >
                 <Icon name="mic" className="w-5 h-5" />
               </button>
@@ -1569,6 +1575,7 @@ const App = () => {
                 onClick={triggerSelfieUpload}
                 className="p-2 rounded-full text-pastelPink-400 hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 hover:text-pastelPink-500 transition-colors"
                 title="Send Photo Attachment"
+                aria-label="Send photo attachment"
               >
                 <Icon name="image" className="w-5 h-5" />
               </button>
@@ -1590,7 +1597,7 @@ const App = () => {
                 }}
                 className="flex-1 bg-transparent border-0 focus:ring-0 outline-none text-sm resize-none max-h-32 text-pastelPink-700 dark:text-plum-100 placeholder-pastelPink-300 dark:placeholder-purple-400"
               />
-              <button className="text-pastelPink-400 hover:text-pastelPink-500 p-1 rounded-full">
+              <button className="text-pastelPink-400 hover:text-pastelPink-500 p-1 rounded-full" aria-label="Add emoji">
                 <Icon name="smile" className="w-5 h-5" />
               </button>
             </div>
@@ -1648,6 +1655,7 @@ const App = () => {
                     ? 'bg-red-500/20 border-red-500 text-red-500' 
                     : 'bg-white/10 border-white/20 text-white hover:bg-white/20'
                 }`}
+                aria-label={isMuted ? 'Unmute microphone' : 'Mute microphone'}
               >
                 <Icon name="mic" className="w-6 h-6" />
               </button>
@@ -1659,6 +1667,7 @@ const App = () => {
                       ? 'bg-red-500/20 border-red-500 text-red-500' 
                       : 'bg-white/10 border-white/20 text-white hover:bg-white/20'
                   }`}
+                  aria-label={isCameraOff ? 'Turn camera on' : 'Turn camera off'}
                 >
                   <Icon name="video" className="w-6 h-6" />
                 </button>
@@ -1669,6 +1678,7 @@ const App = () => {
             <button 
               onClick={endCall}
               className="w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center shadow-xl active:scale-95 transition-transform"
+              aria-label="End call"
             >
               <svg className="w-7 h-7 text-white fill-current transform rotate-[135deg]" viewBox="0 0 24 24">
                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
@@ -1689,6 +1699,7 @@ const App = () => {
             <button 
               onClick={() => setActiveLightboxImage(null)}
               className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80"
+              aria-label="Close image"
             >
               <Icon name="x" className="w-5 h-5" />
             </button>
@@ -1705,14 +1716,18 @@ const App = () => {
 
       {/* ─── CONFIGURATION & API SETTINGS DIALOG MODAL ─── */}
       {showSettingsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="glass-panel w-full max-w-md rounded-3xl p-6 relative flex flex-col space-y-4">
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+          onClick={() => setShowSettingsModal(false)}
+        >
+          <div className="glass-panel w-full max-w-md rounded-3xl p-6 relative flex flex-col space-y-4" onClick={(e) => e.stopPropagation()}>
             
             <div className="flex items-center justify-between border-b pb-3 border-pastelPink-100/30">
               <h3 className="font-heading font-semibold text-lg text-pastelPink-500 dark:text-purple-400">App Configurations</h3>
               <button 
                 onClick={() => setShowSettingsModal(false)}
                 className="p-1 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400"
+                aria-label="Close settings"
               >
                 <Icon name="x" className="w-5 h-5" />
               </button>
@@ -1750,7 +1765,7 @@ const App = () => {
               {/* Personality Mod Direct select */}
               <div>
                 <label className="text-xs font-semibold text-pastelPink-400 uppercase tracking-wider block mb-1.5">Personality Mod</label>
-                <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto pr-1">
+                <div className="grid grid-cols-2 gap-2 pr-1">
                   {modSelectorItems.map(item => (
                     <button
                       key={item.key}
@@ -1977,7 +1992,7 @@ const App = () => {
             <div className="flex gap-2 pt-2">
               <button 
                 onClick={saveSettings}
-                className="flex-1 py-2 rounded-xl bg-pastelPink-400 hover:bg-pastelPink-500 dark:bg-purple-600 text-white text-xs font-semibold shadow-sm active:scale-98 transition-all"
+                className="flex-1 py-2 rounded-xl bg-pastelPink-400 hover:bg-pastelPink-500 dark:bg-purple-600 text-white text-xs font-semibold shadow-sm active:scale-[0.98] transition-all"
               >
                 Save configurations
               </button>
