@@ -1,6 +1,6 @@
-# 小薇 (Xiao Wei) — AI Neural Companion
+# Xiao Wei — AI Neural Companion
 
-An AI companion chat application with emotional intelligence, personality mods, and a beautiful React frontend. Runs with a FastAPI Python backend (optional) or entirely in the browser using local response pools.
+An AI companion chat application with emotional intelligence, personality mods, and a beautiful React frontend. Runs with a FastAPI Python backend (optional) or entirely in the browser using local response pools. Supports **three AI providers**: Groq, OpenRouter, and OpenCode Zen.
 
 ## Features
 
@@ -8,9 +8,11 @@ An AI companion chat application with emotional intelligence, personality mods, 
 - **2 Gender Modes**: Girlfriend / Boyfriend
 - **Emotion System**: Dynamic emotional state with 10 emotions, decay, and triggers
 - **Intimacy Progression**: Affection, XP, levels, streaks, and achievements
-- **AI Integration**: Optional Groq API for LLM-powered responses
+- **AI Integration**: Three API providers — Groq, OpenRouter, OpenCode Zen
+- **Thinking/Reasoning Mode**: Step-by-step reasoning with compatible models
 - **Call Simulation**: Voice and video call UI with ringtone, mute, and camera toggle
 - **Memory Tags**: User-defined memory notes (stored locally in browser)
+- **Chat History Persistence**: Full conversation stored on disk, used as LLM context
 - **Dark/Light Theme**: Cream & pastel pink light theme, deep plum dark theme
 - **Runs Entirely Client-Side**: No backend needed for basic chat (local mode)
 
@@ -24,6 +26,33 @@ An AI companion chat application with emotional intelligence, personality mods, 
 git clone <your-repo-url> girlfriend
 cd girlfriend
 ```
+
+### Set up environment (optional, for AI providers)
+
+Copy the template and fill in your API keys:
+
+```bash
+cp example.env .env
+# Edit .env with your preferred API keys
+```
+
+### Run the backend server
+
+```bash
+python app.py
+```
+
+The server starts on `http://0.0.0.0:8000`. Open that URL in your browser, open Settings, select your API provider, and enter your key.
+
+### Run without a backend (frontend-only local mode)
+
+Serve `index.html` with any static file server — no Python needed:
+
+```bash
+python3 -m http.server 8080
+```
+
+Then open `http://localhost:8080` and select **Local Engine** in the settings.
 
 ---
 
@@ -44,6 +73,10 @@ source venv/bin/activate
 # Install Python dependencies
 pip install -r requirements.txt
 
+# Copy and configure environment
+cp example.env .env
+# Edit .env with your API keys
+
 # (Optional) Build the React frontend from JSX source
 npm install
 npm run build
@@ -57,11 +90,21 @@ python app.py
 
 The server starts on `http://0.0.0.0:8000`. Open that URL in your browser.
 
-To use Groq AI, set the environment variable:
+To use an AI provider, set the environment variables before starting:
 
 ```bash
+# Groq (fast inference)
 export GROQ_API_KEY="gsk_your_key_here"
-export GROQ_MODEL="mixtral-8x7b-32768"  # optional, defaults to mixtral
+export GROQ_MODEL="mixtral-8x7b-32768"
+
+# or OpenRouter
+export OPENROUTER_API_KEY="sk-or-your-key-here"
+export OPENROUTER_MODEL="deepseek/deepseek-r1:free"
+
+# or OpenCode Zen
+export OPENCODE_ZEN_API_KEY="oc_your_key_here"
+export OPENCODE_ZEN_MODEL="deepseek-v4-flash-free"
+
 python app.py
 ```
 
@@ -95,6 +138,10 @@ python -m venv venv
 # Install Python dependencies
 pip install -r requirements.txt
 
+# Copy and configure environment
+copy example.env .env
+# Edit .env with your API keys
+
 # (Optional) Build the React frontend
 npm install
 npm run build
@@ -108,11 +155,21 @@ python app.py
 
 The server starts on `http://0.0.0.0:8000`. Open in your browser.
 
-To use Groq AI:
+To use an AI provider:
 
 ```powershell
+# Groq
 $env:GROQ_API_KEY = "gsk_your_key_here"
 $env:GROQ_MODEL = "mixtral-8x7b-32768"
+
+# or OpenRouter
+$env:OPENROUTER_API_KEY = "sk-or-your-key-here"
+$env:OPENROUTER_MODEL = "deepseek/deepseek-r1:free"
+
+# or OpenCode Zen
+$env:OPENCODE_ZEN_API_KEY = "oc_your_key_here"
+$env:OPENCODE_ZEN_MODEL = "deepseek-v4-flash-free"
+
 python app.py
 ```
 
@@ -150,6 +207,10 @@ cd girlfriend
 
 # Install Python dependencies
 pip install -r requirements.txt
+
+# Copy and configure environment
+cp example.env .env
+# Edit .env with your API keys
 
 # (Optional) Build the frontend
 npm install
@@ -199,12 +260,28 @@ Access via `http://<termux-ip>:8000` from any device on the same Wi-Fi.
 # Build the image
 docker build -t xiaowei-neural-core .
 
-# Run the container
+# Run the container with Groq
 docker run -d \
   --name xiaowei \
   -p 8000:8000 \
   -e GROQ_API_KEY="gsk_your_key_here" \
   -e GROQ_MODEL="mixtral-8x7b-32768" \
+  xiaowei-neural-core
+
+# Or with OpenRouter
+docker run -d \
+  --name xiaowei \
+  -p 8000:8000 \
+  -e OPENROUTER_API_KEY="sk-or-your-key-here" \
+  -e OPENROUTER_MODEL="deepseek/deepseek-r1:free" \
+  xiaowei-neural-core
+
+# Or with OpenCode Zen
+docker run -d \
+  --name xiaowei \
+  -p 8000:8000 \
+  -e OPENCODE_ZEN_API_KEY="oc_your_key_here" \
+  -e OPENCODE_ZEN_MODEL="deepseek-v4-flash-free" \
   xiaowei-neural-core
 ```
 
@@ -230,8 +307,13 @@ version: '3.8'
 services:
   neural-core:
     environment:
+      # Choose one provider:
       - GROQ_API_KEY=gsk_your_key_here
       - GROQ_MODEL=mixtral-8x7b-32768
+      # - OPENROUTER_API_KEY=sk-or-your-key-here
+      # - OPENROUTER_MODEL=deepseek/deepseek-r1:free
+      # - OPENCODE_ZEN_API_KEY=oc_your_key_here
+      # - OPENCODE_ZEN_MODEL=deepseek-v4-flash-free
       - PORT=8000
 ```
 
@@ -250,9 +332,10 @@ services:
    - **Region**: Choose the closest to you
    - **Branch**: `main`
    - **Health Check Path**: `/health`
-5. Add environment variables (optional):
-   - `GROQ_API_KEY` — your Groq API key
-   - `GROQ_MODEL` — model name (default: `mixtral-8x7b-32768`)
+5. Add environment variables (optional — choose one provider):
+   - `GROQ_API_KEY` + `GROQ_MODEL` — Groq
+   - `OPENROUTER_API_KEY` + `OPENROUTER_MODEL` — OpenRouter
+   - `OPENCODE_ZEN_API_KEY` + `OPENCODE_ZEN_MODEL` — OpenCode Zen
 6. Click **Create Web Service**.
 
 Render will build from the `Dockerfile` and deploy. Your app will be available at `https://xiaowei-neural-core.onrender.com`.
@@ -306,11 +389,19 @@ az webapp deployment source config-local-git \
   --name xiaowei-neural-core \
   --resource-group xiaowei-rg
 
-# Add environment variables (optional — for Groq)
+# Add environment variables (optional — choose one provider)
 az webapp config appsettings set \
   --resource-group xiaowei-rg \
   --name xiaowei-neural-core \
-  --settings GROQ_API_KEY="gsk_your_key_here" GROQ_MODEL="mixtral-8x7b-32768"
+  --settings \
+    GROQ_API_KEY="gsk_your_key_here" \
+    GROQ_MODEL="mixtral-8x7b-32768"
+# Or use:
+#   OPENROUTER_API_KEY="sk-or-your-key-here"
+#   OPENROUTER_MODEL="deepseek/deepseek-r1:free"
+# Or:
+#   OPENCODE_ZEN_API_KEY="oc_your_key_here"
+#   OPENCODE_ZEN_MODEL="deepseek-v4-flash-free"
 
 # Deploy your code
 git remote add azure <git-url-from-above>
@@ -333,7 +424,10 @@ az container create \
   --image your-dockerhub-user/xiaowei-neural-core:latest \
   --dns-name-label xiaowei-neural-core \
   --ports 8000 \
-  --environment-variables GROQ_API_KEY="gsk_your_key_here" GROQ_MODEL="mixtral-8x7b-32768"
+  --environment-variables \
+    GROQ_API_KEY="gsk_your_key_here" \
+    GROQ_MODEL="mixtral-8x7b-32768"
+# Or replace with OpenRouter / OpenCode Zen vars
 ```
 
 Available at `http://xiaowei-neural-core.<region>.azurecontainer.io:8000`.
@@ -357,12 +451,59 @@ az containerapp create \
 
 ### Environment Variables
 
+Copy `example.env` to `.env` and fill in your values, or set them directly in your shell/deployment environment.
+
 | Variable | Default | Description |
 |---|---|---|
 | `PORT` | `8000` | Server port |
 | `HOST` | `0.0.0.0` | Server bind address |
-| `GROQ_API_KEY` | _(none)_ | Groq API key for AI responses |
+| `API_PROVIDER` | `groq` | Default provider (`groq`, `openrouter`, or `opencode_zen`) |
+| `GROQ_API_KEY` | _(none)_ | Groq API key for fast LLM inference |
 | `GROQ_MODEL` | `mixtral-8x7b-32768` | Groq model to use |
+| `OPENROUTER_API_KEY` | _(none)_ | OpenRouter API key |
+| `OPENROUTER_MODEL` | `deepseek/deepseek-r1:free` | OpenRouter model ID |
+| `OPENCODE_ZEN_API_KEY` | _(none)_ | OpenCode Zen API key |
+| `OPENCODE_ZEN_MODEL` | `deepseek-v4-flash-free` | OpenCode Zen model ID |
+
+### API Providers
+
+You can choose between three AI providers in the app Settings panel (or via the `API_PROVIDER` env var):
+
+#### Groq (Fast Inference)
+- **Endpoint**: `https://api.groq.com/openai/v1/chat/completions`
+- **Key**: Get one at [console.groq.com/keys](https://console.groq.com/keys)
+- **Models**: Llama 3.3 70B, Llama 3 70B, Mixtral 8x7B, Gemma 2 9B
+- **Best for**: Fast, low-latency responses
+
+#### OpenRouter (Multi-Model Gateway)
+- **Endpoint**: `https://openrouter.ai/api/v1/chat/completions`
+- **Key**: Get one at [openrouter.ai/keys](https://openrouter.ai/keys)
+- **Free models**: DeepSeek R1, Gemini 2.0 Flash, Llama 3.2 3B, Mistral 7B
+- **Thinking mode**: Supported — enables step-by-step reasoning
+- **Best for**: Access to many models, free tiers, reasoning support
+
+#### OpenCode Zen (Curated Model API)
+- **Endpoint**: `https://opencode.ai/zen/v1/chat/completions`
+- **Key**: Get one at [opencode.ai/zen](https://opencode.ai/zen)
+- **Free models**: DeepSeek V4 Flash, MiMo V2.5, Nemotron 3 Ultra, Laguna S 2.1, Ling 3.0 Flash, North Mini Code, Big Pickle
+- **Thinking mode**: Supported — enables step-by-step reasoning
+- **Best for**: Curated, tested models optimized for agentic workflows
+
+### Free Models Summary
+
+| Provider | Free Model ID | Thinking Support |
+|---|---|---|
+| OpenRouter | `deepseek/deepseek-r1:free` | Yes |
+| OpenRouter | `google/gemini-2.0-flash-exp:free` | No |
+| OpenRouter | `meta-llama/llama-3.2-3b-instruct:free` | No |
+| OpenRouter | `mistralai/mistral-7b-instruct:free` | No |
+| OpenCode Zen | `deepseek-v4-flash-free` | Yes |
+| OpenCode Zen | `mimo-v2.5-free` | No |
+| OpenCode Zen | `nemotron-3-ultra-free` | Yes |
+| OpenCode Zen | `laguna-s-2.1-free` | No |
+| OpenCode Zen | `ling-3.0-flash-free` | No |
+| OpenCode Zen | `north-mini-code-free` | No |
+| OpenCode Zen | `big-pickle` | No |
 
 ### Modes of Operation
 
@@ -372,10 +513,11 @@ az containerapp create \
 - Works with any static file server or even `file://` protocol
 - No Python dependencies required
 
-**Backend Mode (FastAPI + optional Groq)**
+**Backend Mode (FastAPI + optional AI provider)**
 - Run `python app.py` to start the server
 - The React frontend communicates with the backend API
-- Supports Groq API for AI-generated responses
+- Supports Groq, OpenRouter, or OpenCode Zen for AI-generated responses
+- Full chat history persistence on disk for LLM context
 - Richer state management (streaks, memory recall, achievements)
 
 ### Personality Mods
@@ -401,7 +543,8 @@ az containerapp create \
 | `POST` | `/chat` | Send a message and get a response |
 | `POST` | `/gift` | Send a gift (flower, heart, ring, etc.) |
 | `POST` | `/reset` | Reset all state to defaults |
-| `POST` | `/settings` | Update mod, user name, Groq key/model, gender mode |
+| `POST` | `/settings` | Update mod, user name, API provider, keys, thinking mode, gender mode |
+| `GET` | `/history` | Get persisted chat history (last 100 messages) |
 
 ---
 
@@ -423,6 +566,7 @@ This is only needed if you modify the JSX source. The pre-compiled `script.js` i
 ```
 ├── app.py              # FastAPI backend server
 ├── brain.py            # AI brain module (intent detection, emotions, responses)
+├── example.env         # Environment variable template
 ├── index.html          # Main HTML entry point
 ├── script.js           # Compiled React frontend
 ├── script.jsx          # React JSX source
