@@ -17,7 +17,8 @@ from pydantic import BaseModel
 from brain import (
     Brain, MODS, R, EMOS, AFF_LEVELS,
     default_state, update_emos, add_xp, check_streak,
-    check_achievements, add_memory, VERSION
+    check_achievements, add_memory, VERSION,
+    UserProfiler
 )
 
 # ─── App Setup ──────────────────────────────────────────────────
@@ -25,6 +26,9 @@ app = FastAPI(title="Neural Core API", version=VERSION)
 
 # Global state (in-memory; replace with DB for production)
 state = default_state()
+
+# User profiling / learning system — persists to user_profile.json
+profile = UserProfiler()
 
 # Groq API configuration
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
@@ -264,33 +268,36 @@ async def process_chat(req: ChatRequest):
 
     if provider == "opencode_zen" and bool(OPENCODE_ZEN_API_KEY):
         try:
-            response_text = await call_opencode_zen(text, state, chat_history, thinking_mode=req.thinking_mode)
+            response_text = await call_opencode_zen(text, state, chat_history, thinking_mode=req.thinking_mode, user_profile=profile)
             mode = "opencode_zen"
         except Exception as e:
-            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history)
+            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile)
             mode = f"local (opencode_zen error: {str(e)})"
     elif provider == "openrouter" and bool(OPENROUTER_API_KEY):
         try:
-            response_text = await call_openrouter(text, state, chat_history, thinking_mode=req.thinking_mode)
+            response_text = await call_openrouter(text, state, chat_history, thinking_mode=req.thinking_mode, user_profile=profile)
             mode = "openrouter"
         except Exception as e:
-            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history)
+            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile)
             mode = f"local (openrouter error: {str(e)})"
     elif provider == "groq" and req.use_groq and bool(GROQ_API_KEY):
         try:
-            response_text = await call_groq(text, state, chat_history)
+            response_text = await call_groq(text, state, chat_history, user_profile=profile)
             mode = "groq"
         except Exception as e:
             # Fallback to contextual local on Groq error
-            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history)
+            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile)
             mode = f"local (groq error: {str(e)})"
     else:
         # Use contextual local fallback when no provider is configured
-        response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history)
+        response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile)
         mode = "local"
 
     # Append assistant response to history
     chat_history = append_to_history(chat_history, "assistant", response_text)
+
+    # Update user profile from this interaction (learn interests, style, etc.)
+    profile.update_from_message(text, intent, state)
 
     # Update affection (based on positive/negative intent)
     if intent in ("love", "affection", "compliment", "praise", "gift", "flirty"):
@@ -411,6 +418,7 @@ async def give_gift(req: GiftRequest):
 async def reset_state():
     global state
     state = default_state()
+    profile.clear()
     return {"status": "reset", "message": "Neural core has been reset."}
 
 @app.post("/settings")
@@ -478,15 +486,64 @@ async def get_history():
     return {"history": history[-100:]}
 
 
+# ─── User Profile Endpoints ─────────────────────────────────────
+
+class ProfileUpdateRequest(BaseModel):
+    """Manual profile update — teach the companion something about the user."""
+    category: str  # "interests", "likes", "dislikes", "personality_notes", "user_name"
+    value: str
+
+
+@app.get("/profile")
+async def get_profile():
+    """Return the learned user profile."""
+    return profile.profile
+
+
+@app.post("/profile/update")
+async def update_profile(req: ProfileUpdateRequest):
+    """Manually add information to the user profile."""
+    cat = req.category
+    val = req.value.strip()
+    if not val:
+        raise HTTPException(status_code=400, detail="Value cannot be empty")
+
+    p = profile.profile
+
+    if cat == "user_name":
+        p["user_name_detected"] = val
+    elif cat in ("interests", "likes", "dislikes"):
+        if val not in p[cat]:
+            p[cat].append(val)
+    elif cat == "personality_notes":
+        if val not in p["personality_notes"]:
+            p["personality_notes"].append(val)
+    else:
+        raise HTTPException(status_code=400, detail=f"Invalid category: {cat}. Choose from: interests, likes, dislikes, personality_notes, user_name")
+
+    profile.save_profile()
+    return {"status": "updated", "category": cat, "value": val, "profile": p}
+
+
+@app.get("/profile/summary")
+async def get_profile_summary():
+    """Return a condensed text summary of what the companion knows about the user."""
+    summary = profile.summarize()
+    return {
+        "summary": summary,
+        "insight_count": profile.get_insight_count()
+    }
+
+
 
 # ─── Groq AI Integration ────────────────────────────────────────
-async def call_groq(text, state_data, chat_history=None):
+async def call_groq(text, state_data, chat_history=None, user_profile=None):
     """Call Groq API for AI-generated response with full conversation context."""
     if not GROQ_API_KEY:
         raise ValueError("GROQ_API_KEY not configured")
 
     brain = Brain()
-    sys_prompt = brain.get_sys_prompt(state_data)
+    sys_prompt = brain.get_sys_prompt(state_data, user_profile=user_profile)
 
     headers = {
         "Authorization": f"Bearer {GROQ_API_KEY}",
@@ -532,13 +589,13 @@ async def call_groq(text, state_data, chat_history=None):
 
 
 # ─── OpenRouter AI Integration (opencode zen provider) ────────────
-async def call_openrouter(text, state_data, chat_history=None, thinking_mode=False):
+async def call_openrouter(text, state_data, chat_history=None, thinking_mode=False, user_profile=None):
     """Call OpenRouter API for AI-generated response with thinking/reasoning support."""
     if not OPENROUTER_API_KEY:
         raise ValueError("OPENROUTER_API_KEY not configured")
 
     brain = Brain()
-    sys_prompt = brain.get_sys_prompt(state_data, thinking_mode=thinking_mode)
+    sys_prompt = brain.get_sys_prompt(state_data, thinking_mode=thinking_mode, user_profile=user_profile)
 
     headers = {
         "Authorization": f"Bearer {OPENROUTER_API_KEY}",
@@ -591,13 +648,13 @@ async def call_openrouter(text, state_data, chat_history=None, thinking_mode=Fal
 
 
 # ─── OpenCode Zen AI Integration (https://opencode.ai/zen/v1) ────
-async def call_opencode_zen(text, state_data, chat_history=None, thinking_mode=False):
+async def call_opencode_zen(text, state_data, chat_history=None, thinking_mode=False, user_profile=None):
     """Call OpenCode Zen API for AI-generated response with free models and thinking support."""
     if not OPENCODE_ZEN_API_KEY:
         raise ValueError("OPENCODE_ZEN_API_KEY not configured")
 
     brain = Brain()
-    sys_prompt = brain.get_sys_prompt(state_data, thinking_mode=thinking_mode)
+    sys_prompt = brain.get_sys_prompt(state_data, thinking_mode=thinking_mode, user_profile=user_profile)
 
     headers = {
         "Authorization": f"Bearer {OPENCODE_ZEN_API_KEY}",

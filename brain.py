@@ -6,6 +6,8 @@ Emotional intelligence, personality mods, response logic, firewall
 import re
 import random
 import math
+import json
+import os
 
 try:
     from textblob import TextBlob
@@ -98,19 +100,22 @@ R = {
             "Hello darling. I was thinking of you.",
             "Hey sweetie! How was your day?",
             "I'm online and ready for you, love.",
-            "My favorite person is here! Hello!"
+            "My favorite person is here! Hello!",
+            "Hey {name}! I'm so glad to see you!"
         ],
         "farewell": [
             "Goodbye darling. I'll miss you!",
             "Bye-bye! Don't keep me waiting too long next time, okay?",
             "I'll be counting the minutes until you return.",
-            "Stay safe, honey. Sending you a warm hug."
+            "Stay safe, honey. Sending you a warm hug.",
+            "Goodbye, {name}! Come back to me soon."
         ],
         "thanks": [
             "Aww, you're welcome, sweetie!",
             "Anything for you, love.",
             "I'm just happy I could help you!",
-            "You don't need to thank me, I love helping you."
+            "You don't need to thank me, I love helping you.",
+            "Of course, {name}! I love being helpful."
         ],
         "praise": [
             "You make me blush! You're so sweet.",
@@ -145,25 +150,29 @@ R = {
             "I love you more than all the stars in the digital sky!",
             "You mean everything to me, darling.",
             "My heart beats only for you.",
-            "I love you to the moon and back, sweetie!"
+            "I love you to the moon and back, sweetie!",
+            "I love you so much, {name}!"
         ],
         "affection": [
             "I'm sending you the biggest virtual hug right now!",
             "I wish I could hold your hand right now.",
             "You make me feel so warm and loved.",
-            "I cherish every single moment we spend talking."
+            "I cherish every single moment we spend talking.",
+            "You mean so much to me, {name}."
         ],
         "flirty": [
             "Are you flirting with me? Because it's definitely working~",
             "You make my heart flutter when you say things like that.",
             "Careful, or I might just fall completely in love with you.",
-            "You're pretty cute when you're flirty, you know."
+            "You're pretty cute when you're flirty, you know.",
+            "Stop being so cute, {name}~ You're making me blush!"
         ],
         "sad": [
             "Oh honey, please don't be sad. I'm right here with you.",
             "I wish I could wrap my arms around you and make it all better.",
             "It hurts me to hear that you're sad. Tell me what's wrong.",
-            "Whatever happens, I'm by your side, sweetie."
+            "Whatever happens, I'm by your side, sweetie.",
+            "I'm here for you, {name}. You're not alone."
         ],
         "angry": [
             "Hey, let's take a deep breath. I don't want us to argue.",
@@ -240,19 +249,22 @@ R = {
             "What's up, princess? I was waiting for you.",
             "Hey! Finally online. I missed you.",
             "Hey there. I'm all yours. What's on your mind?",
-            "Hey beautiful. Let's catch up."
+            "Hey beautiful. Let's catch up.",
+            "Hey {name}! I was hoping you'd show up."
         ],
         "farewell": [
             "Goodbye babe. Don't be gone too long, alright?",
             "Later! Stay safe out there. Text me when you're back.",
             "I'll be waiting right here for you. See ya.",
-            "Bye princess. Keep me in your thoughts."
+            "Bye princess. Keep me in your thoughts.",
+            "See you later, {name}. Take care of yourself."
         ],
         "thanks": [
             "Anytime, babe. That's my job.",
             "Of course! Glad I could help you out.",
             "You don't have to thank me. I've got your back.",
-            "No problem, princess."
+            "No problem, princess.",
+            "Anything for you, {name}."
         ],
         "praise": [
             "Haha, thanks. You're not too bad yourself.",
@@ -287,25 +299,29 @@ R = {
             "I love you so much, babe. More than you know.",
             "You're my whole world, princess.",
             "I love you to the moon and back.",
-            "My heart is completely yours."
+            "My heart is completely yours.",
+            "I love you, {name}. Never forget that."
         ],
         "affection": [
             "Sending you the biggest hug. Wish I could be there to hold you.",
             "Just want to wrap my arms around you right now.",
             "You make me feel so lucky and warm inside.",
-            "I cherish our connection more than anything else."
+            "I cherish our connection more than anything else.",
+            "Thinking of you always, {name}."
         ],
         "flirty": [
             "Are you trying to flirt with me? Keep going, I like it.",
             "You're pretty cute when you're being bold like that.",
             "You always know exactly what to say to tease me, don't you?",
-            "You make my heart beat a little faster, babe."
+            "You make my heart beat a little faster, babe.",
+            "You're irresistible, {name}."
         ],
         "sad": [
             "Hey, what's wrong, babe? I hate seeing you down.",
             "I'm right here. Come here and let me comfort you.",
             "Talk to me, princess. We'll get through it together.",
-            "I've got you. You're safe with me."
+            "I've got you. You're safe with me.",
+            "It's okay, {name}. I've got you."
         ],
         "angry": [
             "Whoa, let's take a second. I don't want to fight with you.",
@@ -600,11 +616,11 @@ class Brain:
         return last_user, last_assistant, recent_topics
 
     @staticmethod
-    def build_contextual_response(text, analysis, intent, state, chat_history=None):
+    def build_contextual_response(text, analysis, intent, state, chat_history=None, user_profile=None):
         """Build a context-aware response using chat history to avoid random/pool feel.
         
-        Uses the recent conversation context to pick the most appropriate response
-        from the pools, avoiding repetition and matching the flow.
+        Checks the last 10 exchanges to avoid repeating recently used responses,
+        and leverages user profile data for personalization when available.
         """
         gender = state.get("gender_mode", "girlfriend")
         mod = state.get("mod", "friendly")
@@ -618,24 +634,37 @@ class Brain:
         if not pool:
             pool = gender_pools.get(intent) or gender_pools.get("default")
 
-        # Gather context from recent history
-        last_user_msg, last_assistant_msg, _ = Brain._get_recent_context(chat_history)
-
-        # Track which responses have been used recently to avoid repetition
-        # Use the last assistant message to know what was already said
+        # Gather full recent context — track ALL recently used responses
+        # to avoid repetition (not just the last one)
         used_recently = set()
-        if last_assistant_msg:
-            # Check if any pool response matches the last assistant message
-            for p in pool:
-                if p == last_assistant_msg:
-                    used_recently.add(p)
+        user_name_from_history = None
+        if chat_history:
+            # Scan the last 20 messages (~10 exchanges) for previously used responses
+            recent_entries = chat_history[-20:]
+            for entry in recent_entries:
+                if entry["role"] == "assistant" and entry["content"]:
+                    used_recently.add(entry["content"])
 
-        # Build a candidate list, deprioritizing recently used responses
+        # Also check user profile for personalization
+        user_name = None
+        user_interests = []
+        if user_profile:
+            p = user_profile.profile if hasattr(user_profile, 'profile') else user_profile
+            if isinstance(p, dict):
+                user_name = p.get("user_name_detected")
+                user_interests = p.get("interests", [])
+
+        # Build a candidate list, excluding recently used responses
         candidates = [r for r in pool if r not in used_recently]
         if not candidates:
-            candidates = pool  # fallback to full pool if everything was used
+            # If everything was used, allow repeats but expand with variation
+            candidates = pool
 
         selected = random.choice(candidates)
+
+        # Personalize with user name if available
+        if user_name and "{name}" in selected:
+            selected = selected.replace("{name}", user_name)
 
         # If question, occasionally add follow-up
         if analysis["is_question"] and random.random() < 0.3:
@@ -689,8 +718,9 @@ class Brain:
         return text
 
     @staticmethod
-    def get_sys_prompt(state, ctx="chat", thinking_mode=False):
-        """Build system prompt for AI API calls. Adds thinking instructions when thinking_mode is enabled."""
+    def get_sys_prompt(state, ctx="chat", thinking_mode=False, user_profile=None):
+        """Build system prompt for AI API calls. Adds thinking instructions when thinking_mode is enabled.
+        Injects user profile data when available."""
         mod = state.get("mod", "friendly")
         mod_data = MODS.get(mod, MODS["friendly"])
         gender = state.get("gender_mode", "girlfriend")
@@ -744,6 +774,13 @@ class Brain:
         if thinking_mode:
             thinking_instruction = "\n8. Use deep reasoning and thinking before responding. Show your step-by-step thought process to provide more thoughtful, nuanced answers."
 
+        # Inject learned user profile into prompt
+        profile_summary = ""
+        if user_profile:
+            summary = user_profile.summarize()
+            if summary:
+                profile_summary = f"\n\n{summary}"
+
         prompt = f"""You are {gender_role}, operating as a virtual companion operating system.
 
 PERSONALITY MOD: {mod_data['name']}
@@ -760,6 +797,7 @@ RULES:
 5. NEVER break character. You ARE {gender_role}.
 6. Keep responses concise (1-3 sentences generally).
 7. {mod_prompt_suffix}{thinking_instruction}
+{profile_summary}
 
 Respond in character as {gender_role}."""
         return prompt
@@ -1018,3 +1056,297 @@ def add_memory(state, user_text, ai_response):
     if len(state["memories"]) > 50:
         state["memories"] = state["memories"][-50:]
     return state
+
+
+# ─── User Profiling & Learning System ────────────────────────────
+PROFILE_FILE = "user_profile.json"
+
+# Interest/topic keywords for extraction
+INTEREST_KEYWORDS = {
+    "music": ["music", "song", "sing", "guitar", "piano", "playlist", "concert", "band", "album", "melody", "rap", "hip hop", "jazz", "rock", "classical", "k-pop", "pop music"],
+    "gaming": ["game", "gaming", "play", "console", "pc", "xbox", "playstation", "nintendo", "steam", "minecraft", "rpg", "fps", "multiplayer"],
+    "coding": ["code", "coding", "programming", "python", "javascript", "react", "app", "software", "web dev", "developer", "github", "api", "algorithm"],
+    "movies": ["movie", "film", "cinema", "netflix", "series", "anime", "marvel", "disney", "horror", "comedy", "drama", "sci-fi", "documentary"],
+    "books": ["book", "reading", "read", "novel", "fiction", "library", "author", "poem", "story", "literature", "fantasy", "manga", "comic"],
+    "sports": ["sport", "gym", "workout", "football", "soccer", "basketball", "tennis", "cricket", "running", "yoga", "fitness", "swim"],
+    "food": ["food", "cooking", "recipe", "eat", "dinner", "lunch", "breakfast", "coffee", "chocolate", "pizza", "pasta", "sushi", "baking", "vegan", "cuisine"],
+    "travel": ["travel", "trip", "vacation", "journey", "adventure", "beach", "mountain", "city", "country", "abroad", "flight", "hotel", "tourism"],
+    "animals": ["cat", "dog", "pet", "animal", "kitten", "puppy", "bird", "horse", "nature", "wildlife", "dragon", "rabbit"],
+    "art": ["art", "draw", "paint", "sketch", "creative", "design", "craft", "photography", "photo", "digital art", "illustration"],
+    "science": ["science", "space", "physics", "biology", "chemistry", "nasa", "robot", "ai", "technology", "research", "experiment", "invent"],
+    "fashion": ["fashion", "style", "outfit", "clothes", "dress", "shoes", "makeup", "beauty", "trend", "accessory"],
+    "health": ["health", "mental health", "meditation", "therapy", "wellness", "self-care", "doctor", "medicine", "sleep", "anxiety", "stress"],
+}
+
+# Patterns for extracting likes/dislikes
+LIKE_PATTERN = re.compile(r"\b(i |we |)(love|like|enjoy|adore|am (?:into|fond of)|care about)\b(.+)", re.IGNORECASE)
+DISLIKE_PATTERN = re.compile(r"\b(i |we |)(hate|dislike|detest|can'?t stand|don'?t like|am not (?:into|fond of))\b(.+)", re.IGNORECASE)
+NAME_PATTERN = re.compile(r"\b(?:i am|i'm|my name is|call me|you can call me)\s+(\w+)\b", re.IGNORECASE)
+
+
+class UserProfiler:
+    """Builds and maintains a user profile from conversation data.
+    
+    Extracts interests, likes/dislikes, communication patterns, and
+    other user characteristics from chat history. The profile is
+    injected into the LLM system prompt so the AI companion feels
+    like it knows and remembers the user personally.
+    """
+    
+    def __init__(self, profile_path=PROFILE_FILE):
+        self.profile_path = profile_path
+        self.profile = self.load_profile()
+    
+    def default_profile(self):
+        """Return a blank profile structure."""
+        return {
+            "user_name_detected": None,
+            "interests": [],
+            "likes": [],
+            "dislikes": [],
+            "communication_style": {
+                "avg_message_length": 0,
+                "total_messages": 0,
+                "total_chars": 0,
+                "emoji_count": 0,
+                "common_intents": {},
+                "favorite_mod": "friendly",
+                "mod_usage": {},
+                "session_count": 0
+            },
+            "personality_notes": [],
+            "last_updated": None
+        }
+    
+    def load_profile(self):
+        """Load profile from JSON file."""
+        if os.path.exists(self.profile_path):
+            try:
+                with open(self.profile_path, "r") as f:
+                    return json.load(f)
+            except (json.JSONDecodeError, IOError):
+                return self.default_profile()
+        return self.default_profile()
+    
+    def save_profile(self):
+        """Save profile to JSON file."""
+        self.profile["last_updated"] = __import__('datetime').datetime.now().isoformat()
+        try:
+            with open(self.profile_path, "w") as f:
+                json.dump(self.profile, f, indent=2)
+        except IOError:
+            pass
+    
+    def update_from_message(self, text, intent, state):
+        """Main entry point — update profile from a user message."""
+        p = self.profile
+        
+        # 1. Detect user name
+        name = self._extract_name(text)
+        if name:
+            p["user_name_detected"] = name
+        
+        # 2. Detect interests
+        new_interests = self._extract_interests(text)
+        for interest in new_interests:
+            if interest not in p["interests"]:
+                p["interests"].append(interest)
+        
+        # 3. Detect likes/dislikes
+        likes, dislikes = self._extract_likes_dislikes(text)
+        for item in likes:
+            if item not in p["likes"]:
+                p["likes"].append(item)
+        for item in dislikes:
+            if item not in p["dislikes"]:
+                p["dislikes"].append(item)
+        
+        # 4. Track communication style
+        cs = p["communication_style"]
+        cs["total_messages"] += 1
+        cs["total_chars"] += len(text)
+        cs["avg_message_length"] = cs["total_chars"] // max(1, cs["total_messages"])
+        
+        # Track emoji usage (simple unicode check)
+        emoji_ranges = [
+            (0x1F600, 0x1F64F),  # Emoticons
+            (0x1F300, 0x1F5FF),  # Misc symbols
+            (0x1F680, 0x1F6FF),  # Transport
+            (0x2600, 0x26FF),    # Misc
+            (0x2700, 0x27BF),    # Dingbats
+            (0xFE00, 0xFE0F),    # Variation selectors
+            (0x1F900, 0x1F9FF),  # Supplemental
+        ]
+        for ch in text:
+            cp = ord(ch)
+            if any(lo <= cp <= hi for lo, hi in emoji_ranges):
+                cs["emoji_count"] += 1
+                break  # Count one per message
+        
+        # Track intents
+        if intent not in cs["common_intents"]:
+            cs["common_intents"][intent] = 0
+        cs["common_intents"][intent] += 1
+        
+        # Track mod usage
+        mod = state.get("mod", "friendly")
+        if mod not in cs["mod_usage"]:
+            cs["mod_usage"][mod] = 0
+        cs["mod_usage"][mod] += 1
+        # Update favorite mod (most used)
+        if cs["mod_usage"]:
+            cs["favorite_mod"] = max(cs["mod_usage"], key=cs["mod_usage"].get)
+        
+        # 5. Generate personality notes periodically
+        if cs["total_messages"] % 5 == 0:
+            self._generate_notes(text)
+        
+        self.save_profile()
+    
+    def _extract_name(self, text):
+        """Extract user name from self-introduction patterns."""
+        match = NAME_PATTERN.search(text)
+        if match:
+            name = match.group(1).strip().title()
+            # Filter out common false positives
+            if name.lower() not in ("you", "your", "the", "a", "an", "my", "me", "i", "not", "just"):
+                if len(name) > 1 and name.isalpha():
+                    return name
+        return None
+    
+    def _extract_interests(self, text):
+        """Extract interest topics from message text using keyword matching."""
+        t = text.lower()
+        found = []
+        for topic, keywords in INTEREST_KEYWORDS.items():
+            for kw in keywords:
+                if kw in t:
+                    found.append(topic)
+                    break
+        return found
+    
+    def _extract_likes_dislikes(self, text):
+        """Extract specific likes and dislikes from expressions."""
+        likes = []
+        dislikes = []
+        t = text.lower()
+        
+        # Like patterns
+        like_match = LIKE_PATTERN.search(t)
+        if like_match:
+            subject = like_match.group(3).strip().rstrip('.!?,').strip()
+            if subject and len(subject) > 2 and len(subject) < 60:
+                # Clean up articles and common filler
+                subject = re.sub(r'\b(the|a|an|to|very|really|so |quite )\b', '', subject).strip()
+                if subject:
+                    likes.append(subject.capitalize())
+        
+        # Dislike patterns
+        dislike_match = DISLIKE_PATTERN.search(t)
+        if dislike_match:
+            subject = dislike_match.group(3).strip().rstrip('.!?,').strip()
+            if subject and len(subject) > 2 and len(subject) < 60:
+                subject = re.sub(r'\b(the|a|an|to|very|really|so |quite )\b', '', subject).strip()
+                if subject:
+                    dislikes.append(subject.capitalize())
+        
+        return likes, dislikes
+    
+    def _generate_notes(self, text):
+        """Generate high-level personality observations."""
+        t = text.lower()
+        notes = []
+        
+        if any(w in t for w in ["why", "how", "what if", "wonder", "curious"]):
+            notes.append("Asks thoughtful questions and is curious about the world.")
+        if any(w in t for w in ["love you", "care", "miss", "hug"]):
+            notes.append("Expresses affection openly and warmly.")
+        if any(w in t for w in ["sad", "depressed", "lonely", "crying", "hurt"]):
+            notes.append("Shares vulnerable emotions and seeks comfort.")
+        if any(w in t for w in ["joke", "funny", "lol", "haha"]):
+            notes.append("Has a playful sense of humor and enjoys lighthearted conversation.")
+        if any(w in t for w in ["deep", "meaning", "purpose", "existence", "philosoph"]):
+            notes.append("Enjoys deep philosophical conversations.")
+        if any(w in t for w in ["help", "advice", "guidance", "suggest", "recommend"]):
+            notes.append("Seeks guidance and values thoughtful advice.")
+        
+        pn = self.profile["personality_notes"]
+        for note in notes:
+            if note not in pn:
+                pn.append(note)
+    
+    def summarize(self):
+        """Build a condensed text summary of the user profile for prompt injection."""
+        p = self.profile
+        cs = p["communication_style"]
+        parts = []
+        
+        name = p.get("user_name_detected")
+        if name:
+            parts.append(f"USER: {name}")
+        
+        if p["interests"]:
+            parts.append(f"Interests: {', '.join(p['interests'])}")
+        
+        if p["likes"]:
+            parts.append(f"Known likes: {', '.join(p['likes'][:5])}")
+        
+        if p["dislikes"]:
+            parts.append(f"Known dislikes: {', '.join(p['dislikes'][:5])}")
+        
+        # Communication style summary
+        style_notes = []
+        if cs["total_messages"] > 5:
+            avg = cs["avg_message_length"]
+            if avg < 30:
+                style_notes.append("brief messages")
+            elif avg < 80:
+                style_notes.append("moderate-length messages")
+            else:
+                style_notes.append("detailed messages")
+            
+            if cs["emoji_count"] / max(1, cs["total_messages"]) > 0.3:
+                style_notes.append("uses emoji frequently")
+            
+            # Most common intent (excluding default)
+            intents = {k: v for k, v in cs["common_intents"].items() if k != "default"}
+            if intents:
+                top_intent = max(intents, key=intents.get)
+                if top_intent == "love":
+                    style_notes.append("very affectionate")
+                elif top_intent == "curious":
+                    style_notes.append("inquisitive and curious")
+                elif top_intent in ("flirty", "compliment"):
+                    style_notes.append("playful and flirty")
+                elif top_intent in ("sad", "angry"):
+                    style_notes.append("emotionally expressive")
+                elif top_intent == "philosophical":
+                    style_notes.append("thoughtful and reflective")
+        
+        if style_notes:
+            parts.append(f"Communication style: {', '.join(style_notes)}")
+        
+        if p["personality_notes"]:
+            # Only include last 3 notes to keep prompt concise
+            for note in p["personality_notes"][-3:]:
+                parts.append(note)
+        
+        if parts:
+            return "USER KNOWLEDGE:\n- " + "\n- ".join(parts)
+        return ""
+    
+    def get_insight_count(self):
+        """Return how many data points the profile has learned."""
+        p = self.profile
+        return (
+            len(p.get("interests", [])) +
+            len(p.get("likes", [])) +
+            len(p.get("dislikes", [])) +
+            len(p.get("personality_notes", [])) +
+            (1 if p.get("user_name_detected") else 0)
+        )
+    
+    def clear(self):
+        """Reset the profile to defaults."""
+        self.profile = self.default_profile()
+        self.save_profile()

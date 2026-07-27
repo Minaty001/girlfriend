@@ -1,6 +1,8 @@
 # Xiao Wei — AI Neural Companion
 
-An AI companion chat application with emotional intelligence, personality mods, and a beautiful React frontend. Runs with a FastAPI Python backend (optional) or entirely in the browser using local response pools. Supports **three AI providers**: Groq, OpenRouter, and OpenCode Zen.
+An AI companion chat application with emotional intelligence, personality mods, a beautiful React frontend, and a **user learning system** that adapts to you over time. Runs with a FastAPI Python backend or entirely in the browser using local response pools.
+
+Supports **three AI providers**: Groq, OpenRouter, and OpenCode Zen — including **free models with thinking/reasoning support**.
 
 ## Features
 
@@ -9,6 +11,8 @@ An AI companion chat application with emotional intelligence, personality mods, 
 - **Emotion System**: Dynamic emotional state with 10 emotions, decay, and triggers
 - **Intimacy Progression**: Affection, XP, levels, streaks, and achievements
 - **AI Integration**: Three API providers — Groq, OpenRouter, OpenCode Zen
+- **Free AI Models**: DeepSeek R1, Gemini 2.0 Flash, and more with thinking/reasoning
+- **User Learning System**: Automatically learns your interests, name, likes/dislikes, and communication style — then tailors responses accordingly
 - **Thinking/Reasoning Mode**: Step-by-step reasoning with compatible models
 - **Call Simulation**: Voice and video call UI with ringtone, mute, and camera toggle
 - **Memory Tags**: User-defined memory notes (stored locally in browser)
@@ -447,6 +451,46 @@ az containerapp create \
 
 ---
 
+## 7. Microsoft (Other Deployments)
+
+### App Service via Web GUI
+
+1. Create a **Web App** in the Azure Portal.
+2. Choose **Python 3.9+** as the runtime stack.
+3. In **Deployment Center**, connect your GitHub repo.
+4. Add application settings (environment variables) for your chosen provider.
+5. Set the startup command to `python app.py`.
+
+### Deploy via GitHub Actions
+
+You can use the [Azure Web Apps Deploy](https://github.com/Azure/webapps-deploy) action to deploy on every push. Example workflow:
+
+```yaml
+name: Deploy to Azure App Service
+on:
+  push:
+    branches: [main]
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Deploy to Azure
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: xiaowei-neural-core
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: .
+```
+
+---
+
 ## Configuration Reference
 
 ### Environment Variables
@@ -518,7 +562,9 @@ You can choose between three AI providers in the app Settings panel (or via the 
 - The React frontend communicates with the backend API
 - Supports Groq, OpenRouter, or OpenCode Zen for AI-generated responses
 - Full chat history persistence on disk for LLM context
+- User learning system creates a personalized experience over time
 - Richer state management (streaks, memory recall, achievements)
+- Real thinking/reasoning support via OpenRouter or OpenCode Zen free models
 
 ### Personality Mods
 
@@ -533,6 +579,60 @@ You can choose between three AI providers in the app Settings panel (or via the 
 
 ---
 
+## User Learning & Personalization
+
+The app includes a **built-in user profiling system** that learns from your conversations and adapts the AI's behavior accordingly. This replaces the old "random reply" problem with a personalized, context-aware experience.
+
+### How It Works
+
+1. **Automatic Learning**: Every message you send is analyzed for interests, likes/dislikes, and communication style.
+2. **Profile Persistence**: Your profile is saved to `user_profile.json` and loaded on every restart, so the AI remembers you across sessions.
+3. **Prompt Injection**: When you use an AI provider (Groq, OpenRouter, OpenCode Zen), your profile summary is injected into the system prompt — the AI knows your name, interests, and how you like to talk.
+4. **Local Mode Improvements**: Even without an AI provider, the local response pools check your profile and avoid repeating recently used responses, making conversations feel more natural.
+
+### What Gets Learned
+
+- **Your Name**: Detected from self-introductions like "I'm Alex" or "Call me Sam"
+- **Interests**: Topics like music, gaming, coding, movies, books, sports, food, travel, art, science, fashion, health, and more
+- **Likes & Dislikes**: Extracted from patterns like "I love...", "I hate...", "I enjoy..."
+- **Communication Style**: Average message length, emoji usage, common intents (affectionate, curious, playful, etc.)
+- **Personality Notes**: Observations about your conversational habits (curious, affectionate, playful, philosophical, etc.)
+
+### API Endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/profile` | Returns the full learned user profile as JSON |
+| `POST` | `/profile/update` | Manually teach the AI something (interests, likes, dislikes, etc.) |
+| `GET` | `/profile/summary` | Returns a condensed text summary of what the AI knows about you |
+
+### Manually Teaching the AI
+
+You can also manually update the profile via the API:
+
+```bash
+# Tell the AI about your interests
+curl -X POST http://localhost:8000/profile/update \
+  -H "Content-Type: application/json" \
+  -d '{"category": "interests", "value": "photography"}'
+
+# Add a personality note
+curl -X POST http://localhost:8000/profile/update \
+  -H "Content-Type: application/json" \
+  -d '{"category": "personality_notes", "value": "Enjoys deep conversations about technology"}'
+
+# Set your name
+curl -X POST http://localhost:8000/profile/update \
+  -H "Content-Type: application/json" \
+  -d '{"category": "user_name", "value": "Alex"}'
+```
+
+### Resetting the Profile
+
+Calling `POST /reset` will clear both the AI's state and the learned user profile.
+
+---
+
 ## API Endpoints
 
 | Method | Path | Description |
@@ -542,9 +642,13 @@ You can choose between three AI providers in the app Settings panel (or via the 
 | `GET` | `/state` | Current companion state (emotions, affection, xp, level) |
 | `POST` | `/chat` | Send a message and get a response |
 | `POST` | `/gift` | Send a gift (flower, heart, ring, etc.) |
-| `POST` | `/reset` | Reset all state to defaults |
+| `POST` | `/reset` | Reset all state and user profile to defaults |
 | `POST` | `/settings` | Update mod, user name, API provider, keys, thinking mode, gender mode |
 | `GET` | `/history` | Get persisted chat history (last 100 messages) |
+| `GET` | `/profile` | Get the learned user profile (interests, style, likes/dislikes) |
+| `POST` | `/profile/update` | Manually add information to the user profile |
+| `GET` | `/profile/summary` | Get a condensed text summary of learned user data |
+| `GET` | `/version` | Get version info |
 
 ---
 
@@ -564,20 +668,24 @@ This is only needed if you modify the JSX source. The pre-compiled `script.js` i
 ## Project Structure
 
 ```
-├── app.py              # FastAPI backend server
-├── brain.py            # AI brain module (intent detection, emotions, responses)
-├── example.env         # Environment variable template
-├── index.html          # Main HTML entry point
-├── script.js           # Compiled React frontend
-├── script.jsx          # React JSX source
-├── style.css           # Custom stylesheet
-├── xiaowei_avatar.jpg  # Companion avatar
-├── requirements.txt    # Python dependencies
-├── package.json        # Node.js dependencies (Babel/React build)
-├── Dockerfile          # Docker build
-├── docker-compose.yml  # Docker Compose config
-├── AGENTS.md           # Agent/loop configuration
-└── README.md           # This file
+├── app.py                 # FastAPI backend server (chat, profile, settings)
+├── brain.py               # AI brain module (intents, emotions, responses, profiler)
+├── example.env            # Environment variable template (copy to .env)
+├── index.html             # Main HTML entry point
+├── script.js              # Compiled React frontend
+├── script.jsx             # React JSX source
+├── style.css              # Custom stylesheet
+├── xiaowei_avatar.jpg     # Companion avatar
+├── requirements.txt       # Python dependencies
+├── package.json           # Node.js dependencies (Babel/React build)
+├── Dockerfile             # Docker build
+├── docker-compose.yml     # Docker Compose config
+├── .gitignore             # Git ignore rules
+├── AGENTS.md              # Agent/loop configuration
+├── LOOP.md                # Loop engineering configuration
+├── README.md              # This file
+├── user_profile.json      # (auto-generated) Learned user profile data
+└── chat_history.json      # (auto-generated) Persisted conversation history
 ```
 
 ## License

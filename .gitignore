@@ -31,6 +31,7 @@ package-lock.json
 
 # Runtime data
 chat_history.json
+user_profile.json
 
 # Understand-anything temp / trash
 .understand-anything/.trash-*/
