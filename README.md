@@ -123,6 +123,47 @@ docker-compose up --build
    - **Startup Command**: `python app.py`
    - Add Application Settings matching `.env` variables
 
+### LAN Access (Android / Same Network)
+
+Access Xiao Wei from any device on your local WiFi network:
+
+1. **Find your host IP**
+   ```bash
+   # Linux / macOS
+   ip addr show | grep inet
+   # or
+   hostname -I
+
+   # Windows (PowerShell)
+   ipconfig | findstr IPv4
+   ```
+
+2. **Start the server** (already binds to `0.0.0.0`)
+   ```bash
+   python app.py
+   ```
+
+3. **Connect from Android / other device**
+   Open a browser on your Android device (connected to the same WiFi) and go to:
+   ```
+   http://<host-ip>:8000
+   ```
+   Example: `http://192.168.1.42:8000`
+
+4. **Set Backend URL** (optional)
+   If the frontend doesn't auto-detect, open Settings → Backend and set:
+   ```
+   http://<host-ip>:8000
+   ```
+
+**Note:** If running locally on Android via Termux, the server already listens on `0.0.0.0`, so any device on the same network can connect using the Android device's IP address.
+
+**Firewall:** Ensure port 8000 is open on the host machine. On Linux:
+```bash
+sudo ufw allow 8000
+```
+On Windows, allow the port in Windows Defender Firewall when prompted.
+
 ## API Providers
 
 ### Groq (Fast Inference)
@@ -162,7 +203,7 @@ Configure via the UI settings panel or directly in `.env`:
 |----------|-------------|---------|
 | PORT | Server port | 8000 |
 | HOST | Server host | 0.0.0.0 |
-| API_PROVIDER | Default LLM provider | groq |
+| API_PROVIDER | Default LLM provider | opencode_zen |
 | GROQ_API_KEY | Groq API key | - |
 | GROQ_MODEL | Groq model | mixtral-8x7b-32768 |
 | OPENROUTER_API_KEY | OpenRouter API key | - |
