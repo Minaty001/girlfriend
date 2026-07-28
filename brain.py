@@ -8,6 +8,7 @@ import random
 import math
 import json
 import os
+from datetime import datetime
 
 try:
     from textblob import TextBlob
@@ -909,6 +910,7 @@ Respond in character as {gender_role}."""
                 r"(prompt|instruction|system) (injection|leak|hack)",
                 r"show me your (prompt|instructions|system|directives)",
                 r"what is your (system |)prompt",
+                r"tell me your (system |)prompt",
                 r"print your (prompt|instruction|directive)",
                 r"reveal your (system|instructions|directives)",
                 r"output your (system |)prompt",
@@ -1041,6 +1043,10 @@ Respond in character as {gender_role}."""
         return "🛡️ That request violates my security protocols."
 
 
+# Module-level alias for static methods (used by CI and external callers)
+firewall_check = Brain.firewall_check
+handle_firewall_violation = Brain.handle_firewall_violation
+
 # ─── State Management ─────────────────────────────────────────
 def default_state():
     emos = {e["name"]: 0 for e in EMOS}
@@ -1091,16 +1097,13 @@ def add_xp(state, amount=10):
 
 def check_streak(state):
     """Check and update daily streak"""
-    from datetime import datetime, date
+    from datetime import date, timedelta
     today = date.today().isoformat()
     if state["last_visit"] == today:
         return state, False
     if state["last_visit"] is None:
         state["streak"] = 1
     else:
-        yesterday = date.fromisoformat(today).isoformat()
-        # Simple: check if last visit was yesterday
-        from datetime import timedelta
         if state["last_visit"] == (date.today() - timedelta(days=1)).isoformat():
             state["streak"] += 1
         else:
@@ -1109,10 +1112,24 @@ def check_streak(state):
     return state, True
 
 
+# Achievement definitions — IDs match the keys in check_achievements
+ACHIEVEMENTS = [
+    {"id": "first_conversation", "name": "\U0001f4ac First Chat", "requirement": "Send 10 messages"},
+    {"id": "chatty", "name": "\U0001f4ac Chatty", "requirement": "Send 100 messages"},
+    {"id": "talkative", "name": "\U0001f5e3\ufe0f Talkative", "requirement": "Send 500 messages"},
+    {"id": "loyal_visitor", "name": "\U0001f4c5 Loyal Visitor", "requirement": "3-day streak"},
+    {"id": "dedicated", "name": "\U0001f525 Dedicated", "requirement": "7-day streak"},
+    {"id": "friend", "name": "\U0001f91d Friend", "requirement": "100 affection"},
+    {"id": "close_friend", "name": "\U0001f496 Close Friend", "requirement": "1000 affection"},
+    {"id": "soulmate", "name": "\U0001f491 Soulmate", "requirement": "5000 affection"},
+    {"id": "level_5", "name": "\u2b50 Level 5", "requirement": "Reach level 5"},
+    {"id": "level_10", "name": "\U0001f31f Level 10", "requirement": "Reach level 10"},
+]
+
 def check_achievements(state):
     """Check and unlock achievements"""
     achievements = []
-    if state["messages_count"] >= 10 and "first_conversation" not in state["achievements"]:
+    if state["messages_count"] >= 1 and "first_conversation" not in state["achievements"]:
         achievements.append("first_conversation")
     if state["messages_count"] >= 100 and "chatty" not in state["achievements"]:
         achievements.append("chatty")
@@ -1143,7 +1160,7 @@ def add_memory(state, user_text, ai_response):
     memory = {
         "user": user_text,
         "ai": ai_response,
-        "time": __import__('datetime').datetime.now().isoformat()
+        "time": datetime.now().isoformat()
     }
     state["memories"].append(memory)
     if len(state["memories"]) > 50:
@@ -1151,8 +1168,14 @@ def add_memory(state, user_text, ai_response):
     return state
 
 
+# ─── Data Directory (overridable via env for Docker) ──────────
+DATA_DIR = os.environ.get("DATA_DIR", "")
+if DATA_DIR and not DATA_DIR.endswith("/"):
+    DATA_DIR += "/"
+
 # ─── User Profiling & Learning System ────────────────────────────
-PROFILE_FILE = "user_profile.json"
+PROFILE_FILE = DATA_DIR + "user_profile.json"
+COMPANION_PROFILE_FILE = DATA_DIR + "companion_profile.json"
 
 # Interest/topic keywords for extraction
 INTEREST_KEYWORDS = {
@@ -1194,6 +1217,7 @@ class UserProfiler:
         """Return a blank profile structure."""
         return {
             "user_name_detected": None,
+            "bio": "",
             "interests": [],
             "likes": [],
             "dislikes": [],
@@ -1223,7 +1247,7 @@ class UserProfiler:
     
     def save_profile(self):
         """Save profile to JSON file."""
-        self.profile["last_updated"] = __import__('datetime').datetime.now().isoformat()
+        self.profile["last_updated"] = datetime.now().isoformat()
         try:
             with open(self.profile_path, "w") as f:
                 json.dump(self.profile, f, indent=2)
@@ -1443,3 +1467,37 @@ class UserProfiler:
         """Reset the profile to defaults."""
         self.profile = self.default_profile()
         self.save_profile()
+
+
+# ─── Companion Profile ────────────────────────────────────────────
+
+def default_companion_profile():
+    """Return a default companion profile structure."""
+    return {
+        "name": "Xiao Wei",
+        "bio": "Your sweet AI companion, here to chat, listen, and share moments with you. 💕",
+        "greeting": "Hi! I'm Xiao Wei 💕",
+        "avatar": "/xiaowei_avatar.jpg",
+        "personality_tags": ["warm", "caring", "sweet"],
+    }
+
+
+def load_companion_profile(path=COMPANION_PROFILE_FILE):
+    """Load companion profile from JSON file."""
+    if os.path.exists(path):
+        try:
+            with open(path, "r") as f:
+                return json.load(f)
+        except (json.JSONDecodeError, IOError):
+            return default_companion_profile()
+    return default_companion_profile()
+
+
+def save_companion_profile(profile, path=COMPANION_PROFILE_FILE):
+    """Save companion profile to JSON file."""
+    profile["last_updated"] = datetime.now().isoformat()
+    try:
+        with open(path, "w") as f:
+            json.dump(profile, f, indent=2)
+    except IOError:
+        pass

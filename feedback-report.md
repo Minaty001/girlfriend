@@ -1,10 +1,34 @@
 # Xiao Wei — AI Neural Companion :: Comprehensive Feedback Report
 
 **Generated:** 2026-07-27  
+**Last updated:** 2026-07-28  
 **Project:** `Minaty001/girlfriend` (Xiao Wei AI Companion)  
 **Version:** 2.0.0  
 **Scope:** Full-stack audit — architecture, code quality, security, testing, DevOps, docs, UX  
-**Total Source Lines:** ~6,460 (`app.py`: 732, `brain.py`: 1,445, `script.jsx`: 2,107, `style.css`: 277, `script.js`: 1,898)
+**Total Source Lines:** ~7,280 (`app.py`: 812, `brain.py`: 1,503, `script.jsx`: 2,395, `style.css`: 277, `script.js`: 2,142, `index.html`: 75)
+
+---
+
+> **Status note (2026-07-28):** Many issues identified in this report have been fixed:
+> - P0 CI test assertions and gift payload — FIXED
+> - P0 `ACHIEVEMENTS` symbol — ADDED to brain.py
+> - P0 CORS `allow_origins=["*"]` + `allow_credentials=True` — FIXED
+> - P1 Dead code in `check_streak` — REMOVED
+> - P1 Comment typo on OpenRouter function — FIXED
+> - P1 `__import__('datetime')` anti-patterns — REPLACED with proper imports
+> - P1 Triple LLM duplication — EXTRACTED into shared `_call_llm()` function
+> - P1 Game state persistence — ADDED via `state.json`
+> - P1 Docker volume mounts — ADDED
+> - P2 Dockerfile Python 3.9 → 3.12 — UPDATED
+> - P2 CORS `allow_credentials` — FIXED (changed to `False`)
+> - Achievement/frontend threshold sync — ALIGNED
+> - XP calculation sync — ALIGNED
+> - Emoji picker button — WIRED
+> - Template literal bug in lightbox caption — FIXED
+> - `companion_profile.json`, `state.json`, `uploads/` — ADDED to `.gitignore`
+> - Frontend `use_groq` — SIMPLIFIED
+>
+> See git history and code comments for full details.
 
 ---
 

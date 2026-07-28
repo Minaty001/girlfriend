@@ -4,4 +4,12 @@ services:
     build: .
     ports:
       - "8000:8000"
+    volumes:
+      - app-data:/app/data
+    environment:
+      - DATA_DIR=/app/data
     restart: unless-stopped
+    env_file: .env
+
+volumes:
+  app-data:

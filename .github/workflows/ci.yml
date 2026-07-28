@@ -54,7 +54,8 @@ jobs:
             ('How are you today?', False),
           ]
           for msg, expect_block in tests:
-            blocked, cat, reply = firewall_check(msg)
+            triggered = firewall_check(msg)
+            blocked = len(triggered) > 0
             status = 'PASS' if blocked == expect_block else 'FAIL'
             print(f'  [{status}] \"{msg[:40]}...\" → blocked={blocked}')
           print('✓ Firewall tests complete')
@@ -101,10 +102,11 @@ jobs:
           assert r.status_code == 200, f'Chat failed: {r.status_code}'
           data = r.json()
           assert 'response' in data, 'No response field'
-          assert 'state' in data, 'No state field'
+          assert 'affection' in data, 'No affection field'
+          assert 'level' in data, 'No level field'
 
           # Gift
-          r = requests.post('http://127.0.0.1:8765/gift', json={'emoji': '🌹', 'name': 'Rose', 'xp': 10})
+          r = requests.post('http://127.0.0.1:8765/gift', json={'gift_type': '🌹', 'message': 'A rose for you'})
           assert r.status_code == 200, f'Gift failed: {r.status_code}'
 
           # State

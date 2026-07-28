@@ -10,7 +10,7 @@ import httpx
 from datetime import datetime
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, FileResponse
 from pydantic import BaseModel
@@ -19,7 +19,8 @@ from brain import (
     Brain, MODS, R, EMOS, AFF_LEVELS,
     default_state, update_emos, add_xp, check_streak,
     check_achievements, add_memory, VERSION,
-    UserProfiler
+    UserProfiler,
+    default_companion_profile, load_companion_profile, save_companion_profile,
 )
 
 # ─── App Setup ──────────────────────────────────────────────────
@@ -29,16 +30,19 @@ app = FastAPI(title="Neural Core API", version=VERSION)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Global state (in-memory; replace with DB for production)
-state = default_state()
+# Global state (persisted to state.json on mutations)
+state = load_state()
 
 # User profiling / learning system — persists to user_profile.json
 profile = UserProfiler()
+
+# Companion profile (bio, name, avatar, greeting — editable by user)
+companion_profile = load_companion_profile()
 
 # Groq API configuration
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
@@ -58,8 +62,34 @@ OPENCODE_ZEN_MODEL = os.environ.get("OPENCODE_ZEN_MODEL", "deepseek-v4-flash-fre
 # Default API provider: "groq", "openrouter", or "opencode_zen"
 DEFAULT_API_PROVIDER = os.environ.get("API_PROVIDER", "opencode_zen")
 
-# ─── Persistent Chat History ───────────────────────────────────
-CHAT_HISTORY_FILE = "chat_history.json"
+# ─── Data Directory (overridable via env for Docker) ──────────
+DATA_DIR = os.environ.get("DATA_DIR", "")
+if DATA_DIR and not DATA_DIR.endswith("/"):
+    DATA_DIR += "/"
+
+# ─── Persistent Chat History & State ──────────────────────────
+CHAT_HISTORY_FILE = DATA_DIR + "chat_history.json"
+STATE_FILE = DATA_DIR + "state.json"
+
+
+def load_state():
+    """Load game state from JSON file; return default if missing or corrupt."""
+    if os.path.exists(STATE_FILE):
+        try:
+            with open(STATE_FILE, "r") as f:
+                return json.load(f)
+        except (json.JSONDecodeError, IOError):
+            pass
+    return default_state()
+
+
+def save_state(st):
+    """Persist game state to JSON file."""
+    try:
+        with open(STATE_FILE, "w") as f:
+            json.dump(st, f, indent=2)
+    except IOError:
+        pass
 
 def load_chat_history():
     """Load chat history from JSON file."""
@@ -290,7 +320,7 @@ async def process_chat(req: ChatRequest):
         except Exception as e:
             response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile)
             mode = f"local (openrouter error: {str(e)})"
-    elif provider == "groq" and req.use_groq and bool(GROQ_API_KEY):
+    elif provider == "groq" and bool(GROQ_API_KEY):
         try:
             response_text = await call_groq(text, state, chat_history, user_profile=profile)
             mode = "groq"
@@ -352,6 +382,8 @@ async def process_chat(req: ChatRequest):
 
     if leveled_up:
         response_text += f" ⬆ Level up! You are now level {state['level']}!"
+
+    save_state(state)
 
     dominant_emo = max(state["emos"].items(), key=lambda x: x[1])[0]
     emo_data = next((e for e in EMOS if e["name"] == dominant_emo), EMOS[0])
@@ -417,6 +449,8 @@ async def give_gift(req: GiftRequest):
         response_text += " " + random.choice(special_responses)
         special = True
 
+    save_state(state)
+
     return GiftResponse(
         response=response_text,
         affection_gained=value,
@@ -426,9 +460,12 @@ async def give_gift(req: GiftRequest):
 
 @app.post("/reset")
 async def reset_state():
-    global state
+    global state, companion_profile
     state = default_state()
+    save_state(state)
     profile.clear()
+    companion_profile = default_companion_profile()
+    save_companion_profile(companion_profile)
     return {"status": "reset", "message": "Neural core has been reset."}
 
 @app.post("/settings")
@@ -479,6 +516,8 @@ async def update_settings(settings: SettingsModel):
 
     if settings.opencode_zen_model:
         OPENCODE_ZEN_MODEL = settings.opencode_zen_model
+
+    save_state(state)
 
     return {
         "status": "updated",
@@ -545,74 +584,127 @@ async def get_profile_summary():
     }
 
 
+class ProfileMeUpdate(BaseModel):
+    """Update user-facing profile fields."""
+    user_name: Optional[str] = None
+    bio: Optional[str] = None
+    interests: Optional[list[str]] = None
+    likes: Optional[list[str]] = None
+    dislikes: Optional[list[str]] = None
 
-# ─── Groq AI Integration ────────────────────────────────────────
-async def call_groq(text, state_data, chat_history=None, user_profile=None):
-    """Call Groq API for AI-generated response with full conversation context."""
-    if not GROQ_API_KEY:
-        raise ValueError("GROQ_API_KEY not configured")
 
-    brain = Brain()
-    sys_prompt = brain.get_sys_prompt(state_data, user_profile=user_profile)
+class CompanionProfileUpdate(BaseModel):
+    """Update companion-facing profile fields."""
+    name: Optional[str] = None
+    bio: Optional[str] = None
+    greeting: Optional[str] = None
+    avatar: Optional[str] = None
+    personality_tags: Optional[list[str]] = None
 
-    headers = {
-        "Authorization": f"Bearer {GROQ_API_KEY}",
-        "Content-Type": "application/json"
+
+@app.get("/profile/me")
+async def get_my_profile():
+    """Return the user profile + companion profile merged for the Edit Profile screen."""
+    global companion_profile
+    p = profile.profile
+    return {
+        "user": {
+            "user_name": p.get("user_name_detected") or "",
+            "bio": p.get("bio", ""),
+            "interests": p.get("interests", []),
+            "likes": p.get("likes", []),
+            "dislikes": p.get("dislikes", []),
+        },
+        "companion": companion_profile,
     }
 
-    messages = [{"role": "system", "content": sys_prompt}]
 
-    # Inject full conversation history (last ~30 exchanges) for context
-    if chat_history:
-        # Take the most recent messages, preserving order
-        recent = chat_history[-60:]  # ~30 user/assistant pairs
-        for entry in recent:
-            role = "user" if entry["role"] == "user" else "assistant"
-            messages.append({"role": role, "content": entry["content"]})
-    else:
-        # Fallback: use in-memory memories
-        for mem in state_data.get("memories", [])[-8:]:
-            messages.append({"role": "user", "content": mem["user"]})
-            messages.append({"role": "assistant", "content": mem["ai"]})
-
-    # The user's current message is already in chat_history from append_to_history,
-    # but we re-add it here explicitly so the LLM sees it as the latest turn.
-    # If chat_history was used, the last entry is already the user's message,
-    # so we avoid duplicating by checking.
-    last_entry = chat_history[-1] if chat_history else None
-    if not last_entry or last_entry.get("content") != text:
-        messages.append({"role": "user", "content": text})
-
-    payload = {
-        "model": GROQ_MODEL,
-        "messages": messages,
-        "temperature": 0.85,
-        "max_tokens": 350,
-        "top_p": 0.9
-    }
-
-    async with httpx.AsyncClient(timeout=30) as client:
-        response = await client.post(GROQ_API_URL, headers=headers, json=payload)
-        response.raise_for_status()
-        data = response.json()
-        return data["choices"][0]["message"]["content"].strip()
+@app.put("/profile/me")
+async def update_my_profile(req: ProfileMeUpdate):
+    """Update the user's own profile fields (name, bio, etc)."""
+    p = profile.profile
+    if req.user_name is not None:
+        p["user_name_detected"] = req.user_name
+    if req.bio is not None:
+        p["bio"] = req.bio
+    if req.interests is not None:
+        p["interests"] = req.interests
+    if req.likes is not None:
+        p["likes"] = req.likes
+    if req.dislikes is not None:
+        p["dislikes"] = req.dislikes
+    profile.save_profile()
+    return {"status": "updated", "profile": p}
 
 
-# ─── OpenRouter AI Integration (opencode zen provider) ────────────
-async def call_openrouter(text, state_data, chat_history=None, thinking_mode=False, user_profile=None):
-    """Call OpenRouter API for AI-generated response with thinking/reasoning support."""
-    if not OPENROUTER_API_KEY:
-        raise ValueError("OPENROUTER_API_KEY not configured")
+@app.put("/profile/companion")
+async def update_companion_profile(req: CompanionProfileUpdate):
+    """Update the companion's profile (name, bio, greeting, avatar)."""
+    global companion_profile
+    if req.name is not None:
+        companion_profile["name"] = req.name
+    if req.bio is not None:
+        companion_profile["bio"] = req.bio
+    if req.greeting is not None:
+        companion_profile["greeting"] = req.greeting
+    if req.avatar is not None:
+        companion_profile["avatar"] = req.avatar
+    if req.personality_tags is not None:
+        companion_profile["personality_tags"] = req.personality_tags
+    save_companion_profile(companion_profile)
+    return {"status": "updated", "companion": companion_profile}
+
+
+@app.post("/profile/avatar")
+async def upload_avatar(file: UploadFile = File(...)):
+    """
+    Handle avatar upload — save the uploaded file to uploads/,
+    update companion_profile, and return the accessible URL.
+    """
+    global companion_profile
+    os.makedirs("uploads", exist_ok=True)
+    ext = os.path.splitext(file.filename or "avatar.jpg")[1] or ".jpg"
+    dest = f"uploads/avatar{ext}"
+    content = await file.read()
+    with open(dest, "wb") as f:
+        f.write(content)
+    companion_profile["avatar"] = "/" + dest
+    save_companion_profile(companion_profile)
+    return {"avatar_url": companion_profile["avatar"]}
+
+
+
+# ─── Shared LLM Integration ──────────────────────────────────────
+# Unified caller for all LLM providers. The individual call_* functions
+# below delegate to this one, eliminating triple duplication.
+
+
+async def _call_llm(
+    api_key, api_url, model,
+    text, state_data, chat_history,
+    *,
+    thinking_mode=False,
+    user_profile=None,
+    extra_headers=None,
+    timeout=60,
+    temperature=0.85,
+    max_tokens=512,
+    max_tokens_thinking=2048,
+    supports_reasoning=False,
+):
+    """Shared LLM call — builds conversation context, sends request, returns response."""
+    if not api_key:
+        raise ValueError("API key not configured")
 
     brain = Brain()
     sys_prompt = brain.get_sys_prompt(state_data, thinking_mode=thinking_mode, user_profile=user_profile)
 
     headers = {
-        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+        "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
-        "HTTP-Referer": "http://localhost:8000",
-        "X-Title": "Xiao Wei AI Companion"
     }
+    if extra_headers:
+        headers.update(extra_headers)
 
     messages = [{"role": "system", "content": sys_prompt}]
 
@@ -632,87 +724,75 @@ async def call_openrouter(text, state_data, chat_history=None, thinking_mode=Fal
     if not last_entry or last_entry.get("content") != text:
         messages.append({"role": "user", "content": text})
 
+    temp = 0.7 if thinking_mode else temperature
+    mt = max_tokens_thinking if thinking_mode else max_tokens
+
     payload = {
-        "model": OPENROUTER_MODEL,
+        "model": model,
         "messages": messages,
-        "temperature": 0.7 if thinking_mode else 0.85,
-        "max_tokens": 2048 if thinking_mode else 512,
-        "top_p": 0.9
+        "temperature": temp,
+        "max_tokens": mt,
+        "top_p": 0.9,
     }
 
-    # Add reasoning/thinking params for compatible models
-    if thinking_mode:
+    if supports_reasoning and thinking_mode:
         payload["reasoning"] = {"enabled": True}
 
-    async with httpx.AsyncClient(timeout=60) as client:
-        response = await client.post(OPENROUTER_API_URL, headers=headers, json=payload)
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        response = await client.post(api_url, headers=headers, json=payload)
         response.raise_for_status()
         data = response.json()
         choice = data["choices"][0]["message"]
         content = choice.get("content", "").strip()
-        # Include reasoning if the model returned it
         reasoning = choice.get("reasoning") or choice.get("reasoning_content")
         if thinking_mode and reasoning:
             content = f"[Thinking: {reasoning}]\n\n{content}"
         return content
+
+
+# ─── Groq AI Integration ────────────────────────────────────────
+async def call_groq(text, state_data, chat_history=None, user_profile=None):
+    return await _call_llm(
+        GROQ_API_KEY, GROQ_API_URL, GROQ_MODEL,
+        text, state_data, chat_history,
+        user_profile=user_profile,
+        timeout=30,
+        max_tokens=350,
+        supports_reasoning=False,
+    )
+
+
+# ─── OpenRouter AI Integration ────────────────────────────────────
+async def call_openrouter(text, state_data, chat_history=None, thinking_mode=False, user_profile=None):
+    return await _call_llm(
+        OPENROUTER_API_KEY, OPENROUTER_API_URL, OPENROUTER_MODEL,
+        text, state_data, chat_history,
+        thinking_mode=thinking_mode,
+        user_profile=user_profile,
+        extra_headers={
+            "HTTP-Referer": "http://localhost:8000",
+            "X-Title": "Xiao Wei AI Companion",
+        },
+        timeout=60,
+        max_tokens=512,
+        max_tokens_thinking=2048,
+        supports_reasoning=True,
+    )
 
 
 # ─── OpenCode Zen AI Integration (https://opencode.ai/zen/v1) ────
 async def call_opencode_zen(text, state_data, chat_history=None, thinking_mode=False, user_profile=None):
-    """Call OpenCode Zen API for AI-generated response with free models and thinking support."""
-    if not OPENCODE_ZEN_API_KEY:
-        raise ValueError("OPENCODE_ZEN_API_KEY not configured")
+    return await _call_llm(
+        OPENCODE_ZEN_API_KEY, OPENCODE_ZEN_API_URL, OPENCODE_ZEN_MODEL,
+        text, state_data, chat_history,
+        thinking_mode=thinking_mode,
+        user_profile=user_profile,
+        timeout=90,
+        max_tokens=1024,
+        max_tokens_thinking=4096,
+        supports_reasoning=True,
+    )
 
-    brain = Brain()
-    sys_prompt = brain.get_sys_prompt(state_data, thinking_mode=thinking_mode, user_profile=user_profile)
-
-    headers = {
-        "Authorization": f"Bearer {OPENCODE_ZEN_API_KEY}",
-        "Content-Type": "application/json"
-    }
-
-    messages = [{"role": "system", "content": sys_prompt}]
-
-    # Inject full conversation history (last ~30 exchanges) for context
-    if chat_history:
-        recent = chat_history[-60:]
-        for entry in recent:
-            role = "user" if entry["role"] == "user" else "assistant"
-            messages.append({"role": role, "content": entry["content"]})
-    else:
-        for mem in state_data.get("memories", [])[-8:]:
-            messages.append({"role": "user", "content": mem["user"]})
-            messages.append({"role": "assistant", "content": mem["ai"]})
-
-    # Avoid duplicating the current message if it's already the last entry
-    last_entry = chat_history[-1] if chat_history else None
-    if not last_entry or last_entry.get("content") != text:
-        messages.append({"role": "user", "content": text})
-
-    payload = {
-        "model": OPENCODE_ZEN_MODEL,
-        "messages": messages,
-        "temperature": 0.7 if thinking_mode else 0.85,
-        "max_tokens": 4096 if thinking_mode else 1024,
-        "top_p": 0.9
-    }
-
-    # Some OpenCode Zen free models support reasoning/thinking via the
-    # OpenAI-compatible reasoning parameter.
-    if thinking_mode:
-        payload["reasoning"] = {"enabled": True}
-
-    async with httpx.AsyncClient(timeout=90) as client:
-        response = await client.post(OPENCODE_ZEN_API_URL, headers=headers, json=payload)
-        response.raise_for_status()
-        data = response.json()
-        choice = data["choices"][0]["message"]
-        content = choice.get("content", "").strip()
-        # Include reasoning if the model returned it
-        reasoning = choice.get("reasoning") or choice.get("reasoning_content")
-        if thinking_mode and reasoning:
-            content = f"[Thinking: {reasoning}]\n\n{content}"
-        return content
 
 
 # ─── Run ────────────────────────────────────────────────────────

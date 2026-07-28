@@ -405,11 +405,36 @@ const App = () => {
   const [responseStyle, setResponseStyle] = useState('cozy'); // 'cozy' | 'teasing'
   const [notifications, setNotifications] = useState(true);
 
+  // Edit Profile State (Instagram-style)
+  const [showEditProfile, setShowEditProfile] = useState(false);
+  const [userName, setUserName] = useState(() => localStorage.getItem('userName') || '');
+  const [userBio, setUserBio] = useState(() => localStorage.getItem('userBio') || '');
+  const [companionName, setCompanionName] = useState(() => localStorage.getItem('companionName') || 'Xiao Wei');
+  const [companionBio, setCompanionBio] = useState(() => localStorage.getItem('companionBio') || '');
+  const [companionGreeting, setCompanionGreeting] = useState(() => localStorage.getItem('companionGreeting') || '');
+  const [companionAvatar, setCompanionAvatar] = useState(() => localStorage.getItem('companionAvatar') || '/xiaowei_avatar.jpg');
+  // Temp buffers for unsaved edits
+  const [tempUserName, setTempUserName] = useState(userName);
+  const [tempUserBio, setTempUserBio] = useState(userBio);
+  const [tempCompanionName, setTempCompanionName] = useState(companionName);
+  const [tempCompanionBio, setTempCompanionBio] = useState(companionBio);
+  const [tempCompanionGreeting, setTempCompanionGreeting] = useState(companionGreeting);
+  const [tempCompanionAvatar, setTempCompanionAvatar] = useState(companionAvatar);
+
   // Mood Slider State (0: Content, 1: Flirty, 2: Excited, 3: Tired)
   const [moodVal, setMoodVal] = useState(0);
 
   // Selfie Lightbox Modal
   const [activeLightboxImage, setActiveLightboxImage] = useState(null);
+
+  // Emoji picker state
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const EMOJI_LIST = ["😊","💕","🥰","😘","💖","🌸","✨","🌹","💗","😍","💋","🌟","💞","😌","💜","🌺","💓","😏","💝","🎀","😉","💙","🦋","☀️","💛","🌷","💚","🍀","💫","🌈","🧡","🩷","🤍","❤️‍🔥","💘","🖤","💌","💟","❣️","💐"];
+  const insertEmoji = (emoji) => {
+    setInputValue(prev => prev + emoji);
+    setShowEmojiPicker(false);
+    textareaRef.current?.focus();
+  };
 
   // API Uptime counter & State Sync Metrics (reloads instantly from storage)
   const [localState, setLocalState] = useState(() => {
@@ -593,12 +618,53 @@ const App = () => {
       console.warn("Could not fetch backend state on load", e);
     }
   }, []);
+
+  // ─── Load Edit Profile from backend ───
+  const fetchProfile = useCallback(async url => {
+    try {
+      const res = await fetch(`${url}/profile/me`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.user) {
+          if (data.user.user_name) {
+            setUserName(data.user.user_name);
+            localStorage.setItem('userName', data.user.user_name);
+          }
+          if (data.user.bio) {
+            setUserBio(data.user.bio);
+            localStorage.setItem('userBio', data.user.bio);
+          }
+        }
+        if (data.companion) {
+          if (data.companion.name) {
+            setCompanionName(data.companion.name);
+            localStorage.setItem('companionName', data.companion.name);
+          }
+          if (data.companion.bio) {
+            setCompanionBio(data.companion.bio);
+            localStorage.setItem('companionBio', data.companion.bio);
+          }
+          if (data.companion.greeting) {
+            setCompanionGreeting(data.companion.greeting);
+            localStorage.setItem('companionGreeting', data.companion.greeting);
+          }
+          if (data.companion.avatar) {
+            setCompanionAvatar(data.companion.avatar);
+            localStorage.setItem('companionAvatar', data.companion.avatar);
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("Could not load profile", e);
+    }
+  }, []);
   useEffect(() => {
     if (mode === 'backend') {
       fetchBackendState(backendUrl);
       loadChatHistory(backendUrl);
+      fetchProfile(backendUrl);
     }
-  }, [mode, backendUrl, fetchBackendState, loadChatHistory]);
+  }, [mode, backendUrl, fetchBackendState, loadChatHistory, fetchProfile]);
 
   // ─── Set welcome greeting only if no history was loaded ───
   useEffect(() => {
@@ -608,7 +674,7 @@ const App = () => {
       setMessages([{
         id: 'welcome-msg',
         role: 'ai',
-        text: `Hi! I'm Xiao Wei 💕 ${greetingText}`,
+        text: `${companionGreeting || "Hi! I'm Xiao Wei 💕"} ${greetingText}`,
         type: 'text',
         timestamp: new Date()
       }]);
@@ -758,7 +824,7 @@ const App = () => {
       }
       const nextAffection = Math.min(10000, Math.max(0, prev.affection + affGained));
       const nextMessagesCount = prev.messagesCount + 1;
-      let nextXp = prev.xp + 12;
+      let nextXp = prev.xp + 10;
       let nextLevel = prev.level;
       if (nextXp >= 100) {
         nextLevel += 1;
@@ -855,7 +921,7 @@ const App = () => {
                 use_groq: apiProvider === 'groq',
                 api_provider: apiProvider,
                 thinking_mode: thinkingMode,
-                user_name: localStorage.getItem('userName') || 'User'
+                user_name: userName || localStorage.getItem('userName') || 'User'
               })
             });
             if (res.ok) {
@@ -936,7 +1002,7 @@ const App = () => {
       // Small chance for companion to send a sweet selfie back (only on normal chat triggers)
       if (customType === 'text' && (currentMod === 'dere' || currentMod === 'friendly') && Math.random() < 0.15) {
         companionType = 'image';
-        companionMedia = '/xiaowei_avatar.jpg';
+        companionMedia = companionAvatar;
         responseText = "Here's a little selfie I just took... Hope it makes you smile! 👉👈💕";
       }
       const companionMsgId = Date.now() + 1;
@@ -979,7 +1045,7 @@ const App = () => {
 
   // ─── Action attachment simulators ────────────────────────────────
   const triggerSelfieUpload = () => {
-    handleSendMessage("Sends a photo 📸", "image", "/xiaowei_avatar.jpg");
+    handleSendMessage("Sends a photo 📸", "image", companionAvatar);
   };
   const triggerVoiceRecord = () => {
     handleSendMessage("Sent a voice message 🎙️", "voice", "#");
@@ -1060,6 +1126,64 @@ const App = () => {
     }
     setShowSettingsModal(false);
   };
+
+  // ─── Edit Profile Save (Instagram-style) ──────────────────────────
+  const saveEditProfile = async () => {
+    setUserName(tempUserName);
+    setUserBio(tempUserBio);
+    setCompanionName(tempCompanionName);
+    setCompanionBio(tempCompanionBio);
+    setCompanionGreeting(tempCompanionGreeting);
+    setCompanionAvatar(tempCompanionAvatar);
+
+    localStorage.setItem('userName', tempUserName);
+    localStorage.setItem('userBio', tempUserBio);
+    localStorage.setItem('companionName', tempCompanionName);
+    localStorage.setItem('companionBio', tempCompanionBio);
+    localStorage.setItem('companionGreeting', tempCompanionGreeting);
+    localStorage.setItem('companionAvatar', tempCompanionAvatar);
+
+    if (mode === 'backend') {
+      try {
+        // Save user profile
+        await fetch(`${backendUrl}/profile/me`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_name: tempUserName,
+            bio: tempUserBio,
+          })
+        });
+        // Save companion profile
+        await fetch(`${backendUrl}/profile/companion`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: tempCompanionName,
+            bio: tempCompanionBio,
+            greeting: tempCompanionGreeting,
+            avatar: tempCompanionAvatar,
+          })
+        });
+      } catch (e) {
+        console.warn("Failed to save profile to backend", e);
+      }
+    }
+    setShowEditProfile(false);
+  };
+
+  // Buffer sync when opening edit profile modal
+  useEffect(() => {
+    if (showEditProfile) {
+      setTempUserName(userName);
+      setTempUserBio(userBio);
+      setTempCompanionName(companionName);
+      setTempCompanionBio(companionBio);
+      setTempCompanionGreeting(companionGreeting);
+      setTempCompanionAvatar(companionAvatar);
+    }
+  }, [showEditProfile, userName, userBio, companionName, companionBio, companionGreeting, companionAvatar]);
+
   const handleReset = async () => {
     if (window.confirm("Are you sure you want to reset everything? Your intimacy levels and logs will be lost!")) {
       if (mode === 'backend') {
@@ -1210,8 +1334,8 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("div", {
     className: "w-24 h-24 rounded-full overflow-hidden border-2 border-pastelPink-300 dark:border-purple-600 shadow-md"
   }, /*#__PURE__*/React.createElement("img", {
-    src: "/xiaowei_avatar.jpg",
-    alt: "Xiao Wei Avatar",
+    src: companionAvatar,
+    alt: "Companion Avatar",
     className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
   })), /*#__PURE__*/React.createElement("div", {
     className: "absolute bottom-0 right-0 w-6 h-6 rounded-full bg-cream-50 dark:bg-plum-950 flex items-center justify-center border border-pastelPink-100/30"
@@ -1219,7 +1343,12 @@ const App = () => {
     className: "text-xs"
   }, moodStates[moodVal].emoji))), /*#__PURE__*/React.createElement("h3", {
     className: "font-heading font-semibold text-lg mt-3"
-  }, "Xiao Wei"), /*#__PURE__*/React.createElement("div", {
+  }, companionName), companionBio && /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-pastelPink-400 dark:text-purple-300 mt-1 leading-relaxed max-w-[200px]"
+  }, companionBio), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setShowEditProfile(true),
+    className: "mt-3 text-xs font-semibold text-pastelPink-500 dark:text-purple-300 border border-pastelPink-300 dark:border-purple-600 rounded-lg px-4 py-1.5 hover:bg-pastelPink-50 dark:hover:bg-purple-900/30 transition-all active:scale-95"
+  }, "Edit Profile"), /*#__PURE__*/React.createElement("div", {
     className: "w-full mt-3 px-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex justify-between items-center text-xs text-pastelPink-500 dark:text-purple-400 mb-1"
@@ -1409,7 +1538,7 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("div", {
     className: "w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-pastelPink-300 dark:border-purple-600"
   }, /*#__PURE__*/React.createElement("img", {
-    src: "/xiaowei_avatar.jpg",
+    src: companionAvatar,
     alt: "Xiao Wei",
     className: "w-full h-full object-cover"
   })), /*#__PURE__*/React.createElement("div", {
@@ -1418,7 +1547,7 @@ const App = () => {
     className: "flex items-center gap-1.5"
   }, /*#__PURE__*/React.createElement("h2", {
     className: "font-heading font-semibold text-base"
-  }, "Xiao Wei"), /*#__PURE__*/React.createElement("span", {
+  }, companionName), /*#__PURE__*/React.createElement("span", {
     className: "text-[10px] bg-pastelPink-100 dark:bg-purple-900/60 text-pastelPink-500 dark:text-purple-300 px-1.5 py-px rounded-full font-medium capitalize"
   }, currentMod)), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-pastelPink-400 dark:text-purple-300"
@@ -1461,7 +1590,7 @@ const App = () => {
     }, isAI && /*#__PURE__*/React.createElement("div", {
       className: "w-6 h-6 sm:w-8 sm:h-8 rounded-full overflow-hidden flex-shrink-0 border border-pastelPink-200 dark:border-purple-800"
     }, !isConsecutive ? /*#__PURE__*/React.createElement("img", {
-      src: "/xiaowei_avatar.jpg",
+      src: companionAvatar,
       alt: "Companion Footprint",
       className: "w-full h-full object-cover"
     }) : /*#__PURE__*/React.createElement("div", {
@@ -1470,7 +1599,7 @@ const App = () => {
       className: "flex flex-col min-w-0 max-w-full"
     }, !isConsecutive && /*#__PURE__*/React.createElement("span", {
       className: `text-[10px] text-pastelPink-400 dark:text-purple-300 mb-0.5 px-1 ${isAI ? 'self-start' : 'self-end'}`
-    }, isAI ? 'Xiao Wei' : 'You'), /*#__PURE__*/React.createElement("div", {
+    }, isAI ? companionName : userName || 'You'), /*#__PURE__*/React.createElement("div", {
       className: `p-2.5 sm:p-3 text-sm transition-all duration-300 ${isAI ? 'bubble-ai rounded-2xl rounded-tl-sm' : 'bubble-user rounded-2xl rounded-tr-sm'}`
     }, msg.type === 'text' && /*#__PURE__*/React.createElement("p", {
       className: "leading-relaxed break-words whitespace-pre-wrap"
@@ -1521,7 +1650,7 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("div", {
     className: "w-6 h-6 sm:w-8 sm:h-8 rounded-full overflow-hidden flex-shrink-0 border border-pastelPink-200 dark:border-purple-800"
   }, /*#__PURE__*/React.createElement("img", {
-    src: "/xiaowei_avatar.jpg",
+    src: companionAvatar,
     alt: "Typing...",
     className: "w-full h-full object-cover"
   })), /*#__PURE__*/React.createElement("div", {
@@ -1569,7 +1698,7 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("textarea", {
     ref: textareaRef,
     rows: "1",
-    placeholder: `Message Xiao Wei (${currentGenderMode === 'girlfriend' ? 'GF' : 'BF'})...`,
+    placeholder: `Message ${companionName} (${currentGenderMode === 'girlfriend' ? 'GF' : 'BF'})...`,
     value: inputValue,
     onChange: e => setInputValue(e.target.value),
     onKeyDown: e => {
@@ -1580,12 +1709,19 @@ const App = () => {
     },
     className: "flex-1 bg-transparent border-0 focus:ring-0 outline-none text-xs sm:text-sm resize-none max-h-28 sm:max-h-32 text-pastelPink-700 dark:text-plum-100 placeholder-pastelPink-300 dark:placeholder-purple-400"
   }), /*#__PURE__*/React.createElement("button", {
-    className: "hidden sm:inline-flex text-pastelPink-400 hover:text-pastelPink-500 p-1 rounded-full",
+    onClick: () => setShowEmojiPicker(!showEmojiPicker),
+    className: "hidden sm:inline-flex text-pastelPink-400 hover:text-pastelPink-500 p-1 rounded-full relative",
     "aria-label": "Add emoji"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "smile",
     className: "w-5 h-5"
-  }))), /*#__PURE__*/React.createElement("button", {
+  }), showEmojiPicker && /*#__PURE__*/React.createElement("div", {
+    className: "absolute bottom-full left-0 mb-2 p-2 w-64 bg-white dark:bg-plum-900 rounded-2xl shadow-xl border border-pastelPink-100 dark:border-plum-700 grid grid-cols-8 gap-1 z-50"
+  }, EMOJI_LIST.map((emoji, i) => /*#__PURE__*/React.createElement("button", {
+    key: i,
+    onClick: () => insertEmoji(emoji),
+    className: "hover:bg-pastelPink-100 dark:hover:bg-plum-800 rounded-lg p-1 text-lg transition-colors"
+  }, emoji))))), /*#__PURE__*/React.createElement("button", {
     onClick: () => handleSendMessage(),
     disabled: !inputValue.trim(),
     className: `p-2 sm:p-2.5 rounded-full transition-all duration-300 flex items-center justify-center shadow-md mb-0.5 ${inputValue.trim() ? 'bg-pastelPink-400 text-white hover:bg-pastelPink-500 scale-105 active:scale-95' : 'bg-pastelPink-100 text-pastelPink-300 dark:bg-plum-900 dark:text-purple-500 cursor-not-allowed'}`
@@ -1604,7 +1740,7 @@ const App = () => {
   }, /*#__PURE__*/React.createElement("div", {
     className: "w-28 h-28 sm:w-32 sm:h-32 landscape:w-20 landscape:h-20 rounded-full overflow-hidden border-4 border-pastelPink-400 relative z-10 shadow-2xl"
   }, /*#__PURE__*/React.createElement("img", {
-    src: "/xiaowei_avatar.jpg",
+    src: companionAvatar,
     alt: "Call Avatar",
     className: "w-full h-full object-cover"
   })), /*#__PURE__*/React.createElement("div", {
@@ -1613,7 +1749,7 @@ const App = () => {
     className: "space-y-1"
   }, /*#__PURE__*/React.createElement("h2", {
     className: "font-heading font-semibold text-xl sm:text-2xl"
-  }, "Xiao Wei"), /*#__PURE__*/React.createElement("span", {
+  }, companionName), /*#__PURE__*/React.createElement("span", {
     className: "text-xs sm:text-sm text-pastelPink-400 font-semibold uppercase"
   }, activeCall, " Call")), /*#__PURE__*/React.createElement("div", {
     className: "space-y-2"
@@ -1666,7 +1802,7 @@ const App = () => {
     className: "text-center py-2"
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-handwriting text-lg sm:text-2xl text-pastelPink-500 dark:text-purple-400"
-  }, "\"For your eyes only! \uD83D\uDE09\" \u2014 Xiao Wei")))), showSettingsModal && /*#__PURE__*/React.createElement("div", {
+  }, `"For your eyes only! 😉" — ${companionName}`)))), showSettingsModal && /*#__PURE__*/React.createElement("div", {
     className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in",
     onClick: () => setShowSettingsModal(false)
   }, /*#__PURE__*/React.createElement("div", {
@@ -1889,7 +2025,115 @@ const App = () => {
   }, "Cancel"), /*#__PURE__*/React.createElement("button", {
     onClick: saveSettings,
     className: "flex-1 py-2 rounded-xl bg-pastelPink-400 hover:bg-pastelPink-500 dark:bg-purple-600 text-white text-xs font-semibold shadow-sm active:scale-[0.98] transition-all"
-  }, "Save configurations")))));
+  }, "Save configurations"))))), showEditProfile && /*#__PURE__*/React.createElement("div", {
+    className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in",
+    onClick: () => setShowEditProfile(false)
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "glass-panel w-full max-w-md rounded-2xl sm:rounded-3xl p-4 sm:p-6 relative flex flex-col space-y-3 sm:space-y-4 max-h-[90dvh]",
+    onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center justify-between border-b pb-3 border-pastelPink-100/30"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "font-heading font-semibold text-lg text-pastelPink-500 dark:text-purple-400"
+  }, "Edit Profile"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setShowEditProfile(false),
+    className: "p-1 rounded-full hover:bg-pastelPink-100/50 dark:hover:bg-plum-800 text-pastelPink-400",
+    "aria-label": "Close edit profile"
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "x",
+    className: "w-5 h-5"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-4 overflow-y-auto max-h-[65dvh] pr-1 custom-scroll"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-col items-center gap-2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "relative"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "w-24 h-24 rounded-full overflow-hidden border-2 border-pastelPink-300 dark:border-purple-600 shadow-md"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: companionAvatar,
+    alt: "Avatar",
+    className: "w-full h-full object-cover"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "absolute inset-0 rounded-full bg-black/0 hover:bg-black/10 transition-colors flex items-center justify-center cursor-pointer"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "w-full h-full rounded-full flex items-center justify-center cursor-pointer"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-white text-xs font-semibold opacity-0 hover:opacity-100 transition-opacity"
+  }, "Change"), /*#__PURE__*/React.createElement("input", {
+    type: "file",
+    accept: "image/*",
+    className: "hidden",
+    onChange: e => {
+      const file = e.target.files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const dataUrl = ev.target?.result;
+          if (typeof dataUrl === 'string') {
+            setTempCompanionAvatar(dataUrl);
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  })))), /*#__PURE__*/React.createElement("span", {
+    className: "text-[10px] text-pastelPink-400 dark:text-purple-400"
+  }, "Tap to change avatar")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 uppercase tracking-wider block mb-1"
+  }, "Companion Name"), /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    value: tempCompanionName,
+    onChange: e => setTempCompanionName(e.target.value),
+    placeholder: "Xiao Wei",
+    className: "w-full text-xs px-3 py-2 rounded-xl border border-pastelPink-200 dark:border-plum-800 bg-white/80 dark:bg-plum-950 focus:border-pastelPink-400 outline-none transition-colors"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 uppercase tracking-wider block mb-1"
+  }, "Companion Bio"), /*#__PURE__*/React.createElement("textarea", {
+    value: tempCompanionBio,
+    onChange: e => setTempCompanionBio(e.target.value),
+    placeholder: "Your sweet AI companion...",
+    rows: "2",
+    className: "w-full text-xs px-3 py-2 rounded-xl border border-pastelPink-200 dark:border-plum-800 bg-white/80 dark:bg-plum-950 focus:border-pastelPink-400 outline-none resize-none transition-colors"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 uppercase tracking-wider block mb-1"
+  }, "Companion Greeting"), /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    value: tempCompanionGreeting,
+    onChange: e => setTempCompanionGreeting(e.target.value),
+    placeholder: "Hi! I'm Xiao Wei \uD83D\uDC95",
+    className: "w-full text-xs px-3 py-2 rounded-xl border border-pastelPink-200 dark:border-plum-800 bg-white/80 dark:bg-plum-950 focus:border-pastelPink-400 outline-none transition-colors"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "border-t border-pastelPink-100/30 dark:border-plum-800 pt-3"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-heading font-semibold text-sm text-pastelPink-400 dark:text-purple-300 mb-3"
+  }, "Your Info"), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-3"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 uppercase tracking-wider block mb-1"
+  }, "Your Name"), /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    value: tempUserName,
+    onChange: e => setTempUserName(e.target.value),
+    placeholder: "Your name",
+    className: "w-full text-xs px-3 py-2 rounded-xl border border-pastelPink-200 dark:border-plum-800 bg-white/80 dark:bg-plum-950 focus:border-pastelPink-400 outline-none transition-colors"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
+    className: "text-[11px] font-semibold text-pastelPink-400 dark:text-purple-300 uppercase tracking-wider block mb-1"
+  }, "Your Bio"), /*#__PURE__*/React.createElement("textarea", {
+    value: tempUserBio,
+    onChange: e => setTempUserBio(e.target.value),
+    placeholder: "Tell me a bit about yourself...",
+    rows: "2",
+    className: "w-full text-xs px-3 py-2 rounded-xl border border-pastelPink-200 dark:border-plum-800 bg-white/80 dark:bg-plum-950 focus:border-pastelPink-400 outline-none resize-none transition-colors"
+  }))))), /*#__PURE__*/React.createElement("div", {
+    className: "flex gap-2 pt-2"
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => setShowEditProfile(false),
+    className: "flex-1 py-2 rounded-xl border border-pastelPink-300 dark:border-plum-700 text-pastelPink-500 dark:text-plum-300 text-xs font-semibold hover:bg-pastelPink-50 dark:hover:bg-plum-900/50 active:scale-[0.98] transition-all"
+  }, "Cancel"), /*#__PURE__*/React.createElement("button", {
+    onClick: saveEditProfile,
+    className: "flex-1 py-2 rounded-xl bg-pastelPink-400 hover:bg-pastelPink-500 dark:bg-purple-600 text-white text-xs font-semibold shadow-sm active:scale-[0.98] transition-all"
+  }, "Save Profile"))));
 };
 
 // ─── Render Application ──────────────────────────────────────────
