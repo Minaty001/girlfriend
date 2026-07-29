@@ -1,3 +1,4 @@
+# ─── Core (always required) ────────────────────────────────────
 fastapi>=0.104.0
 uvicorn[standard]>=0.24.0
 httpx>=0.25.0
@@ -6,3 +7,8 @@ python-multipart>=0.0.6
 textblob>=0.17.1
 requests>=2.31.0
 
+# ─── Vector Memory (optional — heavy on ARM64/Termux) ──────────
+# chromadb>=0.4.0
+# sentence-transformers>=2.2.0
+#   On Termux: pkg install python-pytorch python-numpy
+#   then: pip install sentence-transformers chromadb

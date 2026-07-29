@@ -55,32 +55,81 @@ python app.py
 ### 🔹 Android (Termux)
 
 ```bash
-# Update packages
+# 1. Update packages
 pkg update && pkg upgrade -y
 
-# Install Python and Git
-pkg install python git nodejs -y
+# 2. Install Python and Git (nodejs NOT needed — frontend is pre-built)
+pkg install python git -y
 
-# Clone the repository
+# 3. Clone the repository
 git clone <repo-url>
 cd girlfriend
 
-# Install Python dependencies
+# 4. Install Python dependencies
 pip install -r requirements.txt
 
-# Configure environment
+# 5. Configure environment
 cp example.env .env
-nano .env  # Add your API keys
+nano .env  # Add your API keys (or leave blank for local mode)
 
-# Run the server
+# 6. Run the server
 python app.py
 ```
 
-**Access from Android browser:** Open `http://localhost:8000` in Chrome or any browser.
+**Quick start with the helper script:**
+```bash
+bash termux.sh          # Interactive menu
+bash termux.sh bg       # Start in background
+bash termux.sh logs     # View logs
+bash termux.sh stop     # Stop server
+```
+
+**Access from Android browser:** Open `http://localhost:8000` in Chrome.
 
 **Access from other devices on same WiFi:**
-1. Find Android device IP: `ifconfig wlan0` or check WiFi settings
-2. From any device on same network: `http://<android-ip>:8000`
+```bash
+# Find your Android device's IP:
+ifconfig wlan0 | grep inet
+# Or check WiFi settings → tap your network → Advanced → IP address
+```
+Then from any device on the same network: `http://<android-ip>:8000`
+
+**Run in background (persist after Termux closes):**
+```bash
+# Option A — tmux (recommended, keeps logs visible)
+pkg install tmux
+tmux new -s xiaowei
+python app.py
+# Press Ctrl+B then D to detach
+# Reattach later: tmux attach -t xiaowei
+
+# Option B — nohup (simple, logs to file)
+nohup python app.py > xiaowei.log 2>&1 &
+# View logs: tail -f xiaowei.log
+```
+
+**Auto-start on boot (requires Termux:Boot add-on):**
+```bash
+# After installing Termux:Boot from F-Droid:
+mkdir -p ~/.termux/boot/
+cat > ~/.termux/boot/xiaowei.sh << 'EOF'
+#!/data/data/com.termux/files/usr/bin/bash
+cd ~/girlfriend
+nohup python app.py > xiaowei.log 2>&1 &
+EOF
+chmod +x ~/.termux/boot/xiaowei.sh
+```
+
+**Storage notes:**
+- `chat_history.json`, `state.json`, and profiles are stored in the project folder (Termux private storage)
+- Set `DATA_DIR` env var to use an external path (e.g., `DATA_DIR=/sdcard/xiaowei`) to keep data accessible outside Termux
+- The emotion engine works without ML models — surface classifier uses keyword matching (zero extra deps)
+- Vector memory (`memory/` package) requires `chromadb` and `sentence-transformers` — these are **heavy** (>500MB on ARM64). Install only if you truly need semantic search:
+
+  ```bash
+  pkg install python-pytorch python-numpy
+  pip install chromadb sentence-transformers
+  ```
 
 ### 🔹 Linux (Ubuntu/Debian)
 

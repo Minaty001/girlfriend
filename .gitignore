@@ -24,6 +24,7 @@ Thumbs.db
 # Runtime
 *.log
 .env
+xiaowei.pid
 
 # Node
 node_modules/

@@ -1,6 +1,12 @@
 """
 NEURAL CORE — FastAPI Backend Server
 Handles chat processing, state management, and Groq AI integration
+
+⚠️ Known Limitations
+   - Single-User Only: All conversation state (affection, XP, achievements,
+     memories) is stored globally in-memory and persisted to JSON files.
+     If multiple users connect from different devices, they share the same
+     companion progress. Session-based isolation is planned for a future release.
 """
 
 import os
@@ -23,6 +29,9 @@ from brain import (
     default_companion_profile, load_companion_profile, save_companion_profile,
 )
 
+from emotion import EmotionEngine
+from memory import VectorMemory
+
 # ─── App Setup ──────────────────────────────────────────────────
 app = FastAPI(title="Neural Core API", version=VERSION)
 
@@ -34,15 +43,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Global state (persisted to state.json on mutations)
-state = load_state()
-
-# User profiling / learning system — persists to user_profile.json
-profile = UserProfiler()
-
-# Companion profile (bio, name, avatar, greeting — editable by user)
-companion_profile = load_companion_profile()
 
 # Groq API configuration
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
@@ -121,6 +121,36 @@ def append_to_history(history, role, content):
     trimmed = history[-200:]
     save_chat_history(trimmed)
     return trimmed
+
+# ─── Global State & Component Initialization (after all helpers) ──
+
+# Global state (persisted to state.json on mutations)
+state = load_state()
+
+# User profiling / learning system — persists to user_profile.json
+profile = UserProfiler()
+
+# Companion profile (bio, name, avatar, greeting — editable by user)
+companion_profile = load_companion_profile()
+
+# Deep Emotion Engine — multi-layer emotional analysis
+emotion_engine = EmotionEngine()
+
+# Vector Memory — semantic search (lazy init, None if chromadb missing)
+_vector_memory_instance = None
+
+def get_vector_memory():
+    """Lazy-init VectorMemory. Returns None if dependencies are missing."""
+    global _vector_memory_instance
+    if _vector_memory_instance is None:
+        try:
+            _vector_memory_instance = VectorMemory()
+            # Force eager init — trigger lazy chromadb import now so
+            # callers don't get surprise ImportErrors later.
+            _vector_memory_instance._ensure_deps()
+        except ImportError:
+            _vector_memory_instance = None  # deps not installed — silent fallback
+    return _vector_memory_instance
 
 # ─── Models ─────────────────────────────────────────────────────
 class ChatRequest(BaseModel):
@@ -296,6 +326,21 @@ async def process_chat(req: ChatRequest):
     intent = Brain.detect_intent(text)
     analysis = Brain.analyze(text, intent)
 
+    # Deep emotion analysis (4-layer)
+    emotion_context = {"user_id": "default", "state": state, "intent": intent}
+    deep_emotion = await emotion_engine.analyze(text, emotion_context)
+
+    # Retrieve semantically relevant memories from vector store
+    memory_context = ""
+    vm = get_vector_memory()
+    if vm is not None:
+        try:
+            relevant = vm.retrieve_context(text, n_results=5)
+            if relevant:
+                memory_context = "\n".join(f"- {m[:150]}" for m in relevant)
+        except Exception:
+            pass  # silent fallback to FIFO
+
     # Decide response strategy
     plan = Brain.plan(intent, analysis, state)
 
@@ -308,29 +353,29 @@ async def process_chat(req: ChatRequest):
 
     if provider == "opencode_zen" and bool(OPENCODE_ZEN_API_KEY):
         try:
-            response_text = await call_opencode_zen(text, state, chat_history, thinking_mode=req.thinking_mode, user_profile=profile)
+            response_text = await call_opencode_zen(text, state, chat_history, thinking_mode=req.thinking_mode, user_profile=profile, deep_emotion=deep_emotion, memory_context=memory_context)
             mode = "opencode_zen"
         except Exception as e:
-            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile)
+            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile, deep_emotion=deep_emotion, memory_context=memory_context)
             mode = f"local (opencode_zen error: {str(e)})"
     elif provider == "openrouter" and bool(OPENROUTER_API_KEY):
         try:
-            response_text = await call_openrouter(text, state, chat_history, thinking_mode=req.thinking_mode, user_profile=profile)
+            response_text = await call_openrouter(text, state, chat_history, thinking_mode=req.thinking_mode, user_profile=profile, deep_emotion=deep_emotion, memory_context=memory_context)
             mode = "openrouter"
         except Exception as e:
-            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile)
+            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile, deep_emotion=deep_emotion, memory_context=memory_context)
             mode = f"local (openrouter error: {str(e)})"
     elif provider == "groq" and bool(GROQ_API_KEY):
         try:
-            response_text = await call_groq(text, state, chat_history, user_profile=profile)
+            response_text = await call_groq(text, state, chat_history, user_profile=profile, deep_emotion=deep_emotion, memory_context=memory_context)
             mode = "groq"
         except Exception as e:
             # Fallback to contextual local on Groq error
-            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile)
+            response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile, deep_emotion=deep_emotion, memory_context=memory_context)
             mode = f"local (groq error: {str(e)})"
     else:
         # Use contextual local fallback when no provider is configured
-        response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile)
+        response_text = Brain.build_contextual_response(text, analysis, intent, state, chat_history, user_profile=profile, deep_emotion=deep_emotion, memory_context=memory_context)
         mode = "local"
 
     # Append assistant response to history
@@ -362,6 +407,20 @@ async def process_chat(req: ChatRequest):
 
     # Add memory
     state = add_memory(state, text, response_text)
+
+    # Also store in vector memory if available
+    if vm is not None:
+        try:
+            emotion_tag = deep_emotion.get("primary", "neutral") if deep_emotion else "neutral"
+            importance = 0.6 if intent in ("love", "sad", "angry", "compliment", "flirty") else 0.4
+            vm.add_memory(
+                user_text=text,
+                ai_response=response_text,
+                emotion_tag=emotion_tag,
+                importance=importance,
+            )
+        except Exception:
+            pass  # vector memory is best-effort
 
     # Achievement announcement
     if new_achievements:
@@ -685,6 +744,8 @@ async def _call_llm(
     *,
     thinking_mode=False,
     user_profile=None,
+    deep_emotion=None,
+    memory_context="",
     extra_headers=None,
     timeout=60,
     temperature=0.85,
@@ -697,7 +758,7 @@ async def _call_llm(
         raise ValueError("API key not configured")
 
     brain = Brain()
-    sys_prompt = brain.get_sys_prompt(state_data, thinking_mode=thinking_mode, user_profile=user_profile)
+    sys_prompt = brain.get_sys_prompt(state_data, thinking_mode=thinking_mode, user_profile=user_profile, deep_emotion=deep_emotion, memory_context=memory_context)
 
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -751,11 +812,13 @@ async def _call_llm(
 
 
 # ─── Groq AI Integration ────────────────────────────────────────
-async def call_groq(text, state_data, chat_history=None, user_profile=None):
+async def call_groq(text, state_data, chat_history=None, user_profile=None, deep_emotion=None, memory_context=""):
     return await _call_llm(
         GROQ_API_KEY, GROQ_API_URL, GROQ_MODEL,
         text, state_data, chat_history,
         user_profile=user_profile,
+        deep_emotion=deep_emotion,
+        memory_context=memory_context,
         timeout=30,
         max_tokens=350,
         supports_reasoning=False,
@@ -763,12 +826,14 @@ async def call_groq(text, state_data, chat_history=None, user_profile=None):
 
 
 # ─── OpenRouter AI Integration ────────────────────────────────────
-async def call_openrouter(text, state_data, chat_history=None, thinking_mode=False, user_profile=None):
+async def call_openrouter(text, state_data, chat_history=None, thinking_mode=False, user_profile=None, deep_emotion=None, memory_context=""):
     return await _call_llm(
         OPENROUTER_API_KEY, OPENROUTER_API_URL, OPENROUTER_MODEL,
         text, state_data, chat_history,
         thinking_mode=thinking_mode,
         user_profile=user_profile,
+        deep_emotion=deep_emotion,
+        memory_context=memory_context,
         extra_headers={
             "HTTP-Referer": "http://localhost:8000",
             "X-Title": "Xiao Wei AI Companion",
@@ -781,12 +846,14 @@ async def call_openrouter(text, state_data, chat_history=None, thinking_mode=Fal
 
 
 # ─── OpenCode Zen AI Integration (https://opencode.ai/zen/v1) ────
-async def call_opencode_zen(text, state_data, chat_history=None, thinking_mode=False, user_profile=None):
+async def call_opencode_zen(text, state_data, chat_history=None, thinking_mode=False, user_profile=None, deep_emotion=None, memory_context=""):
     return await _call_llm(
         OPENCODE_ZEN_API_KEY, OPENCODE_ZEN_API_URL, OPENCODE_ZEN_MODEL,
         text, state_data, chat_history,
         thinking_mode=thinking_mode,
         user_profile=user_profile,
+        deep_emotion=deep_emotion,
+        memory_context=memory_context,
         timeout=90,
         max_tokens=1024,
         max_tokens_thinking=4096,
