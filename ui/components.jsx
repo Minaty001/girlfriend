@@ -593,6 +593,8 @@ const SidebarPanel = memo(({
   onOpenSettings,
   onOpenTinyAi,
   tinyAiStatus,
+  onOpenTinyTts,
+  tinyTtsStatus,
   onReset,
 }) => {
   const [tab, setTab] = useState('vibe');
@@ -950,6 +952,15 @@ const SidebarPanel = memo(({
             >
               <Icon name="cpu" className="w-4 h-4" />
               <span>{tinyAiStatus?.loaded ? `Tiny AI: ${tinyAiStatus.name}` : 'Local Tiny AI (10M–500M)'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenTinyTts}
+              className="w-full min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-semibold text-pastelPink-700 dark:text-plum-100 flex items-center justify-center gap-2 hover:bg-pastelPink-50 dark:hover:bg-plum-800 btn-press"
+            >
+              <Icon name="volume2" className="w-4 h-4" />
+              <span>{tinyTtsStatus?.loaded ? `Voice: ${tinyTtsStatus.name}` : 'Offline Voice Models (Tiny TTS)'}</span>
             </button>
 
             <button

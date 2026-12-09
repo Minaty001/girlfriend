@@ -449,6 +449,13 @@ async def read_avatar():
     return FileResponse("sofia_avatar.jpg", media_type="image/jpeg")
 
 
+@app.get("/local_tts.js", response_class=FileResponse)
+async def read_local_tts_js():
+    if os.path.exists("local_tts.js"):
+        return FileResponse("local_tts.js", media_type="application/javascript")
+    raise HTTPException(status_code=404, detail="local_tts.js not found")
+
+
 @app.get("/vendor/wllama/{filename}", response_class=FileResponse)
 async def read_wllama_vendor(filename: str):
     safe_name = os.path.basename(filename)
@@ -457,6 +464,16 @@ async def read_wllama_vendor(filename: str):
         media = "application/wasm" if safe_name.endswith(".wasm") else "application/javascript"
         return FileResponse(path, media_type=media)
     raise HTTPException(status_code=404, detail="Wllama vendor file not found")
+
+
+@app.get("/vendor/tts/{filename}", response_class=FileResponse)
+async def read_tts_vendor(filename: str):
+    safe_name = os.path.basename(filename)
+    path = os.path.join("vendor", "tts", safe_name)
+    if os.path.exists(path):
+        media = "application/wasm" if safe_name.endswith(".wasm") else "application/javascript"
+        return FileResponse(path, media_type=media)
+    raise HTTPException(status_code=404, detail="TTS vendor file not found")
 
 
 @app.get("/vendor/{filename}", response_class=FileResponse)

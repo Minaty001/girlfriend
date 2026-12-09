@@ -221,6 +221,53 @@ class AuditFixesTestCase(unittest.TestCase):
         self.assertIn("useChatDictation", js_bundle)
         self.assertIn("tapCallOrb", js_bundle)
 
+    def test_offline_tiny_tts_catalog_and_device_recommender(self):
+        import json
+        import subprocess
+
+        root_dir = self._orig_cwd
+        for rel in (
+            "local_tts.js",
+            "vendor/tts/ort.wasm.min.js",
+            "vendor/tts/piper_phonemize.js",
+            "vendor/tts/piper_phonemize.wasm",
+        ):
+            self.assertTrue(os.path.isfile(os.path.join(root_dir, rel)), f"Missing {rel}")
+
+        with open(os.path.join(root_dir, "script.js"), "r", encoding="utf-8") as f:
+            js_bundle = f.read()
+        self.assertIn("TinyTtsModal", js_bundle)
+        self.assertIn("LocalTinyTTS", js_bundle)
+
+        with open(os.path.join(root_dir, "android", "build_apk.sh"), "r", encoding="utf-8") as f:
+            build_sh = f.read()
+        self.assertIn("local_tts.js", build_sh)
+        self.assertIn("vendor/tts", build_sh)
+
+        node_script = (
+            "const fs = require('fs'), vm = require('vm'), path = require('path');"
+            "const ctx = { window: {}, navigator: { hardwareConcurrency: 4, deviceMemory: 4, userAgent: 'Android' } };"
+            "ctx.window = ctx;"
+            "vm.createContext(ctx);"
+            f"vm.runInContext(fs.readFileSync({json.dumps(os.path.join(root_dir, 'local_tts.js'))}, 'utf8'), ctx);"
+            "const T = ctx.LocalTinyTTS;"
+            "const low = T.recommendVoices({ genderMode: 'girlfriend', speechLang: 'en-IN', deviceProfile: { ramGB: 2, cores: 2, wasmSimd: false } });"
+            "const hiF = T.recommendVoices({ genderMode: 'girlfriend', speechLang: 'hi-IN', deviceProfile: { ramGB: 4, cores: 4, wasmSimd: true } });"
+            "const hiM = T.recommendVoices({ genderMode: 'boyfriend', speechLang: 'en-IN', deviceProfile: { ramGB: 4, cores: 4, wasmSimd: true } });"
+            "const hd = T.recommendVoices({ genderMode: 'girlfriend', speechLang: 'en-US', deviceProfile: { ramGB: 8, cores: 8, wasmSimd: true } });"
+            "const devText = T.hinglishToDevanagari('Main tumse pyaar karti hoon');"
+            "console.log(JSON.stringify({ count: T.CATALOG.length, langs: [...new Set(T.CATALOG.map(v => v.lang))], low: low.bestMatch.id, hiF: hiF.bestMatch.id, hiM: hiM.bestMatch.id, hd: hd.bestMatch.id, devText }));"
+        )
+        out = subprocess.check_output(["node", "-e", node_script], text=True)
+        res = json.loads(out)
+        self.assertEqual(res["count"], 6)
+        self.assertCountEqual(res["langs"], ["en_US", "hi_IN", "en_GB"])
+        self.assertEqual(res["low"], "en-amy-low")
+        self.assertEqual(res["hiF"], "hi-priyamvada-med")
+        self.assertEqual(res["hiM"], "hi-rohan-med")
+        self.assertEqual(res["hd"], "en-lessac-high")
+        self.assertRegex(res["devText"], r"[\u0900-\u097F]")
+
 
 if __name__ == "__main__":
     unittest.main()

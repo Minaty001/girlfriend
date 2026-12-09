@@ -210,6 +210,8 @@ const SettingsModal = ({
   onTestConnection,
   onOpenTinyAi,
   tinyAiStatus,
+  onOpenTinyTts,
+  tinyTtsStatus,
   onSave,
 }) => (
   <ModalDialog isOpen={isOpen} onClose={onClose} titleId="settings-modal-title" maxWidth="max-w-lg">
@@ -459,6 +461,26 @@ const SettingsModal = ({
           </div>
         </div>
       )}
+
+      {/* Offline Tiny Neural Voice (Hindi / Hinglish / English) */}
+      <div className="p-3.5 rounded-2xl bg-pastelPink-50/70 dark:bg-plum-900/60 border border-pastelPink-200 dark:border-plum-700 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-bold text-slate-900 dark:text-white">Offline Voice Models (Tiny TTS)</p>
+            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+              {tinyTtsStatus?.loaded ? `Active offline voice: ${tinyTtsStatus.name}` : 'Hindi, Hinglish & English neural voices with device recommender'}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenTinyTts}
+          className="w-full min-h-[44px] rounded-xl border border-pastelPink-400 dark:border-plum-500 text-xs font-bold text-pastelPink-700 dark:text-plum-100 hover:bg-white dark:hover:bg-plum-800 flex items-center justify-center gap-2 btn-press"
+        >
+          <Icon name="volume2" className="w-4 h-4" />
+          <span>Manage Offline Voice Models (6 Variants)</span>
+        </button>
+      </div>
     </div>
 
     <div className="flex gap-2 pt-4 shrink-0">
@@ -1137,6 +1159,214 @@ const TinyAiModal = ({
               }}
             />
           </label>
+        </div>
+      </div>
+    </ModalDialog>
+  );
+};
+
+// ─── Offline Tiny Neural TTS Manager Modal (6 Variants + Device Recommender) ─
+const TinyTtsModal = ({
+  isOpen,
+  onClose,
+  tinyTtsStatus,
+  cachedVoices,
+  downloadProgress,
+  downloadingId,
+  ttsError,
+  currentGenderMode,
+  speechLang,
+  onDownloadVoice,
+  onCancelDownload,
+  onDeleteVoice,
+  onTestVoice,
+}) => {
+  const rec = (typeof window !== 'undefined' && window.LocalTinyTTS)
+    ? window.LocalTinyTTS.recommendVoices({ genderMode: currentGenderMode, speechLang })
+    : { device: { ramGB: 3, cores: 4, wasmSimd: true, tier: 'balanced' }, voices: [], bestMatch: null };
+  const cachedSet = new Set((cachedVoices || []).map((v) => v.id));
+
+  return (
+    <ModalDialog isOpen={isOpen} onClose={onClose} titleId="tiny-tts-modal-title" maxWidth="max-w-lg">
+      <div className="flex items-center justify-between border-b border-pastelPink-200/40 dark:border-plum-800 pb-3 mb-4 shrink-0">
+        <div>
+          <h2 id="tiny-tts-modal-title" className="font-heading font-bold text-lg text-slate-900 dark:text-white">
+            Offline Tiny Voice (TTS)
+          </h2>
+          <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+            Hindi, Hinglish &amp; English neural speech · runs 100% offline once cached
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="touch-target flex items-center justify-center rounded-full hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press"
+          aria-label="Close Offline Voice Manager"
+        >
+          <Icon name="x" className="w-5 h-5" />
+        </button>
+      </div>
+
+      <div className="space-y-4 overflow-y-auto pr-1 flex-1">
+        {/* Detected Device Profile & Active Status */}
+        <div className="rounded-2xl p-3.5 bg-pastelPink-50/70 dark:bg-plum-900/60 border border-pastelPink-200 dark:border-plum-700 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-xs font-bold uppercase tracking-wider text-pastelPink-700 dark:text-plum-200">
+                Voice Engine · {rec.device.ramGB} GB RAM · {rec.device.cores} Cores {rec.device.wasmSimd ? '· SIMD' : ''}
+              </div>
+              <div className="text-xs font-semibold text-slate-900 dark:text-white truncate mt-0.5">
+                {tinyTtsStatus?.loaded
+                  ? `Active Offline: ${tinyTtsStatus.name}`
+                  : 'Using Android / Browser System Voice (no model loaded)'}
+              </div>
+            </div>
+            <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ${
+              tinyTtsStatus?.loaded
+                ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
+                : 'bg-cream-200 dark:bg-plum-800 text-slate-700 dark:text-plum-200'
+            }`}>
+              {tinyTtsStatus?.loaded ? 'Offline Ready' : rec.device.tier.toUpperCase()}
+            </span>
+          </div>
+          {tinyTtsStatus?.loaded && (
+            <button
+              type="button"
+              onClick={onTestVoice}
+              className="w-full min-h-[38px] rounded-xl bg-white dark:bg-plum-800 border border-pastelPink-300 dark:border-plum-600 text-xs font-bold text-pastelPink-700 dark:text-white flex items-center justify-center gap-1.5 btn-press"
+            >
+              <Icon name="volume2" className="w-4 h-4" />
+              <span>Test Voice Sample (Hinglish &amp; English)</span>
+            </button>
+          )}
+        </div>
+
+        {/* Live Download Progress */}
+        {downloadProgress && (
+          <div role="status" aria-live="polite" className="rounded-2xl p-3.5 surface-card space-y-2">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-900 dark:text-white">
+              <span>
+                {downloadProgress.stage === 'engine'
+                  ? `Downloading ONNX engine (${downloadProgress.percent}%)`
+                  : downloadProgress.stage === 'phonemes'
+                    ? `Caching Hindi/English phonemes (${downloadProgress.percent}%)`
+                    : downloadProgress.stage === 'loading'
+                      ? 'Initializing voice model...'
+                      : `Downloading voice weights (${downloadProgress.percent}%)`}
+              </span>
+              {downloadProgress.total > 0 && (
+                <span className="font-mono text-[11px]">
+                  {(downloadProgress.loaded / 1048576).toFixed(1)} / {(downloadProgress.total / 1048576).toFixed(1)} MB
+                </span>
+              )}
+            </div>
+            <div className="w-full h-2.5 bg-cream-200 dark:bg-plum-900 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-pastelPink-500 dark:bg-plum-400 transition-all duration-150"
+                style={{ width: `${downloadProgress.percent}%` }}
+              />
+            </div>
+            {downloadingId && (
+              <button
+                type="button"
+                onClick={onCancelDownload}
+                className="w-full min-h-[38px] rounded-xl border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 text-xs font-bold btn-press"
+              >
+                Cancel Download
+              </button>
+            )}
+          </div>
+        )}
+
+        {ttsError && (
+          <p role="alert" className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 p-3 rounded-xl border border-red-200 dark:border-red-800">
+            {ttsError}
+          </p>
+        )}
+
+        {/* 6 Recommended Voice Variants */}
+        <div className="space-y-2.5">
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-plum-200">
+            Tiny Neural Voices (Sorted for Your Device)
+          </div>
+          {rec.voices.map((v) => {
+            const isCached = cachedSet.has(v.id);
+            const isLoaded = tinyTtsStatus?.loaded && tinyTtsStatus?.voiceId === v.id;
+            const isBusy = downloadingId === v.id;
+            return (
+              <div
+                key={v.id}
+                className={`p-3.5 rounded-2xl border transition-colors ${
+                  isLoaded
+                    ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20'
+                    : v.recommended
+                      ? 'border-pastelPink-400 dark:border-plum-400 bg-white dark:bg-plum-900/70'
+                      : 'border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-900/50'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-sm font-bold text-slate-900 dark:text-white">{v.name}</span>
+                      {v.recommended && (
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-pastelPink-500 text-white font-bold">
+                          Recommended
+                        </span>
+                      )}
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-pastelPink-100 dark:bg-plum-800 text-pastelPink-700 dark:text-plum-200 font-semibold">
+                        {v.langLabel}
+                      </span>
+                      {isCached && (
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-semibold">
+                          Cached Offline
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs mt-1" style={{ color: 'var(--color-text-secondary)' }}>
+                      {v.desc} ({v.sizeMB} MB · {v.recommendReason})
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 mt-3">
+                  <button
+                    type="button"
+                    disabled={!!downloadingId || isLoaded}
+                    onClick={() => onDownloadVoice(v)}
+                    className={`flex-1 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 btn-press ${
+                      isLoaded
+                        ? 'bg-emerald-600 text-white cursor-default'
+                        : downloadingId
+                          ? 'bg-cream-200 dark:bg-plum-800 text-slate-500 cursor-not-allowed'
+                          : 'bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white'
+                    }`}
+                  >
+                    <Icon name={isLoaded ? 'check' : 'download'} className="w-4 h-4" />
+                    <span>
+                      {isLoaded
+                        ? 'Active Offline Voice'
+                        : isBusy
+                          ? 'Preparing...'
+                          : isCached
+                            ? 'Load & Activate'
+                            : `Download (${v.sizeMB} MB)`}
+                    </span>
+                  </button>
+                  {isCached && (
+                    <button
+                      type="button"
+                      disabled={!!downloadingId}
+                      onClick={() => onDeleteVoice(v.id)}
+                      aria-label={`Delete cached ${v.name}`}
+                      className="touch-target rounded-xl border border-pastelPink-300 dark:border-plum-700 text-red-600 dark:text-red-300 flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-950/40 btn-press"
+                    >
+                      <Icon name="trash" className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </ModalDialog>

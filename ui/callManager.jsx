@@ -305,6 +305,11 @@ const useCallSession = ({
     }
     window.__onNativeTtsDone = null;
     try {
+      if (window.LocalTinyTTS && typeof window.LocalTinyTTS.stopSpeak === 'function') {
+        window.LocalTinyTTS.stopSpeak();
+      }
+    } catch (e) {}
+    try {
       if (window.SofiaAndroid && typeof window.SofiaAndroid.stopSpeakNative === 'function') {
         window.SofiaAndroid.stopSpeakNative();
       }
@@ -409,33 +414,54 @@ const useCallSession = ({
       }
     };
 
+    const fallbackSpeak = () => {
+      // Prefer native Android TTS when running inside the APK
+      if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
+        window.__onNativeTtsDone = onSpeechComplete;
+        try {
+          const started = window.SofiaAndroid.speakNative(cleanSpeech);
+          if (started) return;
+        } catch (e) {}
+      }
+
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+        try {
+          const utter = new SpeechSynthesisUtterance(cleanSpeech);
+          utter.pitch = 1.12;
+          utter.rate = 1.03;
+          utter.onend = onSpeechComplete;
+          utter.onerror = onSpeechComplete;
+          window.speechSynthesis.speak(utter);
+          return;
+        } catch (e) {}
+      }
+
+      // Visual subtitle fallback if no TTS engine on device
+      if (ttsSafetyTimerRef.current) clearTimeout(ttsSafetyTimerRef.current);
+      ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, 1600);
+    };
+
     const wordCount = cleanSpeech.split(/\s+/).length;
-    ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, Math.max(3200, wordCount * 520));
+    ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, Math.max(3800, wordCount * 620));
 
-    // Prefer native Android TTS when running inside the APK
-    if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
-      window.__onNativeTtsDone = onSpeechComplete;
-      try {
-        const started = window.SofiaAndroid.speakNative(cleanSpeech);
-        if (started) return;
-      } catch (e) {}
+    // Prefer downloaded Offline Tiny Neural TTS (Hindi / Hinglish / English) when loaded
+    if (window.LocalTinyTTS && window.LocalTinyTTS.isLoaded()) {
+      window.LocalTinyTTS.speak(cleanSpeech, {
+        onEnded: onSpeechComplete,
+        onError: () => {
+          if (activeCallRef.current && callStatusRef.current === 'Connected') {
+            fallbackSpeak();
+          }
+        },
+      }).then((ok) => {
+        if (!ok && activeCallRef.current && callStatusRef.current === 'Connected') {
+          fallbackSpeak();
+        }
+      });
+      return;
     }
 
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
-      try {
-        const utter = new SpeechSynthesisUtterance(cleanSpeech);
-        utter.pitch = 1.12;
-        utter.rate = 1.03;
-        utter.onend = onSpeechComplete;
-        utter.onerror = onSpeechComplete;
-        window.speechSynthesis.speak(utter);
-        return;
-      } catch (e) {}
-    }
-
-    // Visual subtitle fallback if no TTS engine on device
-    if (ttsSafetyTimerRef.current) clearTimeout(ttsSafetyTimerRef.current);
-    ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, 1600);
+    fallbackSpeak();
   }, [stopListening, stopSpeaking]);
 
   const sendCallUtterance = useCallback(async (rawText) => {

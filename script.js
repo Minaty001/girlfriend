@@ -853,6 +853,11 @@ const useCallSession = ({
     }
     window.__onNativeTtsDone = null;
     try {
+      if (window.LocalTinyTTS && typeof window.LocalTinyTTS.stopSpeak === 'function') {
+        window.LocalTinyTTS.stopSpeak();
+      }
+    } catch (e) {}
+    try {
       if (window.SofiaAndroid && typeof window.SofiaAndroid.stopSpeakNative === 'function') {
         window.SofiaAndroid.stopSpeakNative();
       }
@@ -952,28 +957,46 @@ const useCallSession = ({
         setCallPhase('muted');
       }
     };
+    const fallbackSpeak = () => {
+      if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
+        window.__onNativeTtsDone = onSpeechComplete;
+        try {
+          const started = window.SofiaAndroid.speakNative(cleanSpeech);
+          if (started) return;
+        } catch (e) {}
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+        try {
+          const utter = new SpeechSynthesisUtterance(cleanSpeech);
+          utter.pitch = 1.12;
+          utter.rate = 1.03;
+          utter.onend = onSpeechComplete;
+          utter.onerror = onSpeechComplete;
+          window.speechSynthesis.speak(utter);
+          return;
+        } catch (e) {}
+      }
+      if (ttsSafetyTimerRef.current) clearTimeout(ttsSafetyTimerRef.current);
+      ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, 1600);
+    };
     const wordCount = cleanSpeech.split(/\s+/).length;
-    ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, Math.max(3200, wordCount * 520));
-    if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
-      window.__onNativeTtsDone = onSpeechComplete;
-      try {
-        const started = window.SofiaAndroid.speakNative(cleanSpeech);
-        if (started) return;
-      } catch (e) {}
+    ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, Math.max(3800, wordCount * 620));
+    if (window.LocalTinyTTS && window.LocalTinyTTS.isLoaded()) {
+      window.LocalTinyTTS.speak(cleanSpeech, {
+        onEnded: onSpeechComplete,
+        onError: () => {
+          if (activeCallRef.current && callStatusRef.current === 'Connected') {
+            fallbackSpeak();
+          }
+        }
+      }).then(ok => {
+        if (!ok && activeCallRef.current && callStatusRef.current === 'Connected') {
+          fallbackSpeak();
+        }
+      });
+      return;
     }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
-      try {
-        const utter = new SpeechSynthesisUtterance(cleanSpeech);
-        utter.pitch = 1.12;
-        utter.rate = 1.03;
-        utter.onend = onSpeechComplete;
-        utter.onerror = onSpeechComplete;
-        window.speechSynthesis.speak(utter);
-        return;
-      } catch (e) {}
-    }
-    if (ttsSafetyTimerRef.current) clearTimeout(ttsSafetyTimerRef.current);
-    ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, 1600);
+    fallbackSpeak();
   }, [stopListening, stopSpeaking]);
   const sendCallUtterance = useCallback(async rawText => {
     const text = (rawText || '').trim();
@@ -1941,6 +1964,8 @@ const SidebarPanel = memo(({
   onOpenSettings,
   onOpenTinyAi,
   tinyAiStatus,
+  onOpenTinyTts,
+  tinyTtsStatus,
   onReset
 }) => {
   const [tab, setTab] = useState('vibe');
@@ -2252,6 +2277,13 @@ const SidebarPanel = memo(({
     name: "cpu",
     className: "w-4 h-4"
   }), React.createElement("span", null, tinyAiStatus?.loaded ? `Tiny AI: ${tinyAiStatus.name}` : 'Local Tiny AI (10M–500M)')), React.createElement("button", {
+    type: "button",
+    onClick: onOpenTinyTts,
+    className: "w-full min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-semibold text-pastelPink-700 dark:text-plum-100 flex items-center justify-center gap-2 hover:bg-pastelPink-50 dark:hover:bg-plum-800 btn-press"
+  }, React.createElement(Icon, {
+    name: "volume2",
+    className: "w-4 h-4"
+  }), React.createElement("span", null, tinyTtsStatus?.loaded ? `Voice: ${tinyTtsStatus.name}` : 'Offline Voice Models (Tiny TTS)')), React.createElement("button", {
     type: "button",
     onClick: onOpenSettings,
     className: "w-full min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-semibold text-pastelPink-700 dark:text-plum-100 flex items-center justify-center gap-2 hover:bg-pastelPink-50 dark:hover:bg-plum-800 btn-press"
@@ -2606,6 +2638,8 @@ const SettingsModal = ({
   onTestConnection,
   onOpenTinyAi,
   tinyAiStatus,
+  onOpenTinyTts,
+  tinyTtsStatus,
   onSave
 }) => React.createElement(ModalDialog, {
   isOpen: isOpen,
@@ -2810,7 +2844,25 @@ const SettingsModal = ({
 }, "Test Connection"), apiTestStatus && React.createElement("p", {
   role: "status",
   className: `mt-1.5 text-xs font-medium ${apiTestStatus.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`
-}, apiTestStatus.msg)))), React.createElement("div", {
+}, apiTestStatus.msg))), React.createElement("div", {
+  className: "p-3.5 rounded-2xl bg-pastelPink-50/70 dark:bg-plum-900/60 border border-pastelPink-200 dark:border-plum-700 space-y-2.5"
+}, React.createElement("div", {
+  className: "flex items-center justify-between gap-2"
+}, React.createElement("div", null, React.createElement("p", {
+  className: "text-xs font-bold text-slate-900 dark:text-white"
+}, "Offline Voice Models (Tiny TTS)"), React.createElement("p", {
+  className: "text-xs",
+  style: {
+    color: 'var(--color-text-muted)'
+  }
+}, tinyTtsStatus?.loaded ? `Active offline voice: ${tinyTtsStatus.name}` : 'Hindi, Hinglish & English neural voices with device recommender'))), React.createElement("button", {
+  type: "button",
+  onClick: onOpenTinyTts,
+  className: "w-full min-h-[44px] rounded-xl border border-pastelPink-400 dark:border-plum-500 text-xs font-bold text-pastelPink-700 dark:text-plum-100 hover:bg-white dark:hover:bg-plum-800 flex items-center justify-center gap-2 btn-press"
+}, React.createElement(Icon, {
+  name: "volume2",
+  className: "w-4 h-4"
+}), React.createElement("span", null, "Manage Offline Voice Models (6 Variants)")))), React.createElement("div", {
   className: "flex gap-2 pt-4 shrink-0"
 }, React.createElement("button", {
   type: "button",
@@ -3345,6 +3397,153 @@ const TinyAiModal = ({
     }
   })))));
 };
+const TinyTtsModal = ({
+  isOpen,
+  onClose,
+  tinyTtsStatus,
+  cachedVoices,
+  downloadProgress,
+  downloadingId,
+  ttsError,
+  currentGenderMode,
+  speechLang,
+  onDownloadVoice,
+  onCancelDownload,
+  onDeleteVoice,
+  onTestVoice
+}) => {
+  const rec = typeof window !== 'undefined' && window.LocalTinyTTS ? window.LocalTinyTTS.recommendVoices({
+    genderMode: currentGenderMode,
+    speechLang
+  }) : {
+    device: {
+      ramGB: 3,
+      cores: 4,
+      wasmSimd: true,
+      tier: 'balanced'
+    },
+    voices: [],
+    bestMatch: null
+  };
+  const cachedSet = new Set((cachedVoices || []).map(v => v.id));
+  return React.createElement(ModalDialog, {
+    isOpen: isOpen,
+    onClose: onClose,
+    titleId: "tiny-tts-modal-title",
+    maxWidth: "max-w-lg"
+  }, React.createElement("div", {
+    className: "flex items-center justify-between border-b border-pastelPink-200/40 dark:border-plum-800 pb-3 mb-4 shrink-0"
+  }, React.createElement("div", null, React.createElement("h2", {
+    id: "tiny-tts-modal-title",
+    className: "font-heading font-bold text-lg text-slate-900 dark:text-white"
+  }, "Offline Tiny Voice (TTS)"), React.createElement("p", {
+    className: "text-xs",
+    style: {
+      color: 'var(--color-text-muted)'
+    }
+  }, "Hindi, Hinglish & English neural speech \xB7 runs 100% offline once cached")), React.createElement("button", {
+    type: "button",
+    onClick: onClose,
+    className: "touch-target flex items-center justify-center rounded-full hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
+    "aria-label": "Close Offline Voice Manager"
+  }, React.createElement(Icon, {
+    name: "x",
+    className: "w-5 h-5"
+  }))), React.createElement("div", {
+    className: "space-y-4 overflow-y-auto pr-1 flex-1"
+  }, React.createElement("div", {
+    className: "rounded-2xl p-3.5 bg-pastelPink-50/70 dark:bg-plum-900/60 border border-pastelPink-200 dark:border-plum-700 space-y-2"
+  }, React.createElement("div", {
+    className: "flex items-center justify-between gap-2"
+  }, React.createElement("div", {
+    className: "min-w-0"
+  }, React.createElement("div", {
+    className: "text-xs font-bold uppercase tracking-wider text-pastelPink-700 dark:text-plum-200"
+  }, "Voice Engine \xB7 ", rec.device.ramGB, " GB RAM \xB7 ", rec.device.cores, " Cores ", rec.device.wasmSimd ? '· SIMD' : ''), React.createElement("div", {
+    className: "text-xs font-semibold text-slate-900 dark:text-white truncate mt-0.5"
+  }, tinyTtsStatus?.loaded ? `Active Offline: ${tinyTtsStatus.name}` : 'Using Android / Browser System Voice (no model loaded)')), React.createElement("span", {
+    className: `shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ${tinyTtsStatus?.loaded ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'bg-cream-200 dark:bg-plum-800 text-slate-700 dark:text-plum-200'}`
+  }, tinyTtsStatus?.loaded ? 'Offline Ready' : rec.device.tier.toUpperCase())), tinyTtsStatus?.loaded && React.createElement("button", {
+    type: "button",
+    onClick: onTestVoice,
+    className: "w-full min-h-[38px] rounded-xl bg-white dark:bg-plum-800 border border-pastelPink-300 dark:border-plum-600 text-xs font-bold text-pastelPink-700 dark:text-white flex items-center justify-center gap-1.5 btn-press"
+  }, React.createElement(Icon, {
+    name: "volume2",
+    className: "w-4 h-4"
+  }), React.createElement("span", null, "Test Voice Sample (Hinglish & English)"))), downloadProgress && React.createElement("div", {
+    role: "status",
+    "aria-live": "polite",
+    className: "rounded-2xl p-3.5 surface-card space-y-2"
+  }, React.createElement("div", {
+    className: "flex items-center justify-between text-xs font-semibold text-slate-900 dark:text-white"
+  }, React.createElement("span", null, downloadProgress.stage === 'engine' ? `Downloading ONNX engine (${downloadProgress.percent}%)` : downloadProgress.stage === 'phonemes' ? `Caching Hindi/English phonemes (${downloadProgress.percent}%)` : downloadProgress.stage === 'loading' ? 'Initializing voice model...' : `Downloading voice weights (${downloadProgress.percent}%)`), downloadProgress.total > 0 && React.createElement("span", {
+    className: "font-mono text-[11px]"
+  }, (downloadProgress.loaded / 1048576).toFixed(1), " / ", (downloadProgress.total / 1048576).toFixed(1), " MB")), React.createElement("div", {
+    className: "w-full h-2.5 bg-cream-200 dark:bg-plum-900 rounded-full overflow-hidden"
+  }, React.createElement("div", {
+    className: "h-full bg-pastelPink-500 dark:bg-plum-400 transition-all duration-150",
+    style: {
+      width: `${downloadProgress.percent}%`
+    }
+  })), downloadingId && React.createElement("button", {
+    type: "button",
+    onClick: onCancelDownload,
+    className: "w-full min-h-[38px] rounded-xl border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 text-xs font-bold btn-press"
+  }, "Cancel Download")), ttsError && React.createElement("p", {
+    role: "alert",
+    className: "text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 p-3 rounded-xl border border-red-200 dark:border-red-800"
+  }, ttsError), React.createElement("div", {
+    className: "space-y-2.5"
+  }, React.createElement("div", {
+    className: "text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-plum-200"
+  }, "Tiny Neural Voices (Sorted for Your Device)"), rec.voices.map(v => {
+    const isCached = cachedSet.has(v.id);
+    const isLoaded = tinyTtsStatus?.loaded && tinyTtsStatus?.voiceId === v.id;
+    const isBusy = downloadingId === v.id;
+    return React.createElement("div", {
+      key: v.id,
+      className: `p-3.5 rounded-2xl border transition-colors ${isLoaded ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20' : v.recommended ? 'border-pastelPink-400 dark:border-plum-400 bg-white dark:bg-plum-900/70' : 'border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-900/50'}`
+    }, React.createElement("div", {
+      className: "flex items-start justify-between gap-2"
+    }, React.createElement("div", {
+      className: "min-w-0"
+    }, React.createElement("div", {
+      className: "flex items-center gap-1.5 flex-wrap"
+    }, React.createElement("span", {
+      className: "text-sm font-bold text-slate-900 dark:text-white"
+    }, v.name), v.recommended && React.createElement("span", {
+      className: "text-[11px] px-2 py-0.5 rounded-full bg-pastelPink-500 text-white font-bold"
+    }, "Recommended"), React.createElement("span", {
+      className: "text-[11px] px-2 py-0.5 rounded-full bg-pastelPink-100 dark:bg-plum-800 text-pastelPink-700 dark:text-plum-200 font-semibold"
+    }, v.langLabel), isCached && React.createElement("span", {
+      className: "text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-semibold"
+    }, "Cached Offline")), React.createElement("p", {
+      className: "text-xs mt-1",
+      style: {
+        color: 'var(--color-text-secondary)'
+      }
+    }, v.desc, " (", v.sizeMB, " MB \xB7 ", v.recommendReason, ")"))), React.createElement("div", {
+      className: "flex items-center gap-2 mt-3"
+    }, React.createElement("button", {
+      type: "button",
+      disabled: !!downloadingId || isLoaded,
+      onClick: () => onDownloadVoice(v),
+      className: `flex-1 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 btn-press ${isLoaded ? 'bg-emerald-600 text-white cursor-default' : downloadingId ? 'bg-cream-200 dark:bg-plum-800 text-slate-500 cursor-not-allowed' : 'bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white'}`
+    }, React.createElement(Icon, {
+      name: isLoaded ? 'check' : 'download',
+      className: "w-4 h-4"
+    }), React.createElement("span", null, isLoaded ? 'Active Offline Voice' : isBusy ? 'Preparing...' : isCached ? 'Load & Activate' : `Download (${v.sizeMB} MB)`)), isCached && React.createElement("button", {
+      type: "button",
+      disabled: !!downloadingId,
+      onClick: () => onDeleteVoice(v.id),
+      "aria-label": `Delete cached ${v.name}`,
+      className: "touch-target rounded-xl border border-pastelPink-300 dark:border-plum-700 text-red-600 dark:text-red-300 flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-950/40 btn-press"
+    }, React.createElement(Icon, {
+      name: "trash",
+      className: "w-4 h-4"
+    }))));
+  }))));
+};
 const App = () => {
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   const [mode, setMode] = useState(() => localStorage.getItem('mode') || detectDefaultEngineMode());
@@ -3371,6 +3570,7 @@ const App = () => {
   const [showGiftModal, setShowGiftModal] = useState(false);
   const [showFerModal, setShowFerModal] = useState(false);
   const [showTinyAiModal, setShowTinyAiModal] = useState(false);
+  const [showTinyTtsModal, setShowTinyTtsModal] = useState(false);
   const [activeLightboxImage, setActiveLightboxImage] = useState(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [tinyAiStatus, setTinyAiStatus] = useState(() => window.LocalTinyAI ? window.LocalTinyAI.getStatus() : {
@@ -3383,6 +3583,16 @@ const App = () => {
   const [tinyDownloadProgress, setTinyDownloadProgress] = useState(null);
   const [tinyDownloadingId, setTinyDownloadingId] = useState('');
   const [tinyError, setTinyError] = useState('');
+  const [tinyTtsStatus, setTinyTtsStatus] = useState(() => window.LocalTinyTTS ? window.LocalTinyTTS.getStatus() : {
+    loaded: false,
+    voiceId: '',
+    name: '',
+    savedId: ''
+  });
+  const [cachedTtsVoices, setCachedTtsVoices] = useState([]);
+  const [ttsDownloadProgress, setTtsDownloadProgress] = useState(null);
+  const [ttsDownloadingId, setTtsDownloadingId] = useState('');
+  const [ttsError, setTtsError] = useState('');
   const [backendUrl, setBackendUrl] = useState(() => localStorage.getItem('backendUrl') || window.location.origin);
   const [apiProvider, setApiProvider] = useState(() => localStorage.getItem('apiProvider') || 'pollinations');
   const [thinkingMode, setThinkingMode] = useState(() => localStorage.getItem('thinkingMode') === 'true');
@@ -3505,6 +3715,12 @@ const App = () => {
     setCachedTinyModels(list);
     setTinyAiStatus(window.LocalTinyAI.getStatus());
   }, []);
+  const refreshTinyTtsCache = useCallback(async () => {
+    if (!window.LocalTinyTTS) return;
+    const list = await window.LocalTinyTTS.listCachedVoices();
+    setCachedTtsVoices(list);
+    setTinyTtsStatus(window.LocalTinyTTS.getStatus());
+  }, []);
   useEffect(() => {
     syncDynamicAppIdentity(companionName, companionAvatar);
   }, [companionName, companionAvatar]);
@@ -3513,6 +3729,12 @@ const App = () => {
       window.FEREngine.loadWeights('models/fer_weights.json').catch(() => {});
     }
     refreshTinyCache();
+    refreshTinyTtsCache();
+    if (window.LocalTinyTTS) {
+      window.LocalTinyTTS.ensureLoadedSavedVoice().then(ok => {
+        if (ok) refreshTinyTtsCache();
+      }).catch(() => {});
+    }
     if (mode === 'tiny_local' && window.LocalTinyAI) {
       window.LocalTinyAI.ensureLoadedSavedModel().then(ok => {
         if (ok) refreshTinyCache();
@@ -3526,6 +3748,12 @@ const App = () => {
       refreshTinyCache();
     }
   }, [showTinyAiModal, refreshTinyCache]);
+  useEffect(() => {
+    if (showTinyTtsModal) {
+      setTtsError('');
+      refreshTinyTtsCache();
+    }
+  }, [showTinyTtsModal, refreshTinyTtsCache]);
   useEffect(() => {
     if (showSettingsModal) {
       setTempBackendUrl(backendUrl);
@@ -3667,19 +3895,30 @@ const App = () => {
     if (!ttsEnabled && !forceSpeak) return;
     const clean = (text || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/\[Thinking:[\s\S]*?\]\s*/g, '').replace(/\s+/g, ' ').trim();
     if (!clean) return;
-    try {
-      if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
-        if (window.SofiaAndroid.speakNative(clean)) return;
-      }
-    } catch (e) {}
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(clean);
-      utter.pitch = 1.15;
-      utter.rate = 1.02;
-      window.speechSynthesis.speak(utter);
-    } catch (e) {}
+    const fallbackSysSpeak = () => {
+      try {
+        if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
+          if (window.SofiaAndroid.speakNative(clean)) return;
+        }
+      } catch (e) {}
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.pitch = 1.15;
+        utter.rate = 1.02;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    };
+    if (window.LocalTinyTTS && window.LocalTinyTTS.isLoaded()) {
+      window.LocalTinyTTS.speak(clean, {
+        onError: fallbackSysSpeak
+      }).then(ok => {
+        if (!ok) fallbackSysSpeak();
+      });
+      return;
+    }
+    fallbackSysSpeak();
   }, [ttsEnabled]);
   const spokenTurnRef = useRef(false);
   const simulateTypewriter = useCallback((text, msgId) => {
@@ -4005,6 +4244,49 @@ const App = () => {
       setTinyError(err?.message || 'Could not remove cached model');
     }
   }, [refreshTinyCache, showToast]);
+  const handleDownloadTinyTtsVoice = useCallback(async voiceEntry => {
+    if (!window.LocalTinyTTS) return;
+    setTtsError('');
+    setTtsDownloadingId(voiceEntry.id);
+    setTtsDownloadProgress({
+      loaded: 0,
+      total: 0,
+      percent: 0,
+      stage: 'downloading'
+    });
+    try {
+      const res = await window.LocalTinyTTS.downloadAndLoadVoice(voiceEntry, p => setTtsDownloadProgress(p));
+      await refreshTinyTtsCache();
+      setTtsEnabled(true);
+      showToast(`Offline voice active: ${res.name}`);
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        setTtsError('Voice download cancelled.');
+      } else {
+        setTtsError(err?.message || 'Failed to download/load offline voice');
+      }
+    } finally {
+      setTtsDownloadingId('');
+      setTtsDownloadProgress(null);
+    }
+  }, [refreshTinyTtsCache, showToast]);
+  const handleDeleteTinyTtsVoice = useCallback(async voiceId => {
+    if (!window.LocalTinyTTS) return;
+    try {
+      await window.LocalTinyTTS.deleteCachedVoice(voiceId);
+      await refreshTinyTtsCache();
+      showToast('Cached offline voice removed');
+    } catch (err) {
+      setTtsError(err?.message || 'Could not remove cached voice');
+    }
+  }, [refreshTinyTtsCache, showToast]);
+  const handleTestTinyTtsVoice = useCallback(() => {
+    if (!window.LocalTinyTTS) return;
+    const sample = currentGenderMode === 'boyfriend' ? 'Heyy, main Leo hoon! Aaj ka din kaisa raha, tell me everything?' : 'Heyy! Main Sofia hoon, tum kaisi ho? Let us talk offline together.';
+    window.LocalTinyTTS.speak(sample, {
+      onError: e => setTtsError(e?.message || 'Voice synthesis failed')
+    });
+  }, [currentGenderMode]);
   const handleSendMessage = useCallback(async (textToSend, customType = 'text', customMedia = null) => {
     const text = (textToSend !== undefined ? textToSend : inputValue).trim();
     if (!text && !customMedia) return;
@@ -4572,6 +4854,11 @@ const App = () => {
       setShowTinyAiModal(true);
     },
     tinyAiStatus: tinyAiStatus,
+    onOpenTinyTts: () => {
+      setSidebarOpen(false);
+      setShowTinyTtsModal(true);
+    },
+    tinyTtsStatus: tinyTtsStatus,
     onReset: handleReset
   }), React.createElement("main", {
     className: "flex-1 flex flex-col h-full relative z-10 min-w-0"
@@ -4725,6 +5012,11 @@ const App = () => {
       setShowTinyAiModal(true);
     },
     tinyAiStatus: tinyAiStatus,
+    onOpenTinyTts: () => {
+      setShowSettingsModal(false);
+      setShowTinyTtsModal(true);
+    },
+    tinyTtsStatus: tinyTtsStatus,
     onSave: saveSettings
   }), React.createElement(TinyAiModal, {
     isOpen: showTinyAiModal,
@@ -4740,6 +5032,22 @@ const App = () => {
     },
     onDeleteModel: handleDeleteTinyModel,
     onLoadLocalFile: handleLoadLocalTinyFile
+  }), React.createElement(TinyTtsModal, {
+    isOpen: showTinyTtsModal,
+    onClose: () => setShowTinyTtsModal(false),
+    tinyTtsStatus: tinyTtsStatus,
+    cachedVoices: cachedTtsVoices,
+    downloadProgress: ttsDownloadProgress,
+    downloadingId: ttsDownloadingId,
+    ttsError: ttsError,
+    currentGenderMode: currentGenderMode,
+    speechLang: callSession.speechLang,
+    onDownloadVoice: handleDownloadTinyTtsVoice,
+    onCancelDownload: () => {
+      if (window.LocalTinyTTS) window.LocalTinyTTS.cancelActiveDownload();
+    },
+    onDeleteVoice: handleDeleteTinyTtsVoice,
+    onTestVoice: handleTestTinyTtsVoice
   }), React.createElement(EditProfileModal, {
     isOpen: showEditProfile,
     onClose: () => setShowEditProfile(false),

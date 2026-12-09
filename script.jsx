@@ -32,6 +32,7 @@ const App = () => {
   const [showGiftModal, setShowGiftModal] = useState(false);
   const [showFerModal, setShowFerModal] = useState(false);
   const [showTinyAiModal, setShowTinyAiModal] = useState(false);
+  const [showTinyTtsModal, setShowTinyTtsModal] = useState(false);
   const [activeLightboxImage, setActiveLightboxImage] = useState(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
@@ -41,6 +42,13 @@ const App = () => {
   const [tinyDownloadProgress, setTinyDownloadProgress] = useState(null);
   const [tinyDownloadingId, setTinyDownloadingId] = useState('');
   const [tinyError, setTinyError] = useState('');
+
+  // Local Offline Tiny TTS State
+  const [tinyTtsStatus, setTinyTtsStatus] = useState(() => (window.LocalTinyTTS ? window.LocalTinyTTS.getStatus() : { loaded: false, voiceId: '', name: '', savedId: '' }));
+  const [cachedTtsVoices, setCachedTtsVoices] = useState([]);
+  const [ttsDownloadProgress, setTtsDownloadProgress] = useState(null);
+  const [ttsDownloadingId, setTtsDownloadingId] = useState('');
+  const [ttsError, setTtsError] = useState('');
 
   // Provider & Model State
   const [backendUrl, setBackendUrl] = useState(() => localStorage.getItem('backendUrl') || window.location.origin);
@@ -172,6 +180,13 @@ const App = () => {
     setTinyAiStatus(window.LocalTinyAI.getStatus());
   }, []);
 
+  const refreshTinyTtsCache = useCallback(async () => {
+    if (!window.LocalTinyTTS) return;
+    const list = await window.LocalTinyTTS.listCachedVoices();
+    setCachedTtsVoices(list);
+    setTinyTtsStatus(window.LocalTinyTTS.getStatus());
+  }, []);
+
   // Keep browser/Android app title, favicon icon, and Recent Apps identity synced automatically
   useEffect(() => {
     syncDynamicAppIdentity(companionName, companionAvatar);
@@ -182,6 +197,12 @@ const App = () => {
       window.FEREngine.loadWeights('models/fer_weights.json').catch(() => {});
     }
     refreshTinyCache();
+    refreshTinyTtsCache();
+    if (window.LocalTinyTTS) {
+      window.LocalTinyTTS.ensureLoadedSavedVoice().then((ok) => {
+        if (ok) refreshTinyTtsCache();
+      }).catch(() => {});
+    }
     if (mode === 'tiny_local' && window.LocalTinyAI) {
       window.LocalTinyAI.ensureLoadedSavedModel().then((ok) => {
         if (ok) refreshTinyCache();
@@ -196,6 +217,13 @@ const App = () => {
       refreshTinyCache();
     }
   }, [showTinyAiModal, refreshTinyCache]);
+
+  useEffect(() => {
+    if (showTinyTtsModal) {
+      setTtsError('');
+      refreshTinyTtsCache();
+    }
+  }, [showTinyTtsModal, refreshTinyTtsCache]);
 
   // Sync Temp Settings Buffers
   useEffect(() => {
@@ -351,19 +379,28 @@ const App = () => {
       .replace(/\s+/g, ' ')
       .trim();
     if (!clean) return;
-    try {
-      if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
-        if (window.SofiaAndroid.speakNative(clean)) return;
-      }
-    } catch (e) {}
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(clean);
-      utter.pitch = 1.15;
-      utter.rate = 1.02;
-      window.speechSynthesis.speak(utter);
-    } catch (e) {}
+    const fallbackSysSpeak = () => {
+      try {
+        if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
+          if (window.SofiaAndroid.speakNative(clean)) return;
+        }
+      } catch (e) {}
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.pitch = 1.15;
+        utter.rate = 1.02;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    };
+    if (window.LocalTinyTTS && window.LocalTinyTTS.isLoaded()) {
+      window.LocalTinyTTS.speak(clean, { onError: fallbackSysSpeak }).then((ok) => {
+        if (!ok) fallbackSysSpeak();
+      });
+      return;
+    }
+    fallbackSysSpeak();
   }, [ttsEnabled]);
 
   const spokenTurnRef = useRef(false);
@@ -643,6 +680,49 @@ const App = () => {
       setTinyError(err?.message || 'Could not remove cached model');
     }
   }, [refreshTinyCache, showToast]);
+
+  const handleDownloadTinyTtsVoice = useCallback(async (voiceEntry) => {
+    if (!window.LocalTinyTTS) return;
+    setTtsError('');
+    setTtsDownloadingId(voiceEntry.id);
+    setTtsDownloadProgress({ loaded: 0, total: 0, percent: 0, stage: 'downloading' });
+    try {
+      const res = await window.LocalTinyTTS.downloadAndLoadVoice(voiceEntry, (p) => setTtsDownloadProgress(p));
+      await refreshTinyTtsCache();
+      setTtsEnabled(true);
+      showToast(`Offline voice active: ${res.name}`);
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        setTtsError('Voice download cancelled.');
+      } else {
+        setTtsError(err?.message || 'Failed to download/load offline voice');
+      }
+    } finally {
+      setTtsDownloadingId('');
+      setTtsDownloadProgress(null);
+    }
+  }, [refreshTinyTtsCache, showToast]);
+
+  const handleDeleteTinyTtsVoice = useCallback(async (voiceId) => {
+    if (!window.LocalTinyTTS) return;
+    try {
+      await window.LocalTinyTTS.deleteCachedVoice(voiceId);
+      await refreshTinyTtsCache();
+      showToast('Cached offline voice removed');
+    } catch (err) {
+      setTtsError(err?.message || 'Could not remove cached voice');
+    }
+  }, [refreshTinyTtsCache, showToast]);
+
+  const handleTestTinyTtsVoice = useCallback(() => {
+    if (!window.LocalTinyTTS) return;
+    const sample = currentGenderMode === 'boyfriend'
+      ? 'Heyy, main Leo hoon! Aaj ka din kaisa raha, tell me everything?'
+      : 'Heyy! Main Sofia hoon, tum kaisi ho? Let us talk offline together.';
+    window.LocalTinyTTS.speak(sample, {
+      onError: (e) => setTtsError(e?.message || 'Voice synthesis failed'),
+    });
+  }, [currentGenderMode]);
 
   const handleSendMessage = useCallback(async (textToSend, customType = 'text', customMedia = null) => {
     const text = (textToSend !== undefined ? textToSend : inputValue).trim();
@@ -1106,6 +1186,8 @@ const App = () => {
         onOpenSettings={() => { setSidebarOpen(false); setShowSettingsModal(true); }}
         onOpenTinyAi={() => { setSidebarOpen(false); setShowTinyAiModal(true); }}
         tinyAiStatus={tinyAiStatus}
+        onOpenTinyTts={() => { setSidebarOpen(false); setShowTinyTtsModal(true); }}
+        tinyTtsStatus={tinyTtsStatus}
         onReset={handleReset}
       />
 
@@ -1264,6 +1346,8 @@ const App = () => {
         onTestConnection={testProviderConnection}
         onOpenTinyAi={() => { setShowSettingsModal(false); setShowTinyAiModal(true); }}
         tinyAiStatus={tinyAiStatus}
+        onOpenTinyTts={() => { setShowSettingsModal(false); setShowTinyTtsModal(true); }}
+        tinyTtsStatus={tinyTtsStatus}
         onSave={saveSettings}
       />
 
@@ -1279,6 +1363,22 @@ const App = () => {
         onCancelDownload={() => { if (window.LocalTinyAI) window.LocalTinyAI.cancelActiveDownload(); }}
         onDeleteModel={handleDeleteTinyModel}
         onLoadLocalFile={handleLoadLocalTinyFile}
+      />
+
+      <TinyTtsModal
+        isOpen={showTinyTtsModal}
+        onClose={() => setShowTinyTtsModal(false)}
+        tinyTtsStatus={tinyTtsStatus}
+        cachedVoices={cachedTtsVoices}
+        downloadProgress={ttsDownloadProgress}
+        downloadingId={ttsDownloadingId}
+        ttsError={ttsError}
+        currentGenderMode={currentGenderMode}
+        speechLang={callSession.speechLang}
+        onDownloadVoice={handleDownloadTinyTtsVoice}
+        onCancelDownload={() => { if (window.LocalTinyTTS) window.LocalTinyTTS.cancelActiveDownload(); }}
+        onDeleteVoice={handleDeleteTinyTtsVoice}
+        onTestVoice={handleTestTinyTtsVoice}
       />
 
       <EditProfileModal
