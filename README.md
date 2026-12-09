@@ -27,6 +27,14 @@ Install by opening the downloaded `.apk` and allowing installs from your browser
 
 ---
 
+## 📸 Screenshots
+
+| Chat & Hinglish Persona | Custom Identity, Mood & Bond Level | FER-2013 On-Device Mood Scan |
+|:---:|:---:|:---:|
+| <img src="screenshots/img2.jpg" alt="Sofia chat screen with Hinglish girlfriend replies" width="260" /> | <img src="screenshots/img1.jpg" alt="Sidebar with custom name, avatar, mood selector and bond level" width="260" /> | <img src="screenshots/img3.jpg" alt="On-device FER-2013 facial emotion scan modal" width="260" /> |
+
+---
+
 ## ✨ Features
 
 - **6 Personality Modes** — Warm (`friendly`), Tsundere (`tsundere`), Senpai (`senpai`), Devoted (`yandere`), Sweet (`dere`), Poetic (`emo`)
@@ -150,6 +158,7 @@ girlfriend/
 ├── fer_inference.js         # Client-side FER-2013 neural inference
 ├── scripts/build_ui.js      # Babel JSX bundle builder
 ├── android/                 # Android 12+ WebView wrapper + APK build script
+├── screenshots/             # App screenshots used in README
 ├── tests/                   # Unit & API tests (unittest + TestClient)
 └── example.env              # Environment variable template (no hardcoded secrets)
 ```
