@@ -78,7 +78,18 @@ bash termux.sh stop     # Stop server
 
 ### 3. Build Backend-less Android 12+ APK
 
-Requires Android SDK build tools (`aapt`, `dx`, `zipalign`, `apksigner`) and Java 8+. Signing credentials are read from environment variables and are **never** stored in the repo:
+Requires Android SDK build tools (`aapt`, `dx`, `zipalign`, `apksigner`) and Java 8+.
+
+**Dev / test build — no secrets needed.** Uses a throwaway keystore with the public password `sofia-dev-password`:
+
+```bash
+npm run build
+bash android/build_apk.sh --dev
+```
+
+The first run generates `android/sofia-dev.jks` (gitignored, alias `sofia-dev`). APKs signed this way are **for local testing only** — do not distribute them.
+
+**Release build.** Signing credentials are read from environment variables and are **never** stored in the repo:
 
 ```bash
 export SOFIA_KEYSTORE_PASS='your-keystore-password'
@@ -160,7 +171,8 @@ npm run lint    # Pyflakes static check across Python modules
 
 This repository is **public**. Do not commit secrets, keystores, or signing passwords.
 
-- Signing credentials are supplied at build time via `SOFIA_KEYSTORE_PASS` / `SOFIA_KEY_PASS` (see [build section](#3-build-backend-less-android-12-apk)).
+- **Release** signing credentials are supplied at build time via `SOFIA_KEYSTORE_PASS` / `SOFIA_KEY_PASS` (see [build section](#3-build-backend-less-android-12-apk)).
+- `bash android/build_apk.sh --dev` uses a **public test key** (`android/sofia-dev.jks`, alias `sofia-dev`, password `sofia-dev-password`). It is intentionally public and only for local test builds — never for store or public releases.
 - Keep `*.jks`, `.env`, and API keys out of version control (already covered by `.gitignore`).
 - If a keystore password was ever exposed, generate a **new keystore** (`keytool -genkeypair`) and rotate the credentials before publishing future builds.
 - Only install APKs from the official [Releases](https://github.com/Minaty001/girlfriend/releases) page.

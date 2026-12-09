@@ -12,12 +12,26 @@ KEYSTORE="${SOFIA_KEYSTORE:-$ANDROID_DIR/xiaowei-release.jks}"
 KEY_ALIAS="${SOFIA_KEY_ALIAS:-xiaowei}"
 APK_OUT="$DIST_DIR/Sofia-AI-Android12plus.apk"
 
-# Signing credentials are never hardcoded, because this repository is public.
+# --dev signs with a throwaway keystore that uses a public, well-known password,
+# so anyone can build and test without owning the release key.
+DEV_MODE=0
+for arg in "$@"; do
+  [ "$arg" = "--dev" ] && DEV_MODE=1
+done
+if [ "$DEV_MODE" = "1" ]; then
+  KEYSTORE="$ANDROID_DIR/sofia-dev.jks"
+  KEY_ALIAS="sofia-dev"
+  SOFIA_KEYSTORE_PASS="sofia-dev-password"
+  SOFIA_KEY_PASS="sofia-dev-password"
+  echo "!! DEV BUILD: signing with the public test key. Do not distribute this APK."
+fi
+
+# Release signing credentials are never hardcoded, because this repository is public.
 # Export them before building, e.g.:
 #   export SOFIA_KEYSTORE_PASS='...'
 #   export SOFIA_KEY_PASS='...'   # optional, defaults to SOFIA_KEYSTORE_PASS
 if [ -z "${SOFIA_KEYSTORE_PASS:-}" ]; then
-  echo "error: SOFIA_KEYSTORE_PASS is not set. Export it before building (never commit it)." >&2
+  echo "error: SOFIA_KEYSTORE_PASS is not set. Export it before building, or pass --dev for a local test build." >&2
   exit 1
 fi
 KEYSTORE_PASS="$SOFIA_KEYSTORE_PASS"
