@@ -618,9 +618,9 @@ const SidebarPanel = memo(({
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-pastelPink-500 dark:border-plum-400 shrink-0 shadow-sm">
             <img
-              src={companionAvatar || 'xiaowei_avatar.jpg'}
+              src={companionAvatar || 'sofia_avatar.jpg'}
               alt={`${companionName} app icon`}
-              onError={(e) => { e.currentTarget.src = 'xiaowei_avatar.jpg'; }}
+              onError={(e) => { e.currentTarget.src = 'sofia_avatar.jpg'; }}
               className="w-full h-full object-cover"
             />
           </div>

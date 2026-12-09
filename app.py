@@ -445,9 +445,8 @@ async def read_fer_weights():
 
 
 @app.get("/sofia_avatar.jpg", response_class=FileResponse)
-@app.get("/xiaowei_avatar.jpg", response_class=FileResponse)
 async def read_avatar():
-    return FileResponse("xiaowei_avatar.jpg", media_type="image/jpeg")
+    return FileResponse("sofia_avatar.jpg", media_type="image/jpeg")
 
 
 @app.get("/vendor/wllama/{filename}", response_class=FileResponse)

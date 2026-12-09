@@ -168,7 +168,7 @@ def evaluate_reply(reply: str, user_msg: str = "", mod: str = "friendly", gender
 
     # Detect "about yourself" deflection (must give human detail, not deflect)
     is_about_self = bool(re.search(r"\b(about yourself|apne baare|aapne baare|who are you|tell me about you)\b", user_msg or "", re.I))
-    has_human_detail = bool(re.search(r"\b(sketch|design|draw|coffee|matcha|momos|music|playlist|hoodie|nap|sleep|rain|sofia|xiao wei|leo|study|college|22|23|food|hungry|beats|studio)\b", text, re.I))
+    has_human_detail = bool(re.search(r"\b(sketch|design|draw|coffee|matcha|momos|music|playlist|hoodie|nap|sleep|rain|sofia|leo|study|college|22|23|food|hungry|beats|studio)\b", text, re.I))
     self_deflection = is_about_self and not has_human_detail and not ai_leaks
 
     too_long = (word_count > 34) or (len(sentences) > 3)

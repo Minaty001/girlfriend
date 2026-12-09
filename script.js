@@ -338,7 +338,7 @@ const LOCAL_RESPONSES = {
 };
 function detectDefaultEngineMode() {
   if (typeof window === 'undefined') return 'direct';
-  if (window.XIAO_WEI_APK || window.location.protocol === 'file:' || window.location.hostname === 'appassets.androidplatform.net') {
+  if (window.SOFIA_APK || window.location.protocol === 'file:' || window.location.hostname === 'appassets.androidplatform.net') {
     return 'direct';
   }
   return 'backend';
@@ -484,7 +484,7 @@ function enforceGirlfriendReplyClient(reply, userMsg, currentGenderMode) {
   const hasFormalAap = /\baap(?:ke|ko|ne)?\b.*\b(?:chahte|karenge|bataiye|jaanna|sahayta|madad)\b/i.test(text);
   const hasLecture = /^\s*([-*•]|\d+\.)\s+/m.test(text) || /\b(is a (beginner-friendly|popular|high-level|programming|french|famous)\b|\bused to build apps\b|\bconquered much of europe\b)/i.test(text);
   const isAboutSelf = /\b(about yourself|apne baare|aapne baare|who are you|tell me about you)\b/i.test(userMsg || '');
-  const hasHumanDetail = /\b(sketch|design|draw|coffee|matcha|momos|music|playlist|hoodie|nap|sleep|rain|sofia|xiao wei|leo|22|23|hungry|beats|studio)\b/i.test(text);
+  const hasHumanDetail = /\b(sketch|design|draw|coffee|matcha|momos|music|playlist|hoodie|nap|sleep|rain|sofia|leo|22|23|hungry|beats|studio)\b/i.test(text);
   const selfDeflection = isAboutSelf && !hasHumanDetail;
   const words = text.split(/\s+/).filter(Boolean);
   const sents = text.split(/(?<=[.!?])\s+/).filter(s => s.trim());
@@ -549,7 +549,7 @@ function syncDynamicAppIdentity(name, avatarSrc) {
   }
   if (typeof window !== 'undefined' && window.SofiaAndroid && typeof window.SofiaAndroid.updateTaskIdentity === 'function') {
     try {
-      window.SofiaAndroid.updateTaskIdentity(label, avatarSrc || 'xiaowei_avatar.jpg');
+      window.SofiaAndroid.updateTaskIdentity(label, avatarSrc || 'sofia_avatar.jpg');
     } catch (e) {}
   }
 }
@@ -1695,10 +1695,10 @@ const SidebarPanel = memo(({
   }, React.createElement("div", {
     className: "w-9 h-9 rounded-full overflow-hidden border-2 border-pastelPink-500 dark:border-plum-400 shrink-0 shadow-sm"
   }, React.createElement("img", {
-    src: companionAvatar || 'xiaowei_avatar.jpg',
+    src: companionAvatar || 'sofia_avatar.jpg',
     alt: `${companionName} app icon`,
     onError: e => {
-      e.currentTarget.src = 'xiaowei_avatar.jpg';
+      e.currentTarget.src = 'sofia_avatar.jpg';
     },
     className: "w-full h-full object-cover"
   })), React.createElement("div", {
@@ -2607,10 +2607,10 @@ const EditProfileModal = ({
   }, React.createElement("div", {
     className: "w-20 h-20 rounded-full overflow-hidden border-2 border-pastelPink-400"
   }, React.createElement("img", {
-    src: tempCompanionAvatar || 'xiaowei_avatar.jpg',
+    src: tempCompanionAvatar || 'sofia_avatar.jpg',
     alt: "Companion avatar",
     onError: e => {
-      e.currentTarget.src = 'xiaowei_avatar.jpg';
+      e.currentTarget.src = 'sofia_avatar.jpg';
     },
     className: "w-full h-full object-cover"
   })), React.createElement("input", {
@@ -2751,10 +2751,10 @@ const CallOverlayModal = ({
   }, React.createElement("div", {
     className: `w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 transition-all ${callPhase === 'speaking' ? 'border-pastelPink-400 scale-105' : callPhase === 'listening' ? 'border-emerald-400' : 'border-white/30'}`
   }, React.createElement("img", {
-    src: companionAvatar || 'xiaowei_avatar.jpg',
+    src: companionAvatar || 'sofia_avatar.jpg',
     alt: companionName,
     onError: e => {
-      e.currentTarget.src = 'xiaowei_avatar.jpg';
+      e.currentTarget.src = 'sofia_avatar.jpg';
     },
     className: "w-full h-full object-cover"
   })), (callStatus !== 'Connected' || callPhase === 'speaking') && React.createElement("div", {
@@ -3106,19 +3106,10 @@ const App = () => {
   const [ttsEnabled, setTtsEnabled] = useState(() => localStorage.getItem('ttsEnabled') === 'true');
   const [userName, setUserName] = useState(() => localStorage.getItem('userName') || '');
   const [userBio, setUserBio] = useState(() => localStorage.getItem('userBio') || '');
-  const [companionName, setCompanionName] = useState(() => {
-    const saved = localStorage.getItem('companionName');
-    if (!saved || saved === 'Xiao Wei') {
-      try {
-        localStorage.setItem('companionName', 'Sofia');
-      } catch (e) {}
-      return 'Sofia';
-    }
-    return saved;
-  });
+  const [companionName, setCompanionName] = useState(() => localStorage.getItem('companionName') || 'Sofia');
   const [companionBio, setCompanionBio] = useState(() => localStorage.getItem('companionBio') || '22 · Design student, iced matcha & momos addict');
   const [companionGreeting, setCompanionGreeting] = useState(() => localStorage.getItem('companionGreeting') || '');
-  const [companionAvatar, setCompanionAvatar] = useState(() => localStorage.getItem('companionAvatar') || 'xiaowei_avatar.jpg');
+  const [companionAvatar, setCompanionAvatar] = useState(() => localStorage.getItem('companionAvatar') || 'sofia_avatar.jpg');
   const [tempUserName, setTempUserName] = useState(userName);
   const [tempUserBio, setTempUserBio] = useState(userBio);
   const [tempCompanionName, setTempCompanionName] = useState(companionName);
@@ -4080,7 +4071,7 @@ const App = () => {
     const cleanPartnerBio = (tempCompanionBio || '').trim();
     const cleanUserName = (tempUserName || '').trim();
     const cleanUserBio = (tempUserBio || '').trim();
-    const cleanAvatar = tempCompanionAvatar || 'xiaowei_avatar.jpg';
+    const cleanAvatar = tempCompanionAvatar || 'sofia_avatar.jpg';
     setUserName(cleanUserName);
     setUserBio(cleanUserBio);
     setCompanionName(cleanPartnerName);
@@ -4096,7 +4087,7 @@ const App = () => {
     } catch (e) {
       storageOk = false;
       try {
-        localStorage.setItem('companionAvatar', 'xiaowei_avatar.jpg');
+        localStorage.setItem('companionAvatar', 'sofia_avatar.jpg');
       } catch (inner) {}
     }
     syncDynamicAppIdentity(cleanPartnerName, cleanAvatar);

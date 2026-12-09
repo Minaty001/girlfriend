@@ -1,5 +1,5 @@
 /* ═════════════════════════════════════════════════════════════════════
-   Xiao Wei Accessible Modals (Focus-Trapped, Escape-Safe, High-Contrast)
+   Sofia Accessible Modals (Focus-Trapped, Escape-Safe, High-Contrast)
    ═════════════════════════════════════════════════════════════════════ */
 
 // ─── FER-2013 Facial Emotion Scanner Modal ──────────────────────────
@@ -545,9 +545,9 @@ const EditProfileModal = ({
           <label className="relative cursor-pointer">
             <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-pastelPink-400">
               <img
-                src={tempCompanionAvatar || 'xiaowei_avatar.jpg'}
+                src={tempCompanionAvatar || 'sofia_avatar.jpg'}
                 alt="Companion avatar"
-                onError={(e) => { e.currentTarget.src = 'xiaowei_avatar.jpg'; }}
+                onError={(e) => { e.currentTarget.src = 'sofia_avatar.jpg'; }}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -713,9 +713,9 @@ const CallOverlayModal = ({
                 : 'border-white/30'
           }`}>
             <img
-              src={companionAvatar || 'xiaowei_avatar.jpg'}
+              src={companionAvatar || 'sofia_avatar.jpg'}
               alt={companionName}
-              onError={(e) => { e.currentTarget.src = 'xiaowei_avatar.jpg'; }}
+              onError={(e) => { e.currentTarget.src = 'sofia_avatar.jpg'; }}
               className="w-full h-full object-cover"
             />
           </div>

@@ -5,7 +5,7 @@
 function detectDefaultEngineMode() {
   if (typeof window === 'undefined') return 'direct';
   if (
-    window.XIAO_WEI_APK ||
+    window.SOFIA_APK ||
     window.location.protocol === 'file:' ||
     window.location.hostname === 'appassets.androidplatform.net'
   ) {
@@ -132,7 +132,7 @@ function enforceGirlfriendReplyClient(reply, userMsg, currentGenderMode) {
   const hasFormalAap = /\baap(?:ke|ko|ne)?\b.*\b(?:chahte|karenge|bataiye|jaanna|sahayta|madad)\b/i.test(text);
   const hasLecture = /^\s*([-*•]|\d+\.)\s+/m.test(text) || /\b(is a (beginner-friendly|popular|high-level|programming|french|famous)\b|\bused to build apps\b|\bconquered much of europe\b)/i.test(text);
   const isAboutSelf = /\b(about yourself|apne baare|aapne baare|who are you|tell me about you)\b/i.test(userMsg || '');
-  const hasHumanDetail = /\b(sketch|design|draw|coffee|matcha|momos|music|playlist|hoodie|nap|sleep|rain|sofia|xiao wei|leo|22|23|hungry|beats|studio)\b/i.test(text);
+  const hasHumanDetail = /\b(sketch|design|draw|coffee|matcha|momos|music|playlist|hoodie|nap|sleep|rain|sofia|leo|22|23|hungry|beats|studio)\b/i.test(text);
   const selfDeflection = isAboutSelf && !hasHumanDetail;
 
   const words = text.split(/\s+/).filter(Boolean);
@@ -191,7 +191,7 @@ function syncDynamicAppIdentity(name, avatarSrc) {
   }
   if (typeof window !== 'undefined' && window.SofiaAndroid && typeof window.SofiaAndroid.updateTaskIdentity === 'function') {
     try {
-      window.SofiaAndroid.updateTaskIdentity(label, avatarSrc || 'xiaowei_avatar.jpg');
+      window.SofiaAndroid.updateTaskIdentity(label, avatarSrc || 'sofia_avatar.jpg');
     } catch (e) {}
   }
 }

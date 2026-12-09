@@ -18,7 +18,7 @@ Grab the signed, backend-less APK from the latest release — no build tools nee
 |---|---|
 | **Latest release** | [v2.2.0](https://github.com/Minaty001/girlfriend/releases/latest) |
 | **Direct download** | [Sofia-AI-Android12plus.apk](https://github.com/Minaty001/girlfriend/releases/download/v2.2.0/Sofia-AI-Android12plus.apk) |
-| **Package** | `com.xiaowei.companion` (versionName `3.0.0`, versionCode `30`) |
+| **Package** | `com.sofia.companion` (versionName `3.0.0`, versionCode `30`) |
 | **Requires** | Android 12+ (minSdk 31, targetSdk 34) |
 | **Signature** | APK Signature Scheme v3 (verified) |
 | **Size** | ~2.6 MB |
@@ -42,7 +42,7 @@ Install by opening the downloaded `.apk` and allowing installs from your browser
 - **Multi-Provider Free LLMs** — **Pollinations AI** (free, no API key needed), **Groq**, **OpenRouter**, and **OpenCode Zen** with automatic failover
 - **On-Device Tiny Local AI (10M–500M GGUF)** — Download and run tiny quantized models directly inside the browser or APK using WebAssembly ([local_ai.js](local_ai.js) + `vendor/wllama/`)
 - **Kaggle FER-2013 Facial Emotion Recognition** — On-device webcam/selfie emotion classification (`models/fer_weights.json`, `fer_inference.js`, `emotion/fer_model.py`)
-- **Voice & Video Call Mode** — Turn-based voice & camera calls with native Android `TextToSpeech`/`SpeechRecognizer` bridge ([MainActivity.java](android/src/com/xiaowei/companion/MainActivity.java)) and Web Speech fallback ([ui/callManager.jsx](ui/callManager.jsx))
+- **Voice & Video Call Mode** — Turn-based voice & camera calls with native Android `TextToSpeech`/`SpeechRecognizer` bridge ([MainActivity.java](android/src/com/sofia/companion/MainActivity.java)) and Web Speech fallback ([ui/callManager.jsx](ui/callManager.jsx))
 - **Dynamic Identity & Profiles** — Edit companion name, bio, and avatar (`.jpg`/`.png`/`.webp` up to 2 MB) with live web favicon and Android Recents task updates
 - **Android 12+ Backend-less APK** — Compiles into a signed standalone APK (`dist/Sofia-AI-Android12plus.apk`) with offline fallback, Tiny Local AI, and direct provider calls
 - **Dark / Light Themes** — Responsive pastel/plum UI with accessible dialogs

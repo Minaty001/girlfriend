@@ -15,8 +15,8 @@
 set -e
 
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
-LOG_FILE="$APP_DIR/xiaowei.log"
-PID_FILE="$APP_DIR/xiaowei.pid"
+LOG_FILE="$APP_DIR/sofia.log"
+PID_FILE="$APP_DIR/sofia.pid"
 PORT="${PORT:-8000}"
 
 # Detect best Python binary

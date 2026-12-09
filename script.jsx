@@ -1,5 +1,5 @@
 /* ═════════════════════════════════════════════════════════════════════
-   Xiao Wei v3.1 — Modular App Shell & State Coordinator
+   Sofia v3.1 — Modular App Shell & State Coordinator
    Composes ui/constants.jsx, ui/girlfriendClient.jsx, ui/components.jsx,
    and ui/modals.jsx into a unified offline/APK/Termux chat experience.
    ═════════════════════════════════════════════════════════════════════ */
@@ -84,17 +84,10 @@ const App = () => {
   // Profile State (Sofia default + one-time migration from legacy default)
   const [userName, setUserName] = useState(() => localStorage.getItem('userName') || '');
   const [userBio, setUserBio] = useState(() => localStorage.getItem('userBio') || '');
-  const [companionName, setCompanionName] = useState(() => {
-    const saved = localStorage.getItem('companionName');
-    if (!saved || saved === 'Xiao Wei') {
-      try { localStorage.setItem('companionName', 'Sofia'); } catch (e) {}
-      return 'Sofia';
-    }
-    return saved;
-  });
+  const [companionName, setCompanionName] = useState(() => localStorage.getItem('companionName') || 'Sofia');
   const [companionBio, setCompanionBio] = useState(() => localStorage.getItem('companionBio') || '22 · Design student, iced matcha & momos addict');
   const [companionGreeting, setCompanionGreeting] = useState(() => localStorage.getItem('companionGreeting') || '');
-  const [companionAvatar, setCompanionAvatar] = useState(() => localStorage.getItem('companionAvatar') || 'xiaowei_avatar.jpg');
+  const [companionAvatar, setCompanionAvatar] = useState(() => localStorage.getItem('companionAvatar') || 'sofia_avatar.jpg');
 
   const [tempUserName, setTempUserName] = useState(userName);
   const [tempUserBio, setTempUserBio] = useState(userBio);
@@ -960,7 +953,7 @@ const App = () => {
     const cleanPartnerBio = (tempCompanionBio || '').trim();
     const cleanUserName = (tempUserName || '').trim();
     const cleanUserBio = (tempUserBio || '').trim();
-    const cleanAvatar = tempCompanionAvatar || 'xiaowei_avatar.jpg';
+    const cleanAvatar = tempCompanionAvatar || 'sofia_avatar.jpg';
 
     setUserName(cleanUserName);
     setUserBio(cleanUserBio);
@@ -978,7 +971,7 @@ const App = () => {
     } catch (e) {
       storageOk = false;
       try {
-        localStorage.setItem('companionAvatar', 'xiaowei_avatar.jpg');
+        localStorage.setItem('companionAvatar', 'sofia_avatar.jpg');
       } catch (inner) {}
     }
 

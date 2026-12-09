@@ -1,4 +1,4 @@
-package com.xiaowei.companion;
+package com.sofia.companion;
 
 import android.Manifest;
 import android.app.Activity;
@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
-                view.evaluateJavascript("window.XIAO_WEI_APK = true;", null);
+                view.evaluateJavascript("window.SOFIA_APK = true;", null);
             }
 
             @Override

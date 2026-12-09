@@ -72,7 +72,7 @@ _COMPILED_EMOTION_KEYWORDS = {
 _POS_WORDS = frozenset({"good", "nice", "okay", "fine", "well", "better", "best", "thanks", "thank", "sweet", "cool"})
 _NEG_WORDS = frozenset({"bad", "terrible", "awful", "horrible", "worst", "ugly", "stupid", "suck", "tired", "ugh"})
 
-# Map FER-2013 canonical labels to Xiao Wei emotion system labels
+# Map FER-2013 canonical labels to Sofia emotion system labels
 FER_TO_COMPANION = {
     "angry": "angry",
     "disgust": "angry",

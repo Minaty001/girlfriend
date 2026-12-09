@@ -8,8 +8,8 @@ WWW_DIR="$ANDROID_DIR/assets/www"
 DIST_DIR="$ROOT_DIR/dist"
 ANDROID_JAR="/usr/lib/android-sdk/platforms/android-23/android.jar"
 DX_BIN="/usr/lib/android-sdk/build-tools/debian/dx"
-KEYSTORE="${SOFIA_KEYSTORE:-$ANDROID_DIR/xiaowei-release.jks}"
-KEY_ALIAS="${SOFIA_KEY_ALIAS:-xiaowei}"
+KEYSTORE="${SOFIA_KEYSTORE:-$ANDROID_DIR/sofia-release.jks}"
+KEY_ALIAS="${SOFIA_KEY_ALIAS:-sofia}"
 APK_OUT="$DIST_DIR/Sofia-AI-Android12plus.apk"
 
 # --dev signs with a throwaway keystore that uses a public, well-known password,
@@ -48,8 +48,7 @@ cp "$ROOT_DIR/style.css" "$WWW_DIR/"
 cp "$ROOT_DIR/script.js" "$WWW_DIR/"
 cp "$ROOT_DIR/fer_inference.js" "$WWW_DIR/"
 cp "$ROOT_DIR/local_ai.js" "$WWW_DIR/"
-cp "$ROOT_DIR/xiaowei_avatar.jpg" "$WWW_DIR/xiaowei_avatar.jpg"
-cp "$ROOT_DIR/xiaowei_avatar.jpg" "$WWW_DIR/sofia_avatar.jpg"
+cp "$ROOT_DIR/sofia_avatar.jpg" "$WWW_DIR/sofia_avatar.jpg"
 cp "$ROOT_DIR/vendor/"*.js "$WWW_DIR/vendor/"
 cp "$ROOT_DIR/vendor/wllama/"* "$WWW_DIR/vendor/wllama/"
 if [ -f "$ROOT_DIR/models/fer_weights.json" ]; then
@@ -67,8 +66,8 @@ aapt package -f -m \
 
 echo "3. Compiling Java sources (--release 8 for dx compatibility)..."
 javac --release 8 -cp "$ANDROID_JAR" -d "$BUILD_DIR/obj" \
-  "$BUILD_DIR/gen/com/xiaowei/companion/R.java" \
-  "$ANDROID_DIR/src/com/xiaowei/companion/MainActivity.java"
+  "$BUILD_DIR/gen/com/sofia/companion/R.java" \
+  "$ANDROID_DIR/src/com/sofia/companion/MainActivity.java"
 
 echo "4. Converting classes to classes.dex..."
 "$DX_BIN" --dex --output="$BUILD_DIR/classes.dex" "$BUILD_DIR/obj"
