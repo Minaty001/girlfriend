@@ -7,6 +7,233 @@
 
 const { useState, useEffect, useRef, useMemo, useCallback, memo } = React;
 
+const SPEECH_LANG_OPTIONS = [
+  { id: 'en-IN', label: 'EN-IN' },
+  { id: 'hi-IN', label: 'HI' },
+  { id: 'en-US', label: 'EN-US' },
+];
+
+function startUnifiedSpeechCapture({
+  lang = 'en-IN',
+  onState,
+  onMicLevel,
+  onPartial,
+  onResult,
+  onError,
+  onPermission,
+}) {
+  let stopped = false;
+  let webRec = null;
+  let pulseTimer = null;
+
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    if (pulseTimer) {
+      clearInterval(pulseTimer);
+      pulseTimer = null;
+    }
+    try {
+      if (window.SofiaAndroid && typeof window.SofiaAndroid.stopNativeListen === 'function') {
+        window.SofiaAndroid.stopNativeListen();
+      }
+    } catch (e) {}
+    if (window.__onNativeSpeechState) window.__onNativeSpeechState = null;
+    if (window.__onNativeSpeechStatus) window.__onNativeSpeechStatus = null;
+    if (window.__onNativeMicLevel) window.__onNativeMicLevel = null;
+    if (window.__onNativeSpeechPartial) window.__onNativeSpeechPartial = null;
+    if (window.__onNativeSpeechResult) window.__onNativeSpeechResult = null;
+    if (window.__onNativeSpeechError) window.__onNativeSpeechError = null;
+    if (webRec) {
+      try {
+        webRec.onresult = null;
+        webRec.onerror = null;
+        webRec.onend = null;
+        webRec.stop();
+      } catch (e) {}
+      webRec = null;
+    }
+    if (onMicLevel) onMicLevel(0);
+  };
+
+  // Prefer native Android SpeechRecognizer in APK
+  if (typeof window !== 'undefined' && window.SofiaAndroid && typeof window.SofiaAndroid.startNativeListen === 'function') {
+    let nativeStatus = '';
+    window.__onNativeSpeechState = (st) => {
+      if (!stopped && onState) onState(st);
+    };
+    window.__onNativeSpeechStatus = (status) => {
+      nativeStatus = status || '';
+    };
+    window.__onNativeMicLevel = (lvl) => {
+      if (!stopped && onMicLevel) onMicLevel(lvl);
+    };
+    window.__onNativeSpeechPartial = (partial) => {
+      if (!stopped && partial && onPartial) onPartial(partial);
+    };
+    window.__onNativeSpeechResult = (finalText) => {
+      if (stopped) return;
+      stop();
+      if (finalText && onResult) onResult(finalText);
+    };
+    window.__onNativeAudioPermission = (granted) => {
+      if (onPermission) onPermission(!!granted);
+    };
+    window.__onNativeSpeechError = (errCode) => {
+      if (stopped) return;
+      stop();
+      let kind = 'unknown';
+      if (errCode === 9) kind = 'permission-denied';
+      else if (errCode === 6 || errCode === 7) kind = 'no-speech';
+      else if (errCode === 8) kind = 'busy';
+      else if (errCode === 1 || errCode === 2) kind = 'network';
+      else if (errCode === 12 || errCode === 13) kind = 'unavailable';
+      if (onError) onError(kind, errCode);
+    };
+
+    try {
+      const ok = window.SofiaAndroid.startNativeListen(lang);
+      if (ok) {
+        if (onState) onState('listening');
+        return stop;
+      }
+      stop();
+      if (nativeStatus === 'permission_needed') {
+        if (onError) onError('permission-denied', 9);
+        return () => {};
+      }
+      if (nativeStatus === 'unavailable') {
+        if (onError) onError('unavailable', -2);
+        return () => {};
+      }
+    } catch (e) {
+      stop();
+    }
+  }
+
+  // Browser Web Speech API fallback
+  const SpeechRec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  if (SpeechRec) {
+    try {
+      let delivered = false;
+      const rec = new SpeechRec();
+      rec.lang = lang || 'en-IN';
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        if (stopped) return;
+        if (onState) onState('listening');
+        pulseTimer = setInterval(() => {
+          if (!stopped && onMicLevel) {
+            onMicLevel(22 + Math.floor(Math.random() * 28));
+          }
+        }, 180);
+      };
+      rec.onresult = (event) => {
+        if (stopped || delivered) return;
+        const last = event.results[event.results.length - 1];
+        const t = (last?.[0]?.transcript || '').trim();
+        if (t && onPartial) onPartial(t);
+        if (last?.isFinal && t) {
+          delivered = true;
+          stop();
+          if (onResult) onResult(t);
+        }
+      };
+      rec.onerror = (ev) => {
+        if (stopped || delivered) return;
+        const code = ev?.error || '';
+        stop();
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          if (onError) onError('permission-denied', code);
+        } else if (code === 'no-speech' || code === 'aborted') {
+          if (onError) onError('no-speech', code);
+        } else if (code === 'network') {
+          if (onError) onError('network', code);
+        } else {
+          if (onError) onError('unknown', code);
+        }
+      };
+      rec.onend = () => {
+        if (stopped || delivered) return;
+        stop();
+        if (onError) onError('no-speech', 'ended');
+      };
+
+      webRec = rec;
+      rec.start();
+      if (onState) onState('listening');
+      return stop;
+    } catch (e) {
+      stop();
+    }
+  }
+
+  if (onError) onError('unavailable', 'no-speech-api');
+  return () => {};
+}
+
+const useChatDictation = ({ speechLang = 'en-IN', onFinalTranscript, onErrorToast }) => {
+  const [isListening, setIsListening] = useState(false);
+  const [partialText, setPartialText] = useState('');
+  const stopCaptureRef = useRef(null);
+  const partialRef = useRef('');
+  partialRef.current = partialText;
+
+  const stopDictation = useCallback(() => {
+    if (stopCaptureRef.current) {
+      try { stopCaptureRef.current(); } catch (e) {}
+      stopCaptureRef.current = null;
+    }
+    setIsListening(false);
+  }, []);
+
+  const toggleDictation = useCallback(() => {
+    if (isListening) {
+      const buffered = partialRef.current.trim();
+      stopDictation();
+      setPartialText('');
+      if (buffered && onFinalTranscript) {
+        onFinalTranscript(buffered);
+      }
+      return;
+    }
+
+    setPartialText('');
+    setIsListening(true);
+    stopCaptureRef.current = startUnifiedSpeechCapture({
+      lang: speechLang,
+      onPartial: (text) => setPartialText(text),
+      onResult: (text) => {
+        stopCaptureRef.current = null;
+        setIsListening(false);
+        setPartialText('');
+        if (onFinalTranscript) onFinalTranscript(text);
+      },
+      onError: (kind) => {
+        stopCaptureRef.current = null;
+        setIsListening(false);
+        setPartialText('');
+        if (kind === 'permission-denied' && onErrorToast) {
+          onErrorToast('Allow microphone permission to speak.');
+        } else if (kind === 'unavailable' && onErrorToast) {
+          onErrorToast('Voice input unavailable on this device.');
+        } else if (kind === 'no-speech' && onErrorToast) {
+          onErrorToast("Didn't hear anything — tap mic and speak.");
+        } else if (kind === 'network' && onErrorToast) {
+          onErrorToast('Speech service needs network connection.');
+        }
+      },
+    });
+  }, [isListening, onErrorToast, onFinalTranscript, speechLang, stopDictation]);
+
+  useEffect(() => () => stopDictation(), [stopDictation]);
+
+  return { isListening, partialText, toggleDictation, stopDictation };
+};
+
 const useCallSession = ({
   companionName,
   currentGenderMode,
@@ -16,7 +243,7 @@ const useCallSession = ({
 }) => {
   const [activeCall, setActiveCall] = useState(null); // 'Voice' | 'Video' | null
   const [callStatus, setCallStatus] = useState('Idle'); // 'Calling...' | 'Connected'
-  const [callPhase, setCallPhase] = useState('ringing'); // 'ringing' | 'listening' | 'thinking' | 'speaking' | 'muted'
+  const [callPhase, setCallPhase] = useState('ringing'); // 'ringing' | 'listening' | 'thinking' | 'speaking' | 'muted' | 'paused' | 'permission_needed' | 'unavailable'
   const [callTime, setCallTime] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [speakerOn, setSpeakerOn] = useState(true);
@@ -25,6 +252,8 @@ const useCallSession = ({
   const [liveTranscript, setLiveTranscript] = useState('');
   const [companionLine, setCompanionLine] = useState('');
   const [speechAvailable, setSpeechAvailable] = useState(true);
+  const [speechStatusMsg, setSpeechStatusMsg] = useState('');
+  const [speechLang, setSpeechLangState] = useState(() => localStorage.getItem('speechLang') || 'en-IN');
 
   const callVideoRef = useRef(null);
   const videoStreamRef = useRef(null);
@@ -32,20 +261,31 @@ const useCallSession = ({
   const ringIntervalRef = useRef(null);
   const connectTimerRef = useRef(null);
   const durationIntervalRef = useRef(null);
-  const recognitionRef = useRef(null);
+  const captureStopRef = useRef(null);
+  const listenRetryTimerRef = useRef(null);
   const ttsSafetyTimerRef = useRef(null);
   const activeCallRef = useRef(null);
   const callStatusRef = useRef('Idle');
+  const callPhaseRef = useRef('ringing');
   const isMutedRef = useRef(false);
   const speakerOnRef = useRef(true);
   const busyTurnRef = useRef(false);
   const callTimeRef = useRef(0);
+  const emptyRetryCountRef = useRef(0);
+  const speechLangRef = useRef(speechLang);
 
   activeCallRef.current = activeCall;
   callStatusRef.current = callStatus;
+  callPhaseRef.current = callPhase;
   isMutedRef.current = isMuted;
   speakerOnRef.current = speakerOn;
   callTimeRef.current = callTime;
+  speechLangRef.current = speechLang;
+
+  const setSpeechLang = useCallback((nextLang) => {
+    setSpeechLangState(nextLang);
+    try { localStorage.setItem('speechLang', nextLang); } catch (e) {}
+  }, []);
 
   const stopRingAudio = useCallback(() => {
     if (ringIntervalRef.current) {
@@ -63,6 +303,7 @@ const useCallSession = ({
       clearTimeout(ttsSafetyTimerRef.current);
       ttsSafetyTimerRef.current = null;
     }
+    window.__onNativeTtsDone = null;
     try {
       if (window.SofiaAndroid && typeof window.SofiaAndroid.stopSpeakNative === 'function') {
         window.SofiaAndroid.stopSpeakNative();
@@ -76,14 +317,13 @@ const useCallSession = ({
   }, []);
 
   const stopListening = useCallback(() => {
-    try {
-      if (window.SofiaAndroid && typeof window.SofiaAndroid.stopNativeListen === 'function') {
-        window.SofiaAndroid.stopNativeListen();
-      }
-    } catch (e) {}
-    if (recognitionRef.current) {
-      try { recognitionRef.current.onend = null; recognitionRef.current.stop(); } catch (e) {}
-      recognitionRef.current = null;
+    if (listenRetryTimerRef.current) {
+      clearTimeout(listenRetryTimerRef.current);
+      listenRetryTimerRef.current = null;
+    }
+    if (captureStopRef.current) {
+      try { captureStopRef.current(); } catch (e) {}
+      captureStopRef.current = null;
     }
     setMicLevel(0);
   }, []);
@@ -129,7 +369,7 @@ const useCallSession = ({
     setCompanionLine(raw);
     if (!raw || !speakerOnRef.current) {
       if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current) {
-        setTimeout(() => startListeningRef.current && startListeningRef.current(), 200);
+        listenRetryTimerRef.current = setTimeout(() => startListeningRef.current && startListeningRef.current(), 220);
       }
       return;
     }
@@ -137,6 +377,7 @@ const useCallSession = ({
     stopListening();
     stopSpeaking();
     setCallPhase('speaking');
+    setSpeechStatusMsg('');
 
     const cleanSpeech = raw
       .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
@@ -154,9 +395,15 @@ const useCallSession = ({
         clearTimeout(ttsSafetyTimerRef.current);
         ttsSafetyTimerRef.current = null;
       }
+      window.__onNativeTtsDone = null;
       if (!activeCallRef.current || callStatusRef.current !== 'Connected') return;
       if (!isMutedRef.current && startListeningRef.current) {
-        startListeningRef.current();
+        // Delay briefly so Android speaker output fades before opening the mic
+        listenRetryTimerRef.current = setTimeout(() => {
+          if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
+            startListeningRef.current && startListeningRef.current();
+          }
+        }, 250);
       } else {
         setCallPhase('muted');
       }
@@ -195,8 +442,10 @@ const useCallSession = ({
     const text = (rawText || '').trim();
     if (!text || busyTurnRef.current || !activeCallRef.current) return;
     busyTurnRef.current = true;
+    emptyRetryCountRef.current = 0;
     stopListening();
     setLiveTranscript(text);
+    setSpeechStatusMsg('');
     setCallPhase('thinking');
 
     try {
@@ -214,101 +463,115 @@ const useCallSession = ({
   }, [onGenerateCallReply, onCallTranscriptTurn, speakCallText, stopListening]);
 
   const startListening = useCallback(() => {
-    if (!activeCallRef.current || callStatusRef.current !== 'Connected' || isMutedRef.current || busyTurnRef.current) {
-      if (isMutedRef.current) setCallPhase('muted');
+    if (!activeCallRef.current || callStatusRef.current !== 'Connected' || busyTurnRef.current) {
+      return;
+    }
+    if (isMutedRef.current) {
+      setCallPhase('muted');
       return;
     }
     stopListening();
+    setSpeechStatusMsg('');
 
-    // Prefer native Android SpeechRecognizer in APK
-    if (window.SofiaAndroid && typeof window.SofiaAndroid.startNativeListen === 'function') {
-      window.__onNativeSpeechState = (st) => {
-        if (st === 'listening' && activeCallRef.current) setCallPhase('listening');
-      };
-      window.__onNativeMicLevel = (lvl) => {
-        if (activeCallRef.current) setMicLevel(lvl);
-      };
-      window.__onNativeSpeechPartial = (partial) => {
-        if (partial && activeCallRef.current) setLiveTranscript(partial);
-      };
-      window.__onNativeSpeechResult = (finalText) => {
-        if (finalText && activeCallRef.current) sendCallUtterance(finalText);
-      };
-      window.__onNativeAudioPermission = (granted) => {
-        setSpeechAvailable(!!granted);
-        if (granted && activeCallRef.current && !isMutedRef.current) {
-          setTimeout(() => startListeningRef.current && startListeningRef.current(), 250);
-        } else if (!granted) {
-          setCallPhase('muted');
-        }
-      };
-      window.__onNativeSpeechError = (errCode) => {
-        if (!activeCallRef.current || callStatusRef.current !== 'Connected' || isMutedRef.current || busyTurnRef.current) return;
-        // Retry cleanly on speech timeout/no-match (6/7), stop on permission/unavailable (9)
-        if (errCode === 9) {
-          setSpeechAvailable(false);
-          setCallPhase('muted');
-          return;
-        }
-        setTimeout(() => {
-          if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
-            startListeningRef.current && startListeningRef.current();
-          }
-        }, 550);
-      };
-
-      try {
-        const ok = window.SofiaAndroid.startNativeListen();
-        if (ok) {
-          setSpeechAvailable(true);
-          setCallPhase('listening');
-          return;
-        }
-      } catch (e) {}
-    }
-
-    // Browser Web Speech API fallback
-    const SpeechRec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
-    if (SpeechRec) {
-      try {
-        const rec = new SpeechRec();
-        rec.lang = 'en-IN';
-        rec.interimResults = true;
-        rec.maxAlternatives = 1;
-        rec.onstart = () => { if (activeCallRef.current) setCallPhase('listening'); };
-        rec.onresult = (event) => {
-          const last = event.results[event.results.length - 1];
-          const t = last?.[0]?.transcript || '';
-          if (t) setLiveTranscript(t);
-          if (last?.isFinal && t.trim()) {
-            sendCallUtterance(t);
-          }
-        };
-        rec.onerror = (ev) => {
-          if (ev?.error === 'not-allowed' || ev?.error === 'service-not-allowed') {
-            setSpeechAvailable(false);
-            setCallPhase('muted');
-          }
-        };
-        rec.onend = () => {
-          recognitionRef.current = null;
-          if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
-            setTimeout(() => startListeningRef.current && startListeningRef.current(), 450);
-          }
-        };
-        recognitionRef.current = rec;
-        rec.start();
+    captureStopRef.current = startUnifiedSpeechCapture({
+      lang: speechLangRef.current,
+      onState: (st) => {
+        if (!activeCallRef.current) return;
         setSpeechAvailable(true);
-        setCallPhase('listening');
-        return;
-      } catch (e) {}
-    }
+        setCallPhase(st === 'processing' ? 'thinking' : 'listening');
+      },
+      onMicLevel: (lvl) => {
+        if (activeCallRef.current) setMicLevel(lvl);
+      },
+      onPartial: (partial) => {
+        if (partial && activeCallRef.current) {
+          setLiveTranscript(partial);
+          setSpeechStatusMsg('');
+        }
+      },
+      onResult: (finalText) => {
+        captureStopRef.current = null;
+        if (finalText && activeCallRef.current) {
+          sendCallUtterance(finalText);
+        }
+      },
+      onPermission: (granted) => {
+        if (!activeCallRef.current) return;
+        if (granted) {
+          setSpeechAvailable(true);
+          emptyRetryCountRef.current = 0;
+          setSpeechStatusMsg('');
+          if (callStatusRef.current === 'Connected' && !isMutedRef.current) {
+            listenRetryTimerRef.current = setTimeout(() => startListeningRef.current && startListeningRef.current(), 250);
+          }
+        } else {
+          setSpeechAvailable(false);
+          setCallPhase('permission_needed');
+          setSpeechStatusMsg('Microphone permission denied — tap the orb to grant access.');
+        }
+      },
+      onError: (kind) => {
+        captureStopRef.current = null;
+        if (!activeCallRef.current || callStatusRef.current !== 'Connected' || isMutedRef.current || busyTurnRef.current) return;
 
-    setSpeechAvailable(false);
-    setCallPhase('listening');
+        if (kind === 'permission-denied') {
+          setSpeechAvailable(false);
+          setCallPhase('permission_needed');
+          setSpeechStatusMsg('Allow microphone permission, then tap the orb to speak.');
+          return;
+        }
+        if (kind === 'unavailable') {
+          setSpeechAvailable(false);
+          setCallPhase('unavailable');
+          setSpeechStatusMsg('Speech service unavailable on this device — use quick lines below.');
+          return;
+        }
+        if (kind === 'network') {
+          setCallPhase('paused');
+          setSpeechStatusMsg('Speech recognition needs internet — tap orb to retry.');
+          return;
+        }
+
+        const maxRetries = kind === 'busy' ? 2 : 3;
+        if (emptyRetryCountRef.current < maxRetries) {
+          emptyRetryCountRef.current += 1;
+          const delay = kind === 'busy' ? 750 : 600;
+          listenRetryTimerRef.current = setTimeout(() => {
+            if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
+              startListeningRef.current && startListeningRef.current();
+            }
+          }, delay);
+          return;
+        }
+
+        setCallPhase('paused');
+        setSpeechStatusMsg(
+          kind === 'busy'
+            ? 'Microphone was busy — tap the orb to resume speaking.'
+            : 'Paused after silence — tap the orb when ready to speak.'
+        );
+      },
+    });
   }, [sendCallUtterance, stopListening]);
 
   startListeningRef.current = startListening;
+
+  const tapCallOrb = useCallback(() => {
+    if (!activeCallRef.current || callStatusRef.current !== 'Connected' || busyTurnRef.current) return;
+    if (callPhaseRef.current === 'speaking') {
+      stopSpeaking();
+    }
+    if (callPhaseRef.current === 'permission_needed' && window.SofiaAndroid && typeof window.SofiaAndroid.ensureMicPermission === 'function') {
+      const ok = window.SofiaAndroid.ensureMicPermission();
+      if (!ok) return;
+    }
+    emptyRetryCountRef.current = 0;
+    setIsMuted(false);
+    isMutedRef.current = false;
+    setSpeechAvailable(true);
+    setSpeechStatusMsg('');
+    startListening();
+  }, [startListening, stopSpeaking]);
 
   const endCall = useCallback(() => {
     const kind = activeCallRef.current;
@@ -329,6 +592,7 @@ const useCallSession = ({
     stopSpeaking();
     stopCallVideo();
     busyTurnRef.current = false;
+    emptyRetryCountRef.current = 0;
 
     setActiveCall(null);
     setCallStatus('Idle');
@@ -337,6 +601,7 @@ const useCallSession = ({
     setIsMuted(false);
     setLiveTranscript('');
     setCompanionLine('');
+    setSpeechStatusMsg('');
 
     if (wasConnected && kind && onCallSummary) {
       const fmt = `${String(Math.floor(dur / 60)).padStart(2, '0')}:${String(dur % 60).padStart(2, '0')}`;
@@ -346,6 +611,7 @@ const useCallSession = ({
 
   const startCall = useCallback((kind = 'Voice') => {
     if (activeCallRef.current) return;
+    emptyRetryCountRef.current = 0;
     setActiveCall(kind);
     setCallStatus('Calling...');
     setCallPhase('ringing');
@@ -354,6 +620,15 @@ const useCallSession = ({
     setSpeakerOn(true);
     setLiveTranscript('');
     setCompanionLine('');
+    setSpeechAvailable(true);
+    setSpeechStatusMsg('');
+
+    // Pre-request Android mic permission while ringing so connect -> listen doesn't collide
+    try {
+      if (window.SofiaAndroid && typeof window.SofiaAndroid.ensureMicPermission === 'function') {
+        window.SofiaAndroid.ensureMicPermission();
+      }
+    } catch (e) {}
 
     if (kind === 'Video') {
       startCallVideo();
@@ -401,11 +676,14 @@ const useCallSession = ({
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => {
       const next = !prev;
+      isMutedRef.current = next;
       if (next) {
         stopListening();
         setCallPhase('muted');
+        setSpeechStatusMsg('');
       } else if (callStatusRef.current === 'Connected') {
-        setTimeout(() => startListeningRef.current && startListeningRef.current(), 120);
+        emptyRetryCountRef.current = 0;
+        listenRetryTimerRef.current = setTimeout(() => startListeningRef.current && startListeningRef.current(), 120);
       }
       return next;
     });
@@ -461,9 +739,13 @@ const useCallSession = ({
     liveTranscript,
     companionLine,
     speechAvailable,
+    speechStatusMsg,
+    speechLang,
+    setSpeechLang,
     callVideoRef,
     startCall,
     endCall,
+    tapCallOrb,
     toggleMute,
     toggleSpeaker,
     toggleVideo,

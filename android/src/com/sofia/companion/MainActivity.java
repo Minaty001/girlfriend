@@ -56,6 +56,7 @@ public class MainActivity extends Activity {
     private TextToSpeech nativeTts;
     private boolean nativeTtsReady = false;
     private SpeechRecognizer speechRecognizer;
+    private volatile long listenSessionCounter = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -351,12 +352,37 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String getVoiceCapabilities() {
+            boolean hasMic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+            boolean sttAvailable = SpeechRecognizer.isRecognitionAvailable(MainActivity.this);
+            return "{\"micPermission\":" + hasMic + ",\"speechAvailable\":" + sttAvailable + ",\"ttsReady\":" + nativeTtsReady + "}";
+        }
+
+        @JavascriptInterface
+        public boolean ensureMicPermission() {
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                return true;
+            }
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, AUDIO_PERMISSION_REQ);
+                }
+            });
+            return false;
+        }
+
+        @JavascriptInterface
         public boolean speakNative(final String text) {
             if (!nativeTtsReady || nativeTts == null || text == null || text.trim().isEmpty()) return false;
+            listenSessionCounter++;
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
                     try {
+                        if (speechRecognizer != null) {
+                            speechRecognizer.cancel();
+                        }
                         nativeTts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sofia_call_" + System.currentTimeMillis());
                     } catch (Exception ignored) {}
                 }
@@ -378,7 +404,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean startNativeListen() {
+            return startNativeListen("en-IN");
+        }
+
+        @JavascriptInterface
+        public boolean startNativeListen(final String langTag) {
             if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                dispatchJs("window.__onNativeSpeechStatus && window.__onNativeSpeechStatus('permission_needed');");
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
@@ -387,42 +419,60 @@ public class MainActivity extends Activity {
                 });
                 return false;
             }
-            if (!SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) return false;
+            if (!SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) {
+                dispatchJs("window.__onNativeSpeechStatus && window.__onNativeSpeechStatus('unavailable');");
+                return false;
+            }
+            final long mySession = ++listenSessionCounter;
+            final String resolvedLang = (langTag != null && !langTag.trim().isEmpty()) ? langTag.trim() : "en-IN";
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
+                    if (mySession != listenSessionCounter) return;
                     try {
                         if (speechRecognizer != null) {
-                            speechRecognizer.destroy();
+                            try { speechRecognizer.destroy(); } catch (Exception ignored) {}
+                            speechRecognizer = null;
                         }
                         speechRecognizer = SpeechRecognizer.createSpeechRecognizer(MainActivity.this);
                         speechRecognizer.setRecognitionListener(new RecognitionListener() {
+                            private boolean delivered = false;
+
                             @Override public void onReadyForSpeech(Bundle params) {
+                                if (mySession != listenSessionCounter) return;
                                 dispatchJs("window.__onNativeSpeechState && window.__onNativeSpeechState('listening');");
                             }
                             @Override public void onBeginningOfSpeech() {}
                             @Override public void onRmsChanged(float rmsdB) {
+                                if (mySession != listenSessionCounter) return;
                                 int lvl = Math.max(0, Math.min(100, (int) ((rmsdB + 2f) * 8f)));
                                 dispatchJs("window.__onNativeMicLevel && window.__onNativeMicLevel(" + lvl + ");");
                             }
                             @Override public void onBufferReceived(byte[] buffer) {}
-                            @Override public void onEndOfSpeech() {}
+                            @Override public void onEndOfSpeech() {
+                                if (mySession != listenSessionCounter) return;
+                                dispatchJs("window.__onNativeSpeechState && window.__onNativeSpeechState('processing');");
+                            }
                             @Override public void onError(int error) {
+                                if (mySession != listenSessionCounter || delivered) return;
                                 dispatchJs("window.__onNativeSpeechError && window.__onNativeSpeechError(" + error + ");");
                             }
                             @Override public void onResults(Bundle results) {
+                                if (mySession != listenSessionCounter || delivered) return;
+                                delivered = true;
                                 ArrayList<String> matches = results != null ? results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) : null;
-                                if (matches != null && !matches.isEmpty()) {
-                                    String safe = JSONObject.quote(matches.get(0));
+                                if (matches != null && !matches.isEmpty() && matches.get(0) != null && !matches.get(0).trim().isEmpty()) {
+                                    String safe = JSONObject.quote(matches.get(0).trim());
                                     dispatchJs("window.__onNativeSpeechResult && window.__onNativeSpeechResult(" + safe + ");");
                                 } else {
                                     dispatchJs("window.__onNativeSpeechError && window.__onNativeSpeechError(7);");
                                 }
                             }
                             @Override public void onPartialResults(Bundle partialResults) {
+                                if (mySession != listenSessionCounter || delivered) return;
                                 ArrayList<String> matches = partialResults != null ? partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) : null;
-                                if (matches != null && !matches.isEmpty()) {
-                                    String safe = JSONObject.quote(matches.get(0));
+                                if (matches != null && !matches.isEmpty() && matches.get(0) != null && !matches.get(0).trim().isEmpty()) {
+                                    String safe = JSONObject.quote(matches.get(0).trim());
                                     dispatchJs("window.__onNativeSpeechPartial && window.__onNativeSpeechPartial(" + safe + ");");
                                 }
                             }
@@ -430,11 +480,18 @@ public class MainActivity extends Activity {
                         });
                         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                        intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+                        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, resolvedLang);
+                        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, resolvedLang);
                         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
                         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+                        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1400L);
+                        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1100L);
                         speechRecognizer.startListening(intent);
                     } catch (Exception e) {
-                        dispatchJs("window.__onNativeSpeechError && window.__onNativeSpeechError(-1);");
+                        if (mySession == listenSessionCounter) {
+                            dispatchJs("window.__onNativeSpeechError && window.__onNativeSpeechError(-1);");
+                        }
                     }
                 }
             });
@@ -443,6 +500,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void stopNativeListen() {
+            listenSessionCounter++;
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.sofia.companion"
-    android:versionCode="30"
-    android:versionName="3.0.0">
+    android:versionCode="31"
+    android:versionName="3.1.0">
 
-    <!-- Built specifically for Android 12+ (API 31+) -->
+    <!-- Built for Android 7.0+ (API 24+) up to Android 14+ (API 34) -->
     <uses-sdk
-        android:minSdkVersion="31"
+        android:minSdkVersion="24"
         android:targetSdkVersion="34" />
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -16,6 +16,16 @@
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <!-- Android 11+ package visibility required for SpeechRecognizer & TextToSpeech -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"

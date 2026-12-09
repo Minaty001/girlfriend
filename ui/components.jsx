@@ -270,7 +270,7 @@ const ModalDialog = ({ isOpen, onClose, titleId, maxWidth = 'max-w-md', children
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`surface-modal w-full ${maxWidth} rounded-t-3xl sm:rounded-3xl p-5 flex flex-col max-h-[90dvh] animate-modal-in`}
+        className={`surface-modal w-full ${maxWidth} rounded-t-3xl sm:rounded-3xl p-5 flex flex-col modal-max-h animate-modal-in`}
         style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -1005,6 +1005,9 @@ const ChatComposer = memo(({
   inputValue,
   onChangeInput,
   onSend,
+  isListening,
+  listeningPartial,
+  onToggleVoice,
   showEmojiPicker,
   onToggleEmojiPicker,
   onInsertEmoji,
@@ -1014,12 +1017,38 @@ const ChatComposer = memo(({
     className="glass-panel border-t px-2.5 sm:px-4 py-2.5 shrink-0"
     style={{ paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom, 0px))' }}
   >
+    {isListening && (
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-w-3xl mx-auto mb-2 px-3 py-1.5 rounded-xl bg-rose-500/15 dark:bg-rose-500/20 border border-rose-400/40 flex items-center justify-between gap-2 text-xs"
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0" aria-hidden="true" />
+          <span className="truncate font-medium text-rose-700 dark:text-rose-200">
+            {listeningPartial ? `Hearing: "${listeningPartial}"` : 'Listening... speak naturally'}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onToggleVoice}
+          className="text-[11px] font-bold text-rose-700 dark:text-rose-200 underline shrink-0"
+        >
+          Stop
+        </button>
+      </div>
+    )}
     <div className="flex items-end gap-1.5 sm:gap-2 max-w-3xl mx-auto">
       <button
         type="button"
-        onClick={() => onSend('Sent a voice note', 'voice', '#')}
-        className="touch-target flex items-center justify-center rounded-full text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press"
-        aria-label="Send voice note"
+        onClick={onToggleVoice}
+        aria-pressed={isListening}
+        aria-label={isListening ? 'Stop voice listening' : 'Speak a message'}
+        className={`touch-target flex items-center justify-center rounded-full btn-press ${
+          isListening
+            ? 'bg-rose-500 text-white shadow-sm animate-pulse'
+            : 'text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800'
+        }`}
       >
         <Icon name="mic" className="w-5 h-5" />
       </button>

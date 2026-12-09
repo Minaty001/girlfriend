@@ -561,6 +561,228 @@ const {
   useCallback,
   memo
 } = React;
+const SPEECH_LANG_OPTIONS = [{
+  id: 'en-IN',
+  label: 'EN-IN'
+}, {
+  id: 'hi-IN',
+  label: 'HI'
+}, {
+  id: 'en-US',
+  label: 'EN-US'
+}];
+function startUnifiedSpeechCapture({
+  lang = 'en-IN',
+  onState,
+  onMicLevel,
+  onPartial,
+  onResult,
+  onError,
+  onPermission
+}) {
+  let stopped = false;
+  let webRec = null;
+  let pulseTimer = null;
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    if (pulseTimer) {
+      clearInterval(pulseTimer);
+      pulseTimer = null;
+    }
+    try {
+      if (window.SofiaAndroid && typeof window.SofiaAndroid.stopNativeListen === 'function') {
+        window.SofiaAndroid.stopNativeListen();
+      }
+    } catch (e) {}
+    if (window.__onNativeSpeechState) window.__onNativeSpeechState = null;
+    if (window.__onNativeSpeechStatus) window.__onNativeSpeechStatus = null;
+    if (window.__onNativeMicLevel) window.__onNativeMicLevel = null;
+    if (window.__onNativeSpeechPartial) window.__onNativeSpeechPartial = null;
+    if (window.__onNativeSpeechResult) window.__onNativeSpeechResult = null;
+    if (window.__onNativeSpeechError) window.__onNativeSpeechError = null;
+    if (webRec) {
+      try {
+        webRec.onresult = null;
+        webRec.onerror = null;
+        webRec.onend = null;
+        webRec.stop();
+      } catch (e) {}
+      webRec = null;
+    }
+    if (onMicLevel) onMicLevel(0);
+  };
+  if (typeof window !== 'undefined' && window.SofiaAndroid && typeof window.SofiaAndroid.startNativeListen === 'function') {
+    let nativeStatus = '';
+    window.__onNativeSpeechState = st => {
+      if (!stopped && onState) onState(st);
+    };
+    window.__onNativeSpeechStatus = status => {
+      nativeStatus = status || '';
+    };
+    window.__onNativeMicLevel = lvl => {
+      if (!stopped && onMicLevel) onMicLevel(lvl);
+    };
+    window.__onNativeSpeechPartial = partial => {
+      if (!stopped && partial && onPartial) onPartial(partial);
+    };
+    window.__onNativeSpeechResult = finalText => {
+      if (stopped) return;
+      stop();
+      if (finalText && onResult) onResult(finalText);
+    };
+    window.__onNativeAudioPermission = granted => {
+      if (onPermission) onPermission(!!granted);
+    };
+    window.__onNativeSpeechError = errCode => {
+      if (stopped) return;
+      stop();
+      let kind = 'unknown';
+      if (errCode === 9) kind = 'permission-denied';else if (errCode === 6 || errCode === 7) kind = 'no-speech';else if (errCode === 8) kind = 'busy';else if (errCode === 1 || errCode === 2) kind = 'network';else if (errCode === 12 || errCode === 13) kind = 'unavailable';
+      if (onError) onError(kind, errCode);
+    };
+    try {
+      const ok = window.SofiaAndroid.startNativeListen(lang);
+      if (ok) {
+        if (onState) onState('listening');
+        return stop;
+      }
+      stop();
+      if (nativeStatus === 'permission_needed') {
+        if (onError) onError('permission-denied', 9);
+        return () => {};
+      }
+      if (nativeStatus === 'unavailable') {
+        if (onError) onError('unavailable', -2);
+        return () => {};
+      }
+    } catch (e) {
+      stop();
+    }
+  }
+  const SpeechRec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  if (SpeechRec) {
+    try {
+      let delivered = false;
+      const rec = new SpeechRec();
+      rec.lang = lang || 'en-IN';
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+      rec.onstart = () => {
+        if (stopped) return;
+        if (onState) onState('listening');
+        pulseTimer = setInterval(() => {
+          if (!stopped && onMicLevel) {
+            onMicLevel(22 + Math.floor(Math.random() * 28));
+          }
+        }, 180);
+      };
+      rec.onresult = event => {
+        if (stopped || delivered) return;
+        const last = event.results[event.results.length - 1];
+        const t = (last?.[0]?.transcript || '').trim();
+        if (t && onPartial) onPartial(t);
+        if (last?.isFinal && t) {
+          delivered = true;
+          stop();
+          if (onResult) onResult(t);
+        }
+      };
+      rec.onerror = ev => {
+        if (stopped || delivered) return;
+        const code = ev?.error || '';
+        stop();
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          if (onError) onError('permission-denied', code);
+        } else if (code === 'no-speech' || code === 'aborted') {
+          if (onError) onError('no-speech', code);
+        } else if (code === 'network') {
+          if (onError) onError('network', code);
+        } else {
+          if (onError) onError('unknown', code);
+        }
+      };
+      rec.onend = () => {
+        if (stopped || delivered) return;
+        stop();
+        if (onError) onError('no-speech', 'ended');
+      };
+      webRec = rec;
+      rec.start();
+      if (onState) onState('listening');
+      return stop;
+    } catch (e) {
+      stop();
+    }
+  }
+  if (onError) onError('unavailable', 'no-speech-api');
+  return () => {};
+}
+const useChatDictation = ({
+  speechLang = 'en-IN',
+  onFinalTranscript,
+  onErrorToast
+}) => {
+  const [isListening, setIsListening] = useState(false);
+  const [partialText, setPartialText] = useState('');
+  const stopCaptureRef = useRef(null);
+  const partialRef = useRef('');
+  partialRef.current = partialText;
+  const stopDictation = useCallback(() => {
+    if (stopCaptureRef.current) {
+      try {
+        stopCaptureRef.current();
+      } catch (e) {}
+      stopCaptureRef.current = null;
+    }
+    setIsListening(false);
+  }, []);
+  const toggleDictation = useCallback(() => {
+    if (isListening) {
+      const buffered = partialRef.current.trim();
+      stopDictation();
+      setPartialText('');
+      if (buffered && onFinalTranscript) {
+        onFinalTranscript(buffered);
+      }
+      return;
+    }
+    setPartialText('');
+    setIsListening(true);
+    stopCaptureRef.current = startUnifiedSpeechCapture({
+      lang: speechLang,
+      onPartial: text => setPartialText(text),
+      onResult: text => {
+        stopCaptureRef.current = null;
+        setIsListening(false);
+        setPartialText('');
+        if (onFinalTranscript) onFinalTranscript(text);
+      },
+      onError: kind => {
+        stopCaptureRef.current = null;
+        setIsListening(false);
+        setPartialText('');
+        if (kind === 'permission-denied' && onErrorToast) {
+          onErrorToast('Allow microphone permission to speak.');
+        } else if (kind === 'unavailable' && onErrorToast) {
+          onErrorToast('Voice input unavailable on this device.');
+        } else if (kind === 'no-speech' && onErrorToast) {
+          onErrorToast("Didn't hear anything — tap mic and speak.");
+        } else if (kind === 'network' && onErrorToast) {
+          onErrorToast('Speech service needs network connection.');
+        }
+      }
+    });
+  }, [isListening, onErrorToast, onFinalTranscript, speechLang, stopDictation]);
+  useEffect(() => () => stopDictation(), [stopDictation]);
+  return {
+    isListening,
+    partialText,
+    toggleDictation,
+    stopDictation
+  };
+};
 const useCallSession = ({
   companionName,
   currentGenderMode,
@@ -579,25 +801,39 @@ const useCallSession = ({
   const [liveTranscript, setLiveTranscript] = useState('');
   const [companionLine, setCompanionLine] = useState('');
   const [speechAvailable, setSpeechAvailable] = useState(true);
+  const [speechStatusMsg, setSpeechStatusMsg] = useState('');
+  const [speechLang, setSpeechLangState] = useState(() => localStorage.getItem('speechLang') || 'en-IN');
   const callVideoRef = useRef(null);
   const videoStreamRef = useRef(null);
   const ringAudioCtxRef = useRef(null);
   const ringIntervalRef = useRef(null);
   const connectTimerRef = useRef(null);
   const durationIntervalRef = useRef(null);
-  const recognitionRef = useRef(null);
+  const captureStopRef = useRef(null);
+  const listenRetryTimerRef = useRef(null);
   const ttsSafetyTimerRef = useRef(null);
   const activeCallRef = useRef(null);
   const callStatusRef = useRef('Idle');
+  const callPhaseRef = useRef('ringing');
   const isMutedRef = useRef(false);
   const speakerOnRef = useRef(true);
   const busyTurnRef = useRef(false);
   const callTimeRef = useRef(0);
+  const emptyRetryCountRef = useRef(0);
+  const speechLangRef = useRef(speechLang);
   activeCallRef.current = activeCall;
   callStatusRef.current = callStatus;
+  callPhaseRef.current = callPhase;
   isMutedRef.current = isMuted;
   speakerOnRef.current = speakerOn;
   callTimeRef.current = callTime;
+  speechLangRef.current = speechLang;
+  const setSpeechLang = useCallback(nextLang => {
+    setSpeechLangState(nextLang);
+    try {
+      localStorage.setItem('speechLang', nextLang);
+    } catch (e) {}
+  }, []);
   const stopRingAudio = useCallback(() => {
     if (ringIntervalRef.current) {
       clearInterval(ringIntervalRef.current);
@@ -615,6 +851,7 @@ const useCallSession = ({
       clearTimeout(ttsSafetyTimerRef.current);
       ttsSafetyTimerRef.current = null;
     }
+    window.__onNativeTtsDone = null;
     try {
       if (window.SofiaAndroid && typeof window.SofiaAndroid.stopSpeakNative === 'function') {
         window.SofiaAndroid.stopSpeakNative();
@@ -627,17 +864,15 @@ const useCallSession = ({
     } catch (e) {}
   }, []);
   const stopListening = useCallback(() => {
-    try {
-      if (window.SofiaAndroid && typeof window.SofiaAndroid.stopNativeListen === 'function') {
-        window.SofiaAndroid.stopNativeListen();
-      }
-    } catch (e) {}
-    if (recognitionRef.current) {
+    if (listenRetryTimerRef.current) {
+      clearTimeout(listenRetryTimerRef.current);
+      listenRetryTimerRef.current = null;
+    }
+    if (captureStopRef.current) {
       try {
-        recognitionRef.current.onend = null;
-        recognitionRef.current.stop();
+        captureStopRef.current();
       } catch (e) {}
-      recognitionRef.current = null;
+      captureStopRef.current = null;
     }
     setMicLevel(0);
   }, []);
@@ -687,13 +922,14 @@ const useCallSession = ({
     setCompanionLine(raw);
     if (!raw || !speakerOnRef.current) {
       if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current) {
-        setTimeout(() => startListeningRef.current && startListeningRef.current(), 200);
+        listenRetryTimerRef.current = setTimeout(() => startListeningRef.current && startListeningRef.current(), 220);
       }
       return;
     }
     stopListening();
     stopSpeaking();
     setCallPhase('speaking');
+    setSpeechStatusMsg('');
     const cleanSpeech = raw.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/\[Thinking:[\s\S]*?\]\s*/g, '').replace(/\s+/g, ' ').trim();
     if (!cleanSpeech) {
       if (!isMutedRef.current && startListeningRef.current) startListeningRef.current();
@@ -704,9 +940,14 @@ const useCallSession = ({
         clearTimeout(ttsSafetyTimerRef.current);
         ttsSafetyTimerRef.current = null;
       }
+      window.__onNativeTtsDone = null;
       if (!activeCallRef.current || callStatusRef.current !== 'Connected') return;
       if (!isMutedRef.current && startListeningRef.current) {
-        startListeningRef.current();
+        listenRetryTimerRef.current = setTimeout(() => {
+          if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
+            startListeningRef.current && startListeningRef.current();
+          }
+        }, 250);
       } else {
         setCallPhase('muted');
       }
@@ -738,8 +979,10 @@ const useCallSession = ({
     const text = (rawText || '').trim();
     if (!text || busyTurnRef.current || !activeCallRef.current) return;
     busyTurnRef.current = true;
+    emptyRetryCountRef.current = 0;
     stopListening();
     setLiveTranscript(text);
+    setSpeechStatusMsg('');
     setCallPhase('thinking');
     try {
       const reply = await onGenerateCallReply(text);
@@ -755,95 +998,105 @@ const useCallSession = ({
     }
   }, [onGenerateCallReply, onCallTranscriptTurn, speakCallText, stopListening]);
   const startListening = useCallback(() => {
-    if (!activeCallRef.current || callStatusRef.current !== 'Connected' || isMutedRef.current || busyTurnRef.current) {
-      if (isMutedRef.current) setCallPhase('muted');
+    if (!activeCallRef.current || callStatusRef.current !== 'Connected' || busyTurnRef.current) {
+      return;
+    }
+    if (isMutedRef.current) {
+      setCallPhase('muted');
       return;
     }
     stopListening();
-    if (window.SofiaAndroid && typeof window.SofiaAndroid.startNativeListen === 'function') {
-      window.__onNativeSpeechState = st => {
-        if (st === 'listening' && activeCallRef.current) setCallPhase('listening');
-      };
-      window.__onNativeMicLevel = lvl => {
-        if (activeCallRef.current) setMicLevel(lvl);
-      };
-      window.__onNativeSpeechPartial = partial => {
-        if (partial && activeCallRef.current) setLiveTranscript(partial);
-      };
-      window.__onNativeSpeechResult = finalText => {
-        if (finalText && activeCallRef.current) sendCallUtterance(finalText);
-      };
-      window.__onNativeAudioPermission = granted => {
-        setSpeechAvailable(!!granted);
-        if (granted && activeCallRef.current && !isMutedRef.current) {
-          setTimeout(() => startListeningRef.current && startListeningRef.current(), 250);
-        } else if (!granted) {
-          setCallPhase('muted');
-        }
-      };
-      window.__onNativeSpeechError = errCode => {
-        if (!activeCallRef.current || callStatusRef.current !== 'Connected' || isMutedRef.current || busyTurnRef.current) return;
-        if (errCode === 9) {
-          setSpeechAvailable(false);
-          setCallPhase('muted');
-          return;
-        }
-        setTimeout(() => {
-          if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
-            startListeningRef.current && startListeningRef.current();
-          }
-        }, 550);
-      };
-      try {
-        const ok = window.SofiaAndroid.startNativeListen();
-        if (ok) {
-          setSpeechAvailable(true);
-          setCallPhase('listening');
-          return;
-        }
-      } catch (e) {}
-    }
-    const SpeechRec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
-    if (SpeechRec) {
-      try {
-        const rec = new SpeechRec();
-        rec.lang = 'en-IN';
-        rec.interimResults = true;
-        rec.maxAlternatives = 1;
-        rec.onstart = () => {
-          if (activeCallRef.current) setCallPhase('listening');
-        };
-        rec.onresult = event => {
-          const last = event.results[event.results.length - 1];
-          const t = last?.[0]?.transcript || '';
-          if (t) setLiveTranscript(t);
-          if (last?.isFinal && t.trim()) {
-            sendCallUtterance(t);
-          }
-        };
-        rec.onerror = ev => {
-          if (ev?.error === 'not-allowed' || ev?.error === 'service-not-allowed') {
-            setSpeechAvailable(false);
-            setCallPhase('muted');
-          }
-        };
-        rec.onend = () => {
-          recognitionRef.current = null;
-          if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
-            setTimeout(() => startListeningRef.current && startListeningRef.current(), 450);
-          }
-        };
-        recognitionRef.current = rec;
-        rec.start();
+    setSpeechStatusMsg('');
+    captureStopRef.current = startUnifiedSpeechCapture({
+      lang: speechLangRef.current,
+      onState: st => {
+        if (!activeCallRef.current) return;
         setSpeechAvailable(true);
-        setCallPhase('listening');
-        return;
-      } catch (e) {}
-    }
-    setSpeechAvailable(false);
-    setCallPhase('listening');
+        setCallPhase(st === 'processing' ? 'thinking' : 'listening');
+      },
+      onMicLevel: lvl => {
+        if (activeCallRef.current) setMicLevel(lvl);
+      },
+      onPartial: partial => {
+        if (partial && activeCallRef.current) {
+          setLiveTranscript(partial);
+          setSpeechStatusMsg('');
+        }
+      },
+      onResult: finalText => {
+        captureStopRef.current = null;
+        if (finalText && activeCallRef.current) {
+          sendCallUtterance(finalText);
+        }
+      },
+      onPermission: granted => {
+        if (!activeCallRef.current) return;
+        if (granted) {
+          setSpeechAvailable(true);
+          emptyRetryCountRef.current = 0;
+          setSpeechStatusMsg('');
+          if (callStatusRef.current === 'Connected' && !isMutedRef.current) {
+            listenRetryTimerRef.current = setTimeout(() => startListeningRef.current && startListeningRef.current(), 250);
+          }
+        } else {
+          setSpeechAvailable(false);
+          setCallPhase('permission_needed');
+          setSpeechStatusMsg('Microphone permission denied — tap the orb to grant access.');
+        }
+      },
+      onError: kind => {
+        captureStopRef.current = null;
+        if (!activeCallRef.current || callStatusRef.current !== 'Connected' || isMutedRef.current || busyTurnRef.current) return;
+        if (kind === 'permission-denied') {
+          setSpeechAvailable(false);
+          setCallPhase('permission_needed');
+          setSpeechStatusMsg('Allow microphone permission, then tap the orb to speak.');
+          return;
+        }
+        if (kind === 'unavailable') {
+          setSpeechAvailable(false);
+          setCallPhase('unavailable');
+          setSpeechStatusMsg('Speech service unavailable on this device — use quick lines below.');
+          return;
+        }
+        if (kind === 'network') {
+          setCallPhase('paused');
+          setSpeechStatusMsg('Speech recognition needs internet — tap orb to retry.');
+          return;
+        }
+        const maxRetries = kind === 'busy' ? 2 : 3;
+        if (emptyRetryCountRef.current < maxRetries) {
+          emptyRetryCountRef.current += 1;
+          const delay = kind === 'busy' ? 750 : 600;
+          listenRetryTimerRef.current = setTimeout(() => {
+            if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
+              startListeningRef.current && startListeningRef.current();
+            }
+          }, delay);
+          return;
+        }
+        setCallPhase('paused');
+        setSpeechStatusMsg(kind === 'busy' ? 'Microphone was busy — tap the orb to resume speaking.' : 'Paused after silence — tap the orb when ready to speak.');
+      }
+    });
   }, [sendCallUtterance, stopListening]);
   startListeningRef.current = startListening;
+  const tapCallOrb = useCallback(() => {
+    if (!activeCallRef.current || callStatusRef.current !== 'Connected' || busyTurnRef.current) return;
+    if (callPhaseRef.current === 'speaking') {
+      stopSpeaking();
+    }
+    if (callPhaseRef.current === 'permission_needed' && window.SofiaAndroid && typeof window.SofiaAndroid.ensureMicPermission === 'function') {
+      const ok = window.SofiaAndroid.ensureMicPermission();
+      if (!ok) return;
+    }
+    emptyRetryCountRef.current = 0;
+    setIsMuted(false);
+    isMutedRef.current = false;
+    setSpeechAvailable(true);
+    setSpeechStatusMsg('');
+    startListening();
+  }, [startListening, stopSpeaking]);
   const endCall = useCallback(() => {
     const kind = activeCallRef.current;
     const dur = callTimeRef.current;
@@ -861,6 +1114,7 @@ const useCallSession = ({
     stopSpeaking();
     stopCallVideo();
     busyTurnRef.current = false;
+    emptyRetryCountRef.current = 0;
     setActiveCall(null);
     setCallStatus('Idle');
     setCallPhase('ringing');
@@ -868,6 +1122,7 @@ const useCallSession = ({
     setIsMuted(false);
     setLiveTranscript('');
     setCompanionLine('');
+    setSpeechStatusMsg('');
     if (wasConnected && kind && onCallSummary) {
       const fmt = `${String(Math.floor(dur / 60)).padStart(2, '0')}:${String(dur % 60).padStart(2, '0')}`;
       onCallSummary(`${kind} call ended · ${fmt}`);
@@ -875,6 +1130,7 @@ const useCallSession = ({
   }, [onCallSummary, stopCallVideo, stopListening, stopRingAudio, stopSpeaking]);
   const startCall = useCallback((kind = 'Voice') => {
     if (activeCallRef.current) return;
+    emptyRetryCountRef.current = 0;
     setActiveCall(kind);
     setCallStatus('Calling...');
     setCallPhase('ringing');
@@ -883,6 +1139,13 @@ const useCallSession = ({
     setSpeakerOn(true);
     setLiveTranscript('');
     setCompanionLine('');
+    setSpeechAvailable(true);
+    setSpeechStatusMsg('');
+    try {
+      if (window.SofiaAndroid && typeof window.SofiaAndroid.ensureMicPermission === 'function') {
+        window.SofiaAndroid.ensureMicPermission();
+      }
+    } catch (e) {}
     if (kind === 'Video') {
       startCallVideo();
     }
@@ -923,11 +1186,14 @@ const useCallSession = ({
   const toggleMute = useCallback(() => {
     setIsMuted(prev => {
       const next = !prev;
+      isMutedRef.current = next;
       if (next) {
         stopListening();
         setCallPhase('muted');
+        setSpeechStatusMsg('');
       } else if (callStatusRef.current === 'Connected') {
-        setTimeout(() => startListeningRef.current && startListeningRef.current(), 120);
+        emptyRetryCountRef.current = 0;
+        listenRetryTimerRef.current = setTimeout(() => startListeningRef.current && startListeningRef.current(), 120);
       }
       return next;
     });
@@ -977,9 +1243,13 @@ const useCallSession = ({
     liveTranscript,
     companionLine,
     speechAvailable,
+    speechStatusMsg,
+    speechLang,
+    setSpeechLang,
     callVideoRef,
     startCall,
     endCall,
+    tapCallOrb,
     toggleMute,
     toggleSpeaker,
     toggleVideo,
@@ -1372,7 +1642,7 @@ const ModalDialog = ({
     "aria-modal": "true",
     "aria-labelledby": titleId,
     tabIndex: -1,
-    className: `surface-modal w-full ${maxWidth} rounded-t-3xl sm:rounded-3xl p-5 flex flex-col max-h-[90dvh] animate-modal-in`,
+    className: `surface-modal w-full ${maxWidth} rounded-t-3xl sm:rounded-3xl p-5 flex flex-col modal-max-h animate-modal-in`,
     style: {
       paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))'
     },
@@ -2024,6 +2294,9 @@ const ChatComposer = memo(({
   inputValue,
   onChangeInput,
   onSend,
+  isListening,
+  listeningPartial,
+  onToggleVoice,
   showEmojiPicker,
   onToggleEmojiPicker,
   onInsertEmoji,
@@ -2033,13 +2306,29 @@ const ChatComposer = memo(({
   style: {
     paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom, 0px))'
   }
+}, isListening && React.createElement("div", {
+  role: "status",
+  "aria-live": "polite",
+  className: "max-w-3xl mx-auto mb-2 px-3 py-1.5 rounded-xl bg-rose-500/15 dark:bg-rose-500/20 border border-rose-400/40 flex items-center justify-between gap-2 text-xs"
 }, React.createElement("div", {
+  className: "flex items-center gap-2 min-w-0"
+}, React.createElement("span", {
+  className: "w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0",
+  "aria-hidden": "true"
+}), React.createElement("span", {
+  className: "truncate font-medium text-rose-700 dark:text-rose-200"
+}, listeningPartial ? `Hearing: "${listeningPartial}"` : 'Listening... speak naturally')), React.createElement("button", {
+  type: "button",
+  onClick: onToggleVoice,
+  className: "text-[11px] font-bold text-rose-700 dark:text-rose-200 underline shrink-0"
+}, "Stop")), React.createElement("div", {
   className: "flex items-end gap-1.5 sm:gap-2 max-w-3xl mx-auto"
 }, React.createElement("button", {
   type: "button",
-  onClick: () => onSend('Sent a voice note', 'voice', '#'),
-  className: "touch-target flex items-center justify-center rounded-full text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
-  "aria-label": "Send voice note"
+  onClick: onToggleVoice,
+  "aria-pressed": isListening,
+  "aria-label": isListening ? 'Stop voice listening' : 'Speak a message',
+  className: `touch-target flex items-center justify-center rounded-full btn-press ${isListening ? 'bg-rose-500 text-white shadow-sm animate-pulse' : 'text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800'}`
 }, React.createElement(Icon, {
   name: "mic",
   className: "w-5 h-5"
@@ -2702,6 +2991,11 @@ const CallOverlayModal = ({
   micLevel,
   liveTranscript,
   companionLine,
+  speechAvailable,
+  speechStatusMsg,
+  speechLang,
+  onChangeSpeechLang,
+  onTapOrb,
   callVideoRef,
   onToggleMute,
   onToggleSpeaker,
@@ -2712,7 +3006,8 @@ const CallOverlayModal = ({
   const [quickSay, setQuickSay] = useState('');
   if (!activeCall) return null;
   const formatted = `${String(Math.floor(callTime / 60)).padStart(2, '0')}:${String(callTime % 60).padStart(2, '0')}`;
-  const phaseLabel = callStatus !== 'Connected' ? callStatus : callPhase === 'speaking' ? `${companionName} speaking...` : callPhase === 'thinking' ? `${companionName} thinking...` : callPhase === 'muted' ? 'Microphone muted' : 'Listening... speak naturally';
+  const phaseLabel = callStatus !== 'Connected' ? callStatus : callPhase === 'speaking' ? `${companionName} speaking · tap orb to interrupt` : callPhase === 'thinking' ? `${companionName} thinking...` : callPhase === 'muted' ? 'Microphone muted' : callPhase === 'permission_needed' ? 'Mic permission needed · tap orb' : callPhase === 'unavailable' ? 'Voice mic unavailable · type below' : callPhase === 'paused' ? 'Listening paused · tap orb to speak' : 'Listening... speak naturally';
+  const orbRingClass = callStatus !== 'Connected' ? 'border-white/30' : callPhase === 'speaking' ? 'border-pastelPink-400 scale-105 shadow-[0_0_28px_rgba(244,63,94,0.45)]' : callPhase === 'listening' ? 'border-emerald-400 shadow-[0_0_28px_rgba(52,211,153,0.4)]' : callPhase === 'permission_needed' || callPhase === 'unavailable' || callPhase === 'paused' ? 'border-amber-400 border-dashed' : 'border-white/30';
   const handleQuickSend = () => {
     const clean = quickSay.trim();
     if (!clean) return;
@@ -2729,14 +3024,23 @@ const CallOverlayModal = ({
       paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))'
     }
   }, React.createElement("div", {
-    className: "w-full max-w-md flex items-start justify-between gap-3"
+    className: "w-full max-w-md flex items-start justify-between gap-2"
   }, React.createElement("div", {
-    className: "text-left"
+    className: "flex flex-wrap items-center gap-1.5 text-left"
   }, React.createElement("span", {
     className: "inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-pastelPink-200 font-semibold"
   }, React.createElement("span", {
     className: `w-2 h-2 rounded-full ${callStatus === 'Connected' ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}`
-  }), React.createElement("span", null, activeCall, " Call \xB7 ", callStatus === 'Connected' ? formatted : 'Ringing'))), videoOn && React.createElement("div", {
+  }), React.createElement("span", null, activeCall, " Call \xB7 ", callStatus === 'Connected' ? formatted : 'Ringing')), React.createElement("div", {
+    className: "inline-flex rounded-full bg-white/10 p-0.5",
+    role: "group",
+    "aria-label": "Speech language"
+  }, SPEECH_LANG_OPTIONS.map(opt => React.createElement("button", {
+    key: opt.id,
+    type: "button",
+    onClick: () => onChangeSpeechLang(opt.id),
+    className: `px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors ${speechLang === opt.id ? 'bg-pastelPink-500 text-white' : 'text-white/70 hover:text-white'}`
+  }, opt.label)))), videoOn && React.createElement("div", {
     className: "w-24 h-32 rounded-2xl overflow-hidden border-2 border-white/25 bg-black shadow-lg shrink-0"
   }, React.createElement("video", {
     ref: callVideoRef,
@@ -2746,10 +3050,14 @@ const CallOverlayModal = ({
     className: "w-full h-full object-cover scale-x-[-1]"
   }))), React.createElement("div", {
     className: "flex flex-col items-center max-w-md w-full text-center space-y-4 my-auto"
+  }, React.createElement("button", {
+    type: "button",
+    onClick: onTapOrb,
+    disabled: callStatus !== 'Connected' || callPhase === 'thinking',
+    "aria-label": callPhase === 'speaking' ? `Interrupt ${companionName} and speak` : 'Tap to speak or resume microphone',
+    className: "relative rounded-full focus-visible:ring-2 focus-visible:ring-emerald-400 btn-press"
   }, React.createElement("div", {
-    className: "relative"
-  }, React.createElement("div", {
-    className: `w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 transition-all ${callPhase === 'speaking' ? 'border-pastelPink-400 scale-105' : callPhase === 'listening' ? 'border-emerald-400' : 'border-white/30'}`
+    className: `w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 transition-all ${orbRingClass}`
   }, React.createElement("img", {
     src: companionAvatar || 'sofia_avatar.jpg',
     alt: companionName,
@@ -2757,18 +3065,18 @@ const CallOverlayModal = ({
       e.currentTarget.src = 'sofia_avatar.jpg';
     },
     className: "w-full h-full object-cover"
-  })), (callStatus !== 'Connected' || callPhase === 'speaking') && React.createElement("div", {
+  })), (callStatus !== 'Connected' || callPhase === 'speaking' || callPhase === 'listening') && React.createElement("div", {
     className: "absolute inset-0 rounded-full ring-pulse",
     "aria-hidden": "true"
   })), React.createElement("div", null, React.createElement("h2", {
     className: "font-heading font-bold text-2xl"
   }, companionName), React.createElement("p", {
-    className: "text-xs text-plum-200 mt-1 font-medium"
+    className: `text-xs mt-1 font-medium ${callPhase === 'listening' ? 'text-emerald-300' : callPhase === 'permission_needed' || callPhase === 'unavailable' || callPhase === 'paused' ? 'text-amber-300' : 'text-plum-200'}`
   }, phaseLabel)), React.createElement("div", {
     className: "flex items-end justify-center gap-1 h-7",
     "aria-hidden": "true"
   }, [35, 62, 85, 50, 92, 68, 40].map((base, idx) => {
-    const boost = callPhase === 'speaking' ? base : callPhase === 'listening' ? Math.max(20, Math.min(100, base * 0.4 + micLevel * 0.7)) : 18;
+    const boost = callPhase === 'speaking' ? base : callPhase === 'listening' ? Math.max(20, Math.min(100, base * 0.38 + micLevel * 0.72)) : 18;
     return React.createElement("span", {
       key: idx,
       className: `w-1.5 rounded-full transition-all duration-150 ${callPhase === 'speaking' ? 'bg-pastelPink-400 waveform-bar-active' : callPhase === 'listening' ? 'bg-emerald-400' : 'bg-white/25'}`,
@@ -2782,10 +3090,14 @@ const CallOverlayModal = ({
   }, companionLine && React.createElement("div", {
     className: "rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm text-white/95 leading-snug"
   }, companionLine), liveTranscript && React.createElement("p", {
-    className: "text-xs text-emerald-300/90 truncate px-2"
-  }, "You: \"", liveTranscript, "\"")), callStatus === 'Connected' && React.createElement("div", {
+    className: "text-xs text-emerald-300/95 px-2 leading-snug"
+  }, "You: \"", liveTranscript, "\""), speechStatusMsg && React.createElement("p", {
+    className: "text-[11px] text-amber-200/90 bg-amber-500/15 border border-amber-400/25 rounded-xl px-3 py-1.5"
+  }, speechStatusMsg)), callStatus === 'Connected' && React.createElement("div", {
     className: "w-full space-y-2 pt-1"
-  }, React.createElement("div", {
+  }, !speechAvailable && React.createElement("p", {
+    className: "text-[11px] text-white/60"
+  }, "Quick lines & text still trigger voice replies:"), React.createElement("div", {
     className: "flex flex-wrap justify-center gap-1.5"
   }, ['Hey babe', 'Miss me?', 'Kya kar rahi ho?', 'Love you'].map(chip => React.createElement("button", {
     key: chip,
@@ -2876,7 +3188,7 @@ const LightboxModal = ({
 }))), imageUrl && React.createElement("img", {
   src: imageUrl,
   alt: "Shared preview",
-  className: "w-full rounded-2xl object-contain max-h-[65dvh]"
+  className: "w-full rounded-2xl object-contain lightbox-max-h"
 }));
 const TinyAiModal = ({
   isOpen,
@@ -3351,17 +3663,25 @@ const App = () => {
       textareaRef.current.style.height = `${Math.min(128, textareaRef.current.scrollHeight)}px`;
     }
   }, [inputValue]);
-  const speakText = useCallback(text => {
-    if (!ttsEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  const speakText = useCallback((text, forceSpeak = false) => {
+    if (!ttsEnabled && !forceSpeak) return;
+    const clean = (text || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/\[Thinking:[\s\S]*?\]\s*/g, '').replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+    try {
+      if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
+        if (window.SofiaAndroid.speakNative(clean)) return;
+      }
+    } catch (e) {}
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      const clean = text.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/\[Thinking:[\s\S]*?\]\s*/g, '');
       const utter = new SpeechSynthesisUtterance(clean);
       utter.pitch = 1.15;
       utter.rate = 1.02;
       window.speechSynthesis.speak(utter);
     } catch (e) {}
   }, [ttsEnabled]);
+  const spokenTurnRef = useRef(false);
   const simulateTypewriter = useCallback((text, msgId) => {
     let idx = 0;
     let typed = '';
@@ -3805,13 +4125,29 @@ const App = () => {
       }]);
       setIsTyping(false);
       if (companionType === 'text') {
+        const shouldSpeak = spokenTurnRef.current;
+        spokenTurnRef.current = false;
         simulateTypewriter(responseText, companionMsgId);
-        speakText(responseText);
+        speakText(responseText, shouldSpeak);
+      } else {
+        spokenTurnRef.current = false;
       }
     } catch (e) {
+      spokenTurnRef.current = false;
       setIsTyping(false);
     }
   }, [inputValue, messages, mode, backendUrl, currentMod, currentGenderMode, apiProvider, thinkingMode, userName, ferResult, tinyAiStatus, getActiveProviderConfig, fetchBackendState, callDirectCloudProvider, callTinyLocalAI, updateLocalMetrics, computeLocalResponse, simulateTypewriter, speakText, showToast]);
+  const chatDictation = useChatDictation({
+    speechLang: callSession.speechLang,
+    onFinalTranscript: useCallback(spokenText => {
+      spokenTurnRef.current = true;
+      handleSendMessage(spokenText, 'text');
+    }, [handleSendMessage]),
+    onErrorToast: showToast
+  });
+  useEffect(() => {
+    if (callSession.activeCall) chatDictation.stopDictation();
+  }, [callSession.activeCall, chatDictation.stopDictation]);
   const handleSendGift = useCallback(async gift => {
     setShowGiftModal(false);
     let reply = `${gift.emoji} Thank you for the ${gift.label}! (+${gift.points} affection)`;
@@ -4178,9 +4514,8 @@ const App = () => {
   }, [localState.affection, intimacyInfo]);
   const activeProviderCfg = FREE_PROVIDERS[apiProvider] || FREE_PROVIDERS.pollinations;
   return React.createElement("div", {
-    className: "flex w-full overflow-hidden font-body",
+    className: "flex w-full overflow-hidden font-body app-shell-height",
     style: {
-      height: '100dvh',
       paddingTop: 'env(safe-area-inset-top, 0px)'
     }
   }, React.createElement(ToastBanner, {
@@ -4315,6 +4650,9 @@ const App = () => {
     inputValue: inputValue,
     onChangeInput: setInputValue,
     onSend: handleSendMessage,
+    isListening: chatDictation.isListening,
+    listeningPartial: chatDictation.partialText,
+    onToggleVoice: chatDictation.toggleDictation,
     showEmojiPicker: showEmojiPicker,
     onToggleEmojiPicker: () => setShowEmojiPicker(v => !v),
     onInsertEmoji: em => {
@@ -4429,6 +4767,11 @@ const App = () => {
     micLevel: callSession.micLevel,
     liveTranscript: callSession.liveTranscript,
     companionLine: callSession.companionLine,
+    speechAvailable: callSession.speechAvailable,
+    speechStatusMsg: callSession.speechStatusMsg,
+    speechLang: callSession.speechLang,
+    onChangeSpeechLang: callSession.setSpeechLang,
+    onTapOrb: callSession.tapCallOrb,
     callVideoRef: callSession.callVideoRef,
     onToggleMute: callSession.toggleMute,
     onToggleSpeaker: callSession.toggleSpeaker,

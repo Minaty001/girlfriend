@@ -254,3 +254,8 @@ a:focus-visible,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Android 7.0+ (older WebView) safe viewport height with dvh progressive enhancement */
+.app-shell-height { height: 100vh; height: 100dvh; }
+.modal-max-h { max-height: 90vh; max-height: 90dvh; }
+.lightbox-max-h { max-height: 65vh; max-height: 65dvh; }

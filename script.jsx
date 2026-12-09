@@ -343,17 +343,30 @@ const App = () => {
     }
   }, [inputValue]);
 
-  const speakText = useCallback((text) => {
-    if (!ttsEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  const speakText = useCallback((text, forceSpeak = false) => {
+    if (!ttsEnabled && !forceSpeak) return;
+    const clean = (text || '')
+      .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+      .replace(/\[Thinking:[\s\S]*?\]\s*/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) return;
+    try {
+      if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
+        if (window.SofiaAndroid.speakNative(clean)) return;
+      }
+    } catch (e) {}
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      const clean = text.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/\[Thinking:[\s\S]*?\]\s*/g, '');
       const utter = new SpeechSynthesisUtterance(clean);
       utter.pitch = 1.15;
       utter.rate = 1.02;
       window.speechSynthesis.speak(utter);
     } catch (e) {}
   }, [ttsEnabled]);
+
+  const spokenTurnRef = useRef(false);
 
   const simulateTypewriter = useCallback((text, msgId) => {
     let idx = 0;
@@ -744,13 +757,31 @@ const App = () => {
       setIsTyping(false);
 
       if (companionType === 'text') {
+        const shouldSpeak = spokenTurnRef.current;
+        spokenTurnRef.current = false;
         simulateTypewriter(responseText, companionMsgId);
-        speakText(responseText);
+        speakText(responseText, shouldSpeak);
+      } else {
+        spokenTurnRef.current = false;
       }
     } catch (e) {
+      spokenTurnRef.current = false;
       setIsTyping(false);
     }
   }, [inputValue, messages, mode, backendUrl, currentMod, currentGenderMode, apiProvider, thinkingMode, userName, ferResult, tinyAiStatus, getActiveProviderConfig, fetchBackendState, callDirectCloudProvider, callTinyLocalAI, updateLocalMetrics, computeLocalResponse, simulateTypewriter, speakText, showToast]);
+
+  const chatDictation = useChatDictation({
+    speechLang: callSession.speechLang,
+    onFinalTranscript: useCallback((spokenText) => {
+      spokenTurnRef.current = true;
+      handleSendMessage(spokenText, 'text');
+    }, [handleSendMessage]),
+    onErrorToast: showToast,
+  });
+
+  useEffect(() => {
+    if (callSession.activeCall) chatDictation.stopDictation();
+  }, [callSession.activeCall, chatDictation.stopDictation]);
 
   const handleSendGift = useCallback(async (gift) => {
     setShowGiftModal(false);
@@ -1029,8 +1060,8 @@ const App = () => {
 
   return (
     <div
-      className="flex w-full overflow-hidden font-body"
-      style={{ height: '100dvh', paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      className="flex w-full overflow-hidden font-body app-shell-height"
+      style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
     >
       <ToastBanner toast={toastMsg} onDismiss={() => setToastMsg('')} />
 
@@ -1157,6 +1188,9 @@ const App = () => {
           inputValue={inputValue}
           onChangeInput={setInputValue}
           onSend={handleSendMessage}
+          isListening={chatDictation.isListening}
+          listeningPartial={chatDictation.partialText}
+          onToggleVoice={chatDictation.toggleDictation}
           showEmojiPicker={showEmojiPicker}
           onToggleEmojiPicker={() => setShowEmojiPicker((v) => !v)}
           onInsertEmoji={(em) => {
@@ -1276,6 +1310,11 @@ const App = () => {
         micLevel={callSession.micLevel}
         liveTranscript={callSession.liveTranscript}
         companionLine={callSession.companionLine}
+        speechAvailable={callSession.speechAvailable}
+        speechStatusMsg={callSession.speechStatusMsg}
+        speechLang={callSession.speechLang}
+        onChangeSpeechLang={callSession.setSpeechLang}
+        onTapOrb={callSession.tapCallOrb}
         callVideoRef={callSession.callVideoRef}
         onToggleMute={callSession.toggleMute}
         onToggleSpeaker={callSession.toggleSpeaker}

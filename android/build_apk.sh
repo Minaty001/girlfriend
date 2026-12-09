@@ -10,7 +10,7 @@ ANDROID_JAR="/usr/lib/android-sdk/platforms/android-23/android.jar"
 DX_BIN="/usr/lib/android-sdk/build-tools/debian/dx"
 KEYSTORE="${SOFIA_KEYSTORE:-$ANDROID_DIR/sofia-release.jks}"
 KEY_ALIAS="${SOFIA_KEY_ALIAS:-sofia}"
-APK_OUT="$DIST_DIR/Sofia-AI-Android12plus.apk"
+APK_OUT="$DIST_DIR/Sofia-AI-Android7plus.apk"
 
 # --dev signs with a throwaway keystore that uses a public, well-known password,
 # so anyone can build and test without owning the release key.
@@ -86,7 +86,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -dname "CN=Sofia AI, OU=Companion, O=Sofia, L=Termux, ST=Android, C=US" >/dev/null 2>&1
 fi
 
-echo "8. Signing APK (v1 + v2 + v3 for Android 12+)..."
+echo "8. Signing APK (v1 + v2 + v3 for Android 7.0+)..."
 apksigner sign \
   --ks "$KEYSTORE" \
   --ks-key-alias "$KEY_ALIAS" \
@@ -99,5 +99,5 @@ apksigner sign \
   "$BUILD_DIR/app-unsigned-aligned.apk"
 
 echo "9. Verifying APK signature & manifest..."
-apksigner verify --verbose "$APK_OUT"
+apksigner verify --verbose --min-sdk-version 24 "$APK_OUT"
 echo "Built APK: $APK_OUT ($(du -h "$APK_OUT" | cut -f1))"

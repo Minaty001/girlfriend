@@ -647,6 +647,11 @@ const CallOverlayModal = ({
   micLevel,
   liveTranscript,
   companionLine,
+  speechAvailable,
+  speechStatusMsg,
+  speechLang,
+  onChangeSpeechLang,
+  onTapOrb,
   callVideoRef,
   onToggleMute,
   onToggleSpeaker,
@@ -661,12 +666,28 @@ const CallOverlayModal = ({
   const phaseLabel = callStatus !== 'Connected'
     ? callStatus
     : callPhase === 'speaking'
-      ? `${companionName} speaking...`
+      ? `${companionName} speaking · tap orb to interrupt`
       : callPhase === 'thinking'
         ? `${companionName} thinking...`
         : callPhase === 'muted'
           ? 'Microphone muted'
-          : 'Listening... speak naturally';
+          : callPhase === 'permission_needed'
+            ? 'Mic permission needed · tap orb'
+            : callPhase === 'unavailable'
+              ? 'Voice mic unavailable · type below'
+              : callPhase === 'paused'
+                ? 'Listening paused · tap orb to speak'
+                : 'Listening... speak naturally';
+
+  const orbRingClass = callStatus !== 'Connected'
+    ? 'border-white/30'
+    : callPhase === 'speaking'
+      ? 'border-pastelPink-400 scale-105 shadow-[0_0_28px_rgba(244,63,94,0.45)]'
+      : callPhase === 'listening'
+        ? 'border-emerald-400 shadow-[0_0_28px_rgba(52,211,153,0.4)]'
+        : callPhase === 'permission_needed' || callPhase === 'unavailable' || callPhase === 'paused'
+          ? 'border-amber-400 border-dashed'
+          : 'border-white/30';
 
   const handleQuickSend = () => {
     const clean = quickSay.trim();
@@ -686,13 +707,29 @@ const CallOverlayModal = ({
         paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))',
       }}
     >
-      {/* Top Status Bar & Optional Front Camera Self-View PiP */}
-      <div className="w-full max-w-md flex items-start justify-between gap-3">
-        <div className="text-left">
+      {/* Top Status Bar, Voice Language & Optional Front Camera PiP */}
+      <div className="w-full max-w-md flex items-start justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 text-left">
           <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-pastelPink-200 font-semibold">
             <span className={`w-2 h-2 rounded-full ${callStatus === 'Connected' ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}`} />
             <span>{activeCall} Call · {callStatus === 'Connected' ? formatted : 'Ringing'}</span>
           </span>
+          <div className="inline-flex rounded-full bg-white/10 p-0.5" role="group" aria-label="Speech language">
+            {SPEECH_LANG_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => onChangeSpeechLang(opt.id)}
+                className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors ${
+                  speechLang === opt.id
+                    ? 'bg-pastelPink-500 text-white'
+                    : 'text-white/70 hover:text-white'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {videoOn && (
@@ -702,16 +739,16 @@ const CallOverlayModal = ({
         )}
       </div>
 
-      {/* Center Portrait, Voice Wave & Live Captions */}
+      {/* Interactive Center Portrait, Voice Wave & Live Captions */}
       <div className="flex flex-col items-center max-w-md w-full text-center space-y-4 my-auto">
-        <div className="relative">
-          <div className={`w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 transition-all ${
-            callPhase === 'speaking'
-              ? 'border-pastelPink-400 scale-105'
-              : callPhase === 'listening'
-                ? 'border-emerald-400'
-                : 'border-white/30'
-          }`}>
+        <button
+          type="button"
+          onClick={onTapOrb}
+          disabled={callStatus !== 'Connected' || callPhase === 'thinking'}
+          aria-label={callPhase === 'speaking' ? `Interrupt ${companionName} and speak` : 'Tap to speak or resume microphone'}
+          className="relative rounded-full focus-visible:ring-2 focus-visible:ring-emerald-400 btn-press"
+        >
+          <div className={`w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 transition-all ${orbRingClass}`}>
             <img
               src={companionAvatar || 'sofia_avatar.jpg'}
               alt={companionName}
@@ -719,14 +756,22 @@ const CallOverlayModal = ({
               className="w-full h-full object-cover"
             />
           </div>
-          {(callStatus !== 'Connected' || callPhase === 'speaking') && (
+          {(callStatus !== 'Connected' || callPhase === 'speaking' || callPhase === 'listening') && (
             <div className="absolute inset-0 rounded-full ring-pulse" aria-hidden="true" />
           )}
-        </div>
+        </button>
 
         <div>
           <h2 className="font-heading font-bold text-2xl">{companionName}</h2>
-          <p className="text-xs text-plum-200 mt-1 font-medium">{phaseLabel}</p>
+          <p className={`text-xs mt-1 font-medium ${
+            callPhase === 'listening'
+              ? 'text-emerald-300'
+              : callPhase === 'permission_needed' || callPhase === 'unavailable' || callPhase === 'paused'
+                ? 'text-amber-300'
+                : 'text-plum-200'
+          }`}>
+            {phaseLabel}
+          </p>
         </div>
 
         {/* Dynamic Voice Bars */}
@@ -735,7 +780,7 @@ const CallOverlayModal = ({
             const boost = callPhase === 'speaking'
               ? base
               : callPhase === 'listening'
-                ? Math.max(20, Math.min(100, base * 0.4 + micLevel * 0.7))
+                ? Math.max(20, Math.min(100, base * 0.38 + micLevel * 0.72))
                 : 18;
             return (
               <span
@@ -749,7 +794,7 @@ const CallOverlayModal = ({
           })}
         </div>
 
-        {/* Live Captions */}
+        {/* Live Captions & Actionable Voice Status */}
         <div className="w-full space-y-2 min-h-[76px]">
           {companionLine && (
             <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm text-white/95 leading-snug">
@@ -757,15 +802,23 @@ const CallOverlayModal = ({
             </div>
           )}
           {liveTranscript && (
-            <p className="text-xs text-emerald-300/90 truncate px-2">
+            <p className="text-xs text-emerald-300/95 px-2 leading-snug">
               You: "{liveTranscript}"
+            </p>
+          )}
+          {speechStatusMsg && (
+            <p className="text-[11px] text-amber-200/90 bg-amber-500/15 border border-amber-400/25 rounded-xl px-3 py-1.5">
+              {speechStatusMsg}
             </p>
           )}
         </div>
 
-        {/* Quick Spoken Line / Tap-to-Talk Input (works even if mic/STT blocked) */}
+        {/* Quick Spoken Line / Tap-to-Talk Backup Input */}
         {callStatus === 'Connected' && (
           <div className="w-full space-y-2 pt-1">
+            {!speechAvailable && (
+              <p className="text-[11px] text-white/60">Quick lines & text still trigger voice replies:</p>
+            )}
             <div className="flex flex-wrap justify-center gap-1.5">
               {['Hey babe', 'Miss me?', 'Kya kar rahi ho?', 'Love you'].map((chip) => (
                 <button
@@ -866,7 +919,7 @@ const LightboxModal = ({ imageUrl, onClose }) => (
         <Icon name="x" className="w-5 h-5" />
       </button>
     </div>
-    {imageUrl && <img src={imageUrl} alt="Shared preview" className="w-full rounded-2xl object-contain max-h-[65dvh]" />}
+    {imageUrl && <img src={imageUrl} alt="Shared preview" className="w-full rounded-2xl object-contain lightbox-max-h" />}
   </ModalDialog>
 );
 
