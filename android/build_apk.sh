@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+ANDROID_DIR="$ROOT_DIR/android"
+BUILD_DIR="$ANDROID_DIR/build"
+WWW_DIR="$ANDROID_DIR/assets/www"
+DIST_DIR="$ROOT_DIR/dist"
+ANDROID_JAR="/usr/lib/android-sdk/platforms/android-23/android.jar"
+DX_BIN="/usr/lib/android-sdk/build-tools/debian/dx"
+KEYSTORE="$ANDROID_DIR/xiaowei-release.jks"
+APK_OUT="$DIST_DIR/Sofia-AI-Android12plus.apk"
+
+echo "1. Syncing backend-less web assets into assets/www..."
+rm -rf "$WWW_DIR" "$BUILD_DIR"
+mkdir -p "$WWW_DIR/vendor/wllama" "$WWW_DIR/models" "$BUILD_DIR/gen" "$BUILD_DIR/obj" "$DIST_DIR"
+
+cp "$ROOT_DIR/index.html" "$WWW_DIR/"
+cp "$ROOT_DIR/style.css" "$WWW_DIR/"
+cp "$ROOT_DIR/script.js" "$WWW_DIR/"
+cp "$ROOT_DIR/fer_inference.js" "$WWW_DIR/"
+cp "$ROOT_DIR/local_ai.js" "$WWW_DIR/"
+cp "$ROOT_DIR/xiaowei_avatar.jpg" "$WWW_DIR/xiaowei_avatar.jpg"
+cp "$ROOT_DIR/xiaowei_avatar.jpg" "$WWW_DIR/sofia_avatar.jpg"
+cp "$ROOT_DIR/vendor/"*.js "$WWW_DIR/vendor/"
+cp "$ROOT_DIR/vendor/wllama/"* "$WWW_DIR/vendor/wllama/"
+if [ -f "$ROOT_DIR/models/fer_weights.json" ]; then
+  cp "$ROOT_DIR/models/fer_weights.json" "$WWW_DIR/models/"
+fi
+
+echo "2. Compiling resources & generating R.java with aapt..."
+aapt package -f -m \
+  -J "$BUILD_DIR/gen" \
+  -M "$ANDROID_DIR/AndroidManifest.xml" \
+  -S "$ANDROID_DIR/res" \
+  -A "$ANDROID_DIR/assets" \
+  -I "$ANDROID_JAR" \
+  -F "$BUILD_DIR/app-unsigned-unaligned.apk"
+
+echo "3. Compiling Java sources (--release 8 for dx compatibility)..."
+javac --release 8 -cp "$ANDROID_JAR" -d "$BUILD_DIR/obj" \
+  "$BUILD_DIR/gen/com/xiaowei/companion/R.java" \
+  "$ANDROID_DIR/src/com/xiaowei/companion/MainActivity.java"
+
+echo "4. Converting classes to classes.dex..."
+"$DX_BIN" --dex --output="$BUILD_DIR/classes.dex" "$BUILD_DIR/obj"
+
+echo "5. Adding classes.dex into APK..."
+(cd "$BUILD_DIR" && aapt add app-unsigned-unaligned.apk classes.dex >/dev/null)
+
+echo "6. Zipaligning APK..."
+zipalign -f -p 4 "$BUILD_DIR/app-unsigned-unaligned.apk" "$BUILD_DIR/app-unsigned-aligned.apk"
+
+if [ ! -f "$KEYSTORE" ]; then
+  echo "7. Generating signing keystore..."
+  keytool -genkeypair -v -keystore "$KEYSTORE" \
+    -alias xiaowei -keyalg RSA -keysize 2048 -validity 10000 \
+    -storepass xiaowei123 -keypass xiaowei123 \
+    -dname "CN=Sofia AI, OU=Companion, O=Sofia, L=Termux, ST=Android, C=US" >/dev/null 2>&1
+fi
+
+echo "8. Signing APK (v1 + v2 + v3 for Android 12+)..."
+apksigner sign \
+  --ks "$KEYSTORE" \
+  --ks-key-alias xiaowei \
+  --ks-pass pass:xiaowei123 \
+  --key-pass pass:xiaowei123 \
+  --v1-signing-enabled true \
+  --v2-signing-enabled true \
+  --v3-signing-enabled true \
+  --out "$APK_OUT" \
+  "$BUILD_DIR/app-unsigned-aligned.apk"
+
+echo "9. Verifying APK signature & manifest..."
+apksigner verify --verbose "$APK_OUT"
+echo "Built APK: $APK_OUT ($(du -h "$APK_OUT" | cut -f1))"

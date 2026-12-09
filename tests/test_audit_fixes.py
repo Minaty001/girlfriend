@@ -1,0 +1,205 @@
+import os
+import tempfile
+import unittest
+
+from fastapi.testclient import TestClient
+
+
+class AuditFixesTestCase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._orig_cwd = os.getcwd()
+        cls._tmpdir = tempfile.TemporaryDirectory()
+        cls._data_dir = cls._tmpdir.name
+
+        os.environ["DATA_DIR"] = cls._data_dir
+        os.environ["DOTENV_PATH"] = os.path.join(cls._data_dir, ".env")
+        os.environ.pop("APP_AUTH_TOKEN", None)
+        os.environ.pop("ALLOW_UNAUTH_LAN", None)
+
+        # Isolate CWD uploads/ and logs inside temp dir
+        os.chdir(cls._data_dir)
+
+        import app as app_mod
+        import brain as brain_mod
+        from memory.lightweight_store import LightweightMemory
+
+        cls.app_mod = app_mod
+        cls.brain_mod = brain_mod
+        cls.LightweightMemory = LightweightMemory
+
+        # Re-point stateful singletons cleanly into temp directory
+        app_mod.DOTENV_PATH = os.environ["DOTENV_PATH"]
+        app_mod.STATE_FILE = os.path.join(cls._data_dir, "state.json")
+        app_mod.CHAT_HISTORY_FILE = os.path.join(cls._data_dir, "chat_history.json")
+        app_mod.LIGHTWEIGHT_MEM_FILE = os.path.join(cls._data_dir, "memories_index.json")
+        app_mod.profile = brain_mod.UserProfiler(
+            profile_path=os.path.join(cls._data_dir, "user_profile.json")
+        )
+        app_mod.companion_profile = brain_mod.default_companion_profile()
+        app_mod._memory_instance = LightweightMemory(path=app_mod.LIGHTWEIGHT_MEM_FILE)
+
+    @classmethod
+    def tearDownClass(cls):
+        os.chdir(cls._orig_cwd)
+        cls._tmpdir.cleanup()
+
+    def setUp(self):
+        os.environ.pop("APP_AUTH_TOKEN", None)
+        os.environ.pop("ALLOW_UNAUTH_LAN", None)
+        self.app_mod.GROQ_API_KEY = ""
+        self.app_mod.OPENROUTER_API_KEY = ""
+        self.app_mod.OPENCODE_ZEN_API_KEY = ""
+        self.client = TestClient(self.app_mod.app)
+        res = self.client.post("/reset")
+        self.assertEqual(res.status_code, 200)
+
+    def test_cors_blocks_untrusted_origin_and_allows_localhost(self):
+        evil = self.client.options(
+            "/health",
+            headers={"Origin": "https://evil.com", "Access-Control-Request-Method": "GET"},
+        )
+        self.assertNotIn("access-control-allow-origin", evil.headers)
+
+        good = self.client.options(
+            "/health",
+            headers={"Origin": "http://localhost:8000", "Access-Control-Request-Method": "GET"},
+        )
+        self.assertEqual(good.headers.get("access-control-allow-origin"), "http://localhost:8000")
+
+    def test_lan_and_token_auth_guards_sensitive_endpoints(self):
+        lan_client = TestClient(self.app_mod.app, client=("192.168.1.55", 54321))
+        for path in ("/settings", "/reset"):
+            self.assertEqual(lan_client.post(path, json={}).status_code, 403)
+        self.assertEqual(lan_client.get("/history").status_code, 403)
+        self.assertEqual(lan_client.get("/profile").status_code, 403)
+
+        os.environ["APP_AUTH_TOKEN"] = "secret-token-42"
+        self.assertEqual(lan_client.get("/history").status_code, 401)
+        self.assertEqual(
+            lan_client.get("/history", headers={"X-Auth-Token": "wrong"}).status_code, 401
+        )
+        self.assertEqual(
+            lan_client.get("/history", headers={"X-Auth-Token": "secret-token-42"}).status_code, 200
+        )
+
+    def test_avatar_upload_validation_and_nosniff(self):
+        bad_ext = self.client.post(
+            "/profile/avatar",
+            files={"file": ("evil.html", b"<script>alert(1)</script>", "text/html")},
+        )
+        self.assertEqual(bad_ext.status_code, 400)
+
+        fake_jpg = self.client.post(
+            "/profile/avatar",
+            files={"file": ("avatar.jpg", b"<html>not really jpg</html>", "image/jpeg")},
+        )
+        self.assertEqual(fake_jpg.status_code, 400)
+
+        oversize = self.client.post(
+            "/profile/avatar",
+            files={"file": ("big.png", b"\x89PNG\r\n\x1a\n" + (b"0" * (2 * 1024 * 1024 + 32)), "image/png")},
+        )
+        self.assertEqual(oversize.status_code, 413)
+
+        png_bytes = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01"
+        ok = self.client.post(
+            "/profile/avatar",
+            files={"file": ("pic.png", png_bytes, "image/png")},
+        )
+        self.assertEqual(ok.status_code, 200)
+        self.assertEqual(ok.json()["avatar_url"], "/uploads/avatar.png")
+
+        fetched = self.client.get("/uploads/avatar.png")
+        self.assertEqual(fetched.status_code, 200)
+        self.assertTrue(fetched.headers.get("content-type", "").startswith("image/png"))
+        self.assertEqual(fetched.headers.get("x-content-type-options"), "nosniff")
+        self.assertEqual(self.client.get("/uploads/evil.html").status_code, 404)
+
+    def test_minimal_chat_preserves_saved_settings(self):
+        upd = self.client.post(
+            "/settings",
+            json={
+                "user_name": "Arjun",
+                "mod": "tsundere",
+                "gender_mode": "boyfriend",
+                "api_provider": "groq",
+            },
+        )
+        self.assertEqual(upd.status_code, 200)
+
+        # Minimal /chat without mod/user_name/gender_mode must keep saved settings intact
+        chat1 = self.client.post("/chat", json={"message": "Hey!"})
+        self.assertEqual(chat1.status_code, 200)
+        self.assertEqual(chat1.json()["mod"], "tsundere")
+        self.assertEqual(self.app_mod.state["user_name"], "Arjun")
+        self.assertEqual(self.app_mod.state["gender_mode"], "boyfriend")
+
+        # Generic frontend fallback user_name="User" must not clobber real saved name
+        chat2 = self.client.post("/chat", json={"message": "How are you?", "user_name": "User"})
+        self.assertEqual(chat2.status_code, 200)
+        self.assertEqual(self.app_mod.state["user_name"], "Arjun")
+
+    def test_settings_persist_keys_and_models_to_dotenv(self):
+        res = self.client.post(
+            "/settings",
+            json={
+                "api_provider": "groq",
+                "groq_model": "allam-2-7b",
+                "pollinations_model": "openai",
+                "groq_key": "gsk_persisted_test",
+            },
+        )
+        self.assertEqual(res.status_code, 200)
+        with open(self.app_mod.DOTENV_PATH, "r", encoding="utf-8") as f:
+            raw = f.read()
+        self.assertIn("GROQ_MODEL=allam-2-7b", raw)
+        self.assertIn("POLLINATIONS_MODEL=openai", raw)
+        self.assertIn("API_PROVIDER=groq", raw)
+        self.assertIn("GROQ_API_KEY=gsk_persisted_test", raw)
+
+    def test_gift_emoji_mapping_and_validation(self):
+        rose = self.client.post("/gift", json={"gift_type": "🌹", "message": "For you"})
+        self.assertEqual(rose.status_code, 200)
+        self.assertIn("🌹", rose.json()["response"])
+
+        bad = self.client.post("/gift", json={"gift_type": "unknown_item"})
+        self.assertEqual(bad.status_code, 400)
+
+    def test_reset_clears_emotion_arc_history(self):
+        self.app_mod.GROQ_API_KEY = ""
+        self.client.post("/settings", json={"api_provider": "groq"})
+        self.client.post("/chat", json={"message": "I am super sad today"})
+        self.assertGreater(len(self.app_mod.emotion_engine._arc_history), 0)
+
+        res = self.client.post("/reset")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(self.app_mod.emotion_engine._arc_history), 0)
+
+    def test_lightweight_memory_incremental_df_and_eviction(self):
+        mem_path = os.path.join(self._data_dir, "mem_test.json")
+        mem = self.LightweightMemory(path=mem_path, max_items=3)
+        mem.add_memory("I drank coffee today", "Nice!")
+        mem.add_memory("Rainy walk in park", "Cozy!")
+        mem.add_memory("Spicy momos lunch", "Yum!")
+        mem.add_memory("I love sketching", "Cool!")
+        self.assertEqual(mem.count(), 3)
+        self.assertNotIn("coffee", mem._df)
+        self.assertIn("sketching", mem._df)
+        hits = mem.retrieve_context("sketching", n_results=2)
+        self.assertTrue(any("sketching" in h for h in hits))
+
+    def test_profiler_extracts_multiple_clauses(self):
+        profiler = self.brain_mod.UserProfiler(
+            profile_path=os.path.join(self._data_dir, "multi_profile.json")
+        )
+        likes, dislikes = profiler._extract_likes_dislikes(
+            "I love coffee and hate Mondays, and I enjoy sketching!"
+        )
+        self.assertIn("Coffee", likes)
+        self.assertIn("Sketching", likes)
+        self.assertIn("Mondays", dislikes)
+
+
+if __name__ == "__main__":
+    unittest.main()

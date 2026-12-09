@@ -1,6 +1,5 @@
-# ─── Vector Memory ─────────────────────────────────────────────
+# ─── Vector & Lightweight Memory ────────────────────────────────
 from .vector_store import VectorMemory
-from .embedder import Embedder
-from .retriever import ContextRetriever
+from .lightweight_store import LightweightMemory
 
-__all__ = ["VectorMemory", "Embedder", "ContextRetriever"]
+__all__ = ["VectorMemory", "LightweightMemory"]

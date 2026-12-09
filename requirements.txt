@@ -1,13 +1,17 @@
-# ─── Core (always required) ────────────────────────────────────
+# ─── Core (Termux ARM64 & cross-platform safe) ─────────────────
 fastapi>=0.104.0
-uvicorn[standard]>=0.24.0
+uvicorn>=0.24.0
 httpx>=0.25.0
 pydantic>=2.5.0
 python-multipart>=0.0.6
-textblob>=0.17.1
 requests>=2.31.0
 
+# ─── Optional NLP / ML Enhancements ─────────────────────────────
+# TextBlob works everywhere; on Termux native Python use pkg for numpy/pillow
+textblob>=0.17.1
+
 # ─── Vector Memory (optional — heavy on ARM64/Termux) ──────────
+# LightweightMemory works automatically with zero extra dependencies.
 # chromadb>=0.4.0
 # sentence-transformers>=2.2.0
 #   On Termux: pkg install python-pytorch python-numpy

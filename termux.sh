@@ -1,6 +1,6 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────
-# Xiao Wei — Termux Helper Script
+# Sofia — Termux & Linux Helper Script
 # ─────────────────────────────────────────────────────────────
 # Usage:
 #   bash termux.sh          Interactive menu
@@ -9,6 +9,7 @@
 #   bash termux.sh stop     Stop background server
 #   bash termux.sh logs     Tail server logs
 #   bash termux.sh install  Install/update dependencies
+#   bash termux.sh test     Run diagnostics & API health check
 # ─────────────────────────────────────────────────────────────
 
 set -e
@@ -18,26 +19,56 @@ LOG_FILE="$APP_DIR/xiaowei.log"
 PID_FILE="$APP_DIR/xiaowei.pid"
 PORT="${PORT:-8000}"
 
+# Detect best Python binary
+if command -v python3 >/dev/null 2>&1; then
+    PY_BIN="python3"
+elif command -v python >/dev/null 2>&1; then
+    PY_BIN="python"
+else
+    echo "❌ Python not found. Install via: pkg install python"
+    exit 1
+fi
+
+is_termux_native() {
+    [ -d "/data/data/com.termux/files/usr" ] && command -v pkg >/dev/null 2>&1 && [ ! -f "/etc/debian_version" ]
+}
+
 ensure_deps() {
-    echo "📦 Installing/updating Python dependencies..."
-    pip install -r "$APP_DIR/requirements.txt" --quiet
+    echo "📦 Checking Python dependencies ($PY_BIN)..."
+    if is_termux_native; then
+        echo "📱 Detected native Android Termux — installing compiled packages via pkg where available..."
+        pkg install -y python-numpy python-pillow rust >/dev/null 2>&1 || true
+    fi
+    "$PY_BIN" -m pip install -r "$APP_DIR/requirements.txt" --quiet 2>/dev/null || \
+        echo "⚠️  pip install skipped/partial (using system-installed Python packages)"
+    if [ ! -f "$APP_DIR/.env" ] && [ -f "$APP_DIR/example.env" ]; then
+        cp "$APP_DIR/example.env" "$APP_DIR/.env"
+        echo "📝 Created .env from example.env (Pollinations free keyless provider enabled by default)"
+    fi
     echo "✅ Dependencies ready"
 }
 
+run_diagnostics() {
+    cd "$APP_DIR"
+    echo "🔍 Running Sofia Termux diagnostics..."
+    "$PY_BIN" -m py_compile app.py brain.py
+    "$PY_BIN" -c "from brain import Brain, firewall_check, default_state, MODS, R, ACHIEVEMENTS, EMOS; from app import app; print('✅ All modules imported cleanly')"
+}
+
 start_foreground() {
-    echo "🧠 Xiao Wei AI Companion — starting on port $PORT"
+    echo "🧠 Sofia AI Companion — starting on port $PORT"
     echo "   Open http://localhost:$PORT in your browser"
     echo "   Press Ctrl+C to stop"
     echo ""
     cd "$APP_DIR"
-    python app.py
+    "$PY_BIN" app.py
 }
 
 start_background() {
     cd "$APP_DIR"
-    nohup python app.py > "$LOG_FILE" 2>&1 &
+    nohup "$PY_BIN" app.py > "$LOG_FILE" 2>&1 &
     echo $! > "$PID_FILE"
-    echo "✅ Xiao Wei started in background (PID: $!)"
+    echo "✅ Sofia started in background (PID: $!)"
     echo "   Logs: $LOG_FILE"
     echo "   Stop: bash termux.sh stop"
     IP=$(ifconfig wlan0 2>/dev/null | grep 'inet ' | awk '{print $2}')
@@ -53,8 +84,7 @@ stop_background() {
         kill "$PID" 2>/dev/null && echo "✅ Stopped (PID: $PID)" || echo "⚠️  Process $PID not found"
         rm -f "$PID_FILE"
     else
-        # Try pkill as fallback
-        PID=$(pgrep -f "python app.py" | head -1)
+        PID=$(pgrep -f "app.py" | head -1)
         if [ -n "$PID" ]; then
             kill "$PID" 2>/dev/null && echo "✅ Stopped (PID: $PID)" || echo "⚠️  Could not stop"
         else
@@ -72,32 +102,34 @@ tail_logs() {
     fi
 }
 
-# ─── CLI Dispatch ─────────────────────────────────────────
 case "${1:-menu}" in
-    start)  ensure_deps; start_foreground ;;
-    bg)     ensure_deps; start_background ;;
-    stop)   stop_background ;;
-    logs)   tail_logs ;;
+    start)   ensure_deps; start_foreground ;;
+    bg)      ensure_deps; start_background ;;
+    stop)    stop_background ;;
+    logs)    tail_logs ;;
     install) ensure_deps ;;
+    test)    run_diagnostics ;;
     menu|*)
         echo ""
-        echo "  💖 Xiao Wei AI Companion — Termux Helper"
+        echo "  💖 Sofia AI Companion — Termux Helper"
         echo "  ─────────────────────────────────────"
         echo "  1) Start (foreground)"
         echo "  2) Start (background)"
         echo "  3) Stop background server"
         echo "  4) View logs"
         echo "  5) Install/update deps"
-        echo "  6) Exit"
+        echo "  6) Run diagnostics"
+        echo "  7) Exit"
         echo ""
-        read -rp "  Choose [1-6]: " choice
+        read -rp "  Choose [1-7]: " choice
         case $choice in
             1) ensure_deps; start_foreground ;;
             2) ensure_deps; start_background ;;
             3) stop_background ;;
             4) tail_logs ;;
             5) ensure_deps ;;
-            6) exit 0 ;;
+            6) run_diagnostics ;;
+            7) exit 0 ;;
             *) echo "Invalid choice"; exit 1 ;;
         esac
         ;;

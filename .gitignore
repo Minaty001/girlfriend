@@ -30,8 +30,16 @@ xiaowei.pid
 node_modules/
 package-lock.json
 
-# Runtime data
+# Runtime data & caches
+.cache/
+*.apk
+*.idsig
+android/build/
+android/assets/
+android/*.jks
 chat_history.json
+memories_index.json
+harness/harness_log.jsonl
 user_profile.json
 companion_profile.json
 state.json

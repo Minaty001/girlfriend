@@ -27,14 +27,15 @@ class VectorMemory:
       - sentence-transformers
     """
 
-    def __init__(self, collection_name="xiaowei_memories"):
+    def __init__(self, collection_name="sofia_memories"):
         self.collection_name = collection_name
         self._collection = None
 
     def _ensure_deps(self):
         """Eagerly check chromadb is importable. Raises ImportError if missing."""
-        import chromadb  # noqa: F401
-        from chromadb.utils import embedding_functions  # noqa: F401
+        import importlib.util
+        if importlib.util.find_spec("chromadb") is None:
+            raise ImportError("chromadb is not installed")
 
     @property
     def collection(self):

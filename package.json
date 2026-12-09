@@ -1,11 +1,11 @@
 {
   "name": "girlfriend-bot",
-  "version": "1.0.0",
-  "description": "AI Companion Xiao Wei Chat Bot",
+  "version": "2.2.0",
+  "description": "Sofia — Termux & Backend-less Android 12+ Edition",
   "scripts": {
-    "test": "python3 -m py_compile brain.py app.py",
-    "lint": "python3 -m py_compile brain.py app.py",
-    "build": "babel script.jsx --out-file script.js --presets=@babel/preset-react"
+    "test": "python3 -m py_compile brain.py app.py emotion/*.py memory/*.py harness/*.py && python3 -m unittest discover -s tests -p \"test_*.py\" -v && node --check script.js local_ai.js fer_inference.js",
+    "lint": "python3 -m pyflakes brain.py app.py emotion/*.py memory/*.py harness/*.py",
+    "build": "node scripts/build_ui.js"
   },
   "devDependencies": {
     "@babel/cli": "^7.29.7",
