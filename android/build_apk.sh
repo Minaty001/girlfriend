@@ -8,8 +8,22 @@ WWW_DIR="$ANDROID_DIR/assets/www"
 DIST_DIR="$ROOT_DIR/dist"
 ANDROID_JAR="/usr/lib/android-sdk/platforms/android-23/android.jar"
 DX_BIN="/usr/lib/android-sdk/build-tools/debian/dx"
-KEYSTORE="$ANDROID_DIR/xiaowei-release.jks"
+KEYSTORE="${SOFIA_KEYSTORE:-$ANDROID_DIR/xiaowei-release.jks}"
+KEY_ALIAS="${SOFIA_KEY_ALIAS:-xiaowei}"
 APK_OUT="$DIST_DIR/Sofia-AI-Android12plus.apk"
+
+# Signing credentials are never hardcoded, because this repository is public.
+# Export them before building, e.g.:
+#   export SOFIA_KEYSTORE_PASS='...'
+#   export SOFIA_KEY_PASS='...'   # optional, defaults to SOFIA_KEYSTORE_PASS
+if [ -z "${SOFIA_KEYSTORE_PASS:-}" ]; then
+  echo "error: SOFIA_KEYSTORE_PASS is not set. Export it before building (never commit it)." >&2
+  exit 1
+fi
+KEYSTORE_PASS="$SOFIA_KEYSTORE_PASS"
+KEY_PASS="${SOFIA_KEY_PASS:-$SOFIA_KEYSTORE_PASS}"
+export SOFIA_KEYSTORE_PASS="$KEYSTORE_PASS"
+export SOFIA_KEY_PASS="$KEY_PASS"
 
 echo "1. Syncing backend-less web assets into assets/www..."
 rm -rf "$WWW_DIR" "$BUILD_DIR"
@@ -54,17 +68,17 @@ zipalign -f -p 4 "$BUILD_DIR/app-unsigned-unaligned.apk" "$BUILD_DIR/app-unsigne
 if [ ! -f "$KEYSTORE" ]; then
   echo "7. Generating signing keystore..."
   keytool -genkeypair -v -keystore "$KEYSTORE" \
-    -alias xiaowei -keyalg RSA -keysize 2048 -validity 10000 \
-    -storepass xiaowei123 -keypass xiaowei123 \
+    -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+    -storepass "$KEYSTORE_PASS" -keypass "$KEY_PASS" \
     -dname "CN=Sofia AI, OU=Companion, O=Sofia, L=Termux, ST=Android, C=US" >/dev/null 2>&1
 fi
 
 echo "8. Signing APK (v1 + v2 + v3 for Android 12+)..."
 apksigner sign \
   --ks "$KEYSTORE" \
-  --ks-key-alias xiaowei \
-  --ks-pass pass:xiaowei123 \
-  --key-pass pass:xiaowei123 \
+  --ks-key-alias "$KEY_ALIAS" \
+  --ks-pass env:SOFIA_KEYSTORE_PASS \
+  --key-pass env:SOFIA_KEY_PASS \
   --v1-signing-enabled true \
   --v2-signing-enabled true \
   --v3-signing-enabled true \
