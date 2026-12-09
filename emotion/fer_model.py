@@ -13,7 +13,7 @@ import os
 from typing import Optional
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageOps
     HAS_PIL = True
 except ImportError:
     HAS_PIL = False
@@ -212,10 +212,50 @@ class FEREmotionClassifier:
         }
 
     def predict_image_bytes(self, raw_bytes: bytes) -> dict:
-        """Decode image bytes (PNG/JPEG/WebP), resize to 48x48 grayscale, and classify."""
+        """Decode image bytes (PNG/JPEG/WebP), portrait-crop, contrast-normalize, and classify with TTA."""
         if not HAS_PIL:
             raise RuntimeError("Pillow (PIL) is required on the backend to decode uploaded images.")
-        img = Image.open(io.BytesIO(raw_bytes)).convert("L").resize((48, 48), Image.Resampling.BILINEAR)
+        img = Image.open(io.BytesIO(raw_bytes))
+        img = ImageOps.exif_transpose(img).convert("L")
+        w, h = img.size
+        min_side = min(w, h)
+        side = max(48, int(round(min_side * 0.72))) if min_side > 72 else min_side
+        sx = max(0, min(w - side, (w - side) // 2))
+        sy = max(0, min(h - side, int(round((h - side) * 0.36))))
+        if side < w or side < h:
+            img = img.crop((sx, sy, sx + side, sy + side))
+        img = img.resize((48, 48), Image.Resampling.BILINEAR)
+
         get_px = getattr(img, "get_flattened_data", img.getdata)
         pixels = [p / 255.0 for p in get_px()]
-        return self.predict_pixels(pixels)
+        sp = sorted(pixels)
+        p_low = sp[int(len(sp) * 0.02)]
+        p_high = sp[int(len(sp) * 0.98)]
+        span = p_high - p_low
+        if span >= 0.04:
+            gain = min(3.2, 1.0 / span)
+            pixels = [max(0.0, min(1.0, (p - p_low) * gain)) for p in pixels]
+
+        res_a = self.predict_pixels(pixels)
+        if not res_a.get("trained_model_loaded"):
+            return res_a
+
+        flipped = []
+        for y in range(48):
+            row = y * 48
+            for x in range(48):
+                flipped.append(pixels[row + (47 - x)])
+        res_b = self.predict_pixels(flipped)
+
+        merged = {}
+        for lbl in res_a["probabilities"]:
+            p = 0.65 * res_a["probabilities"][lbl] + 0.35 * res_b["probabilities"].get(lbl, 0.0)
+            merged[lbl] = round(p, 4)
+        best_lbl = max(merged, key=lambda k: merged[k])
+        return {
+            "emotion": best_lbl,
+            "emoji": FER_EMOJIS.get(best_lbl, "😐"),
+            "confidence": merged[best_lbl],
+            "probabilities": merged,
+            "trained_model_loaded": True,
+        }

@@ -8,6 +8,10 @@ const FerScannerModal = ({
   onClose,
   companionName,
   cameraActive,
+  cameraFacing,
+  liveScanActive,
+  onToggleLiveScan,
+  onToggleFacing,
   ferBusy,
   ferPreviewUrl,
   ferError,
@@ -16,122 +20,210 @@ const FerScannerModal = ({
   onStartCamera,
   onStopCamera,
   onAnalyze,
+  onClearScan,
   onSyncChat,
-}) => (
-  <ModalDialog isOpen={isOpen} onClose={onClose} titleId="fer-modal-title" maxWidth="max-w-md">
-    <div className="flex items-center justify-between border-b border-pastelPink-200/40 dark:border-plum-800 pb-3 mb-4 shrink-0">
-      <div>
-        <h2 id="fer-modal-title" className="font-heading font-bold text-lg text-slate-900 dark:text-white">
-          FER-2013 Mood Scan
-        </h2>
-        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-          On-device facial emotion analysis
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={onClose}
-        className="touch-target flex items-center justify-center rounded-full hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press"
-        aria-label="Close mood scanner"
-      >
-        <Icon name="x" className="w-5 h-5" />
-      </button>
-    </div>
+}) => {
+  const handleFilePick = (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    onStopCamera();
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      if (typeof ev.target?.result === 'string') onAnalyze(ev.target.result, false);
+    };
+    reader.readAsDataURL(file);
+  };
 
-    <div className="space-y-4 overflow-y-auto pr-1">
-      <div className="flex gap-2">
+  const box = ferResult && ferResult.box ? ferResult.box : null;
+  const mirroredBox = box && cameraFacing === 'user'
+    ? { left: `${Math.max(0, 1 - (box.x + box.w)) * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }
+    : box
+      ? { left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }
+      : null;
+
+  return (
+    <ModalDialog isOpen={isOpen} onClose={onClose} titleId="fer-modal-title" maxWidth="max-w-md">
+      <div className="flex items-center justify-between border-b border-pastelPink-200/40 dark:border-plum-800 pb-3 mb-4 shrink-0">
+        <div>
+          <h2 id="fer-modal-title" className="font-heading font-bold text-lg text-slate-900 dark:text-white">
+            FER-2013 Mood Scan
+          </h2>
+          <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+            On-device face ROI + contrast-enhanced emotion scan
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="touch-target flex items-center justify-center rounded-full hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press"
+          aria-label="Close mood scanner"
+        >
+          <Icon name="x" className="w-5 h-5" />
+        </button>
+      </div>
+
+      <div className="space-y-3.5 overflow-y-auto pr-1">
         {!cameraActive ? (
-          <button
-            type="button"
-            onClick={onStartCamera}
-            className="flex-1 min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white text-xs font-bold flex items-center justify-center gap-2 btn-press"
-          >
-            <Icon name="camera" className="w-4 h-4" />
-            <span>Live Camera</span>
-          </button>
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => onStartCamera()}
+              className="min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 px-2 btn-press"
+            >
+              <Icon name="camera" className="w-4 h-4 shrink-0" />
+              <span>Live Cam</span>
+            </button>
+            <label className="min-h-[44px] rounded-xl border border-emerald-400/70 dark:border-emerald-700 text-emerald-700 dark:text-emerald-200 bg-emerald-50/70 dark:bg-emerald-950/30 text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-emerald-100/70 px-2 btn-press">
+              <span>Snap Photo</span>
+              <input type="file" accept="image/*" capture="user" className="hidden" onChange={handleFilePick} />
+            </label>
+            <label className="min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-pastelPink-700 dark:text-plum-100 text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-pastelPink-50 dark:hover:bg-plum-800 px-2 btn-press">
+              <span>Gallery</span>
+              <input type="file" accept="image/*" className="hidden" onChange={handleFilePick} />
+            </label>
+          </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => onAnalyze(null, true)}
-            disabled={ferBusy}
-            className="flex-1 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold btn-press"
-          >
-            {ferBusy ? 'Analyzing...' : 'Capture & Detect'}
-          </button>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button
+              type="button"
+              onClick={() => onAnalyze(null, true, { silent: false })}
+              disabled={ferBusy}
+              className="col-span-2 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold btn-press"
+            >
+              {ferBusy ? 'Scanning...' : 'Capture & Detect'}
+            </button>
+            <button
+              type="button"
+              onClick={onToggleLiveScan}
+              className={`min-h-[44px] rounded-xl text-xs font-bold border btn-press ${liveScanActive ? 'bg-pastelPink-500 text-white border-pastelPink-500' : 'border-pastelPink-300 dark:border-plum-600 text-slate-700 dark:text-plum-100'}`}
+            >
+              {liveScanActive ? 'Auto: ON' : 'Auto: OFF'}
+            </button>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={onToggleFacing}
+                className="flex-1 min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-bold btn-press"
+                title="Switch front/back camera"
+              >
+                Flip
+              </button>
+              <button
+                type="button"
+                onClick={onStopCamera}
+                className="flex-1 min-h-[44px] rounded-xl border border-red-300 dark:border-red-800 text-red-600 dark:text-red-300 text-xs font-bold btn-press"
+              >
+                Stop
+              </button>
+            </div>
+          </div>
         )}
-        <label className="flex-1 min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-pastelPink-700 dark:text-plum-100 text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-pastelPink-50 dark:hover:bg-plum-800 btn-press">
-          <span>Upload Selfie</span>
-          <input
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              onStopCamera();
-              const reader = new FileReader();
-              reader.onload = (ev) => {
-                if (typeof ev.target?.result === 'string') onAnalyze(ev.target.result, false);
-              };
-              reader.readAsDataURL(file);
-            }}
-          />
-        </label>
-      </div>
 
-      {cameraActive && (
-        <div className="rounded-2xl overflow-hidden bg-black aspect-square max-h-56 mx-auto">
-          <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
-        </div>
-      )}
-
-      {!cameraActive && ferPreviewUrl && (
-        <div className="rounded-2xl overflow-hidden aspect-square w-40 mx-auto border border-pastelPink-200 dark:border-plum-700">
-          <img src={ferPreviewUrl} alt="Scanned selfie" className="w-full h-full object-cover" />
-        </div>
-      )}
-
-      {ferError && (
-        <p role="alert" className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 p-3 rounded-xl border border-red-200 dark:border-red-800">
-          {ferError}
-        </p>
-      )}
-
-      {ferResult && (
-        <div className="space-y-2.5 bg-pastelPink-50/70 dark:bg-plum-900/60 p-3.5 rounded-2xl border border-pastelPink-200 dark:border-plum-700">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-slate-900 dark:text-white capitalize">
-              {ferResult.emotion}
-            </span>
-            <span className="text-xs font-mono font-bold text-pastelPink-700 dark:text-plum-200">
-              {Math.round(ferResult.confidence * 100)}% confidence
-            </span>
+        {cameraActive && (
+          <div className="relative rounded-2xl overflow-hidden bg-black aspect-square max-h-60 mx-auto border border-pastelPink-200 dark:border-plum-700">
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              autoPlay
+              className="w-full h-full object-cover"
+              style={{ transform: cameraFacing === 'user' ? 'scaleX(-1)' : 'none' }}
+            />
+            {mirroredBox && (
+              <div
+                className="pointer-events-none absolute border-2 border-emerald-400 rounded-xl shadow-[0_0_12px_rgba(52,211,153,0.55)] transition-all duration-150"
+                style={mirroredBox}
+              />
+            )}
+            {ferResult && (
+              <div className="pointer-events-none absolute bottom-2 left-2 right-2 flex items-center justify-between px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-sm text-white text-[11px] font-bold">
+                <span className="capitalize">{ferResult.emoji} {ferResult.emotion}</span>
+                <span>{Math.round((ferResult.confidence || 0) * 100)}%</span>
+              </div>
+            )}
           </div>
-          <div className="space-y-1.5">
-            {Object.entries(ferResult.probabilities || {})
-              .sort((a, b) => b[1] - a[1])
-              .map(([lbl, prob]) => (
-                <div key={lbl} className="flex items-center gap-2 text-xs">
-                  <span className="w-20 capitalize text-slate-800 dark:text-plum-100">{lbl}</span>
-                  <div className="flex-1 h-2 bg-white dark:bg-plum-950 rounded-full overflow-hidden">
-                    <div className="h-full bg-pastelPink-500 dark:bg-plum-400" style={{ width: `${Math.round(prob * 100)}%` }} />
-                  </div>
-                  <span className="w-10 text-right font-mono text-[11px]">{Math.round(prob * 100)}%</span>
+        )}
+
+        {!cameraActive && ferPreviewUrl && (
+          <div className="flex items-center justify-center gap-3">
+            <div className="rounded-2xl overflow-hidden aspect-square w-36 border border-pastelPink-200 dark:border-plum-700">
+              <img src={ferPreviewUrl} alt="Scanned selfie" className="w-full h-full object-cover" />
+            </div>
+            {ferResult && ferResult.faceCropDataUrl && (
+              <div className="flex flex-col items-center gap-1">
+                <div className="rounded-xl overflow-hidden w-16 h-16 border-2 border-emerald-400 bg-black">
+                  <img src={ferResult.faceCropDataUrl} alt="Detected face ROI" className="w-full h-full object-cover" />
                 </div>
-              ))}
+                <span className="text-[10px] font-semibold" style={{ color: 'var(--color-text-muted)' }}>
+                  Face ROI
+                </span>
+              </div>
+            )}
           </div>
-          <button
-            type="button"
-            onClick={onSyncChat}
-            className="w-full min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-500 text-white text-xs font-bold btn-press"
-          >
-            Share Mood with {companionName}
-          </button>
-        </div>
-      )}
-    </div>
-  </ModalDialog>
-);
+        )}
+
+        {ferError && (
+          <p role="alert" className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 p-3 rounded-xl border border-red-200 dark:border-red-800">
+            {ferError}
+          </p>
+        )}
+
+        {ferResult && (
+          <div className="space-y-2.5 bg-pastelPink-50/70 dark:bg-plum-900/60 p-3.5 rounded-2xl border border-pastelPink-200 dark:border-plum-700">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-lg">{ferResult.emoji || '😊'}</span>
+                <div>
+                  <span className="text-sm font-bold text-slate-900 dark:text-white capitalize">
+                    {ferResult.emotion}
+                  </span>
+                  {ferResult.secondary && ferResult.secondary.confidence > 0.14 && (
+                    <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-white/70 dark:bg-plum-950/80 text-slate-600 dark:text-plum-200 capitalize">
+                      +{ferResult.secondary.emotion}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <span className="text-xs font-mono font-bold text-pastelPink-700 dark:text-plum-200">
+                {Math.round(ferResult.confidence * 100)}% conf
+              </span>
+            </div>
+            <div className="space-y-1.5">
+              {Object.entries(ferResult.probabilities || {})
+                .sort((a, b) => b[1] - a[1])
+                .map(([lbl, prob]) => (
+                  <div key={lbl} className="flex items-center gap-2 text-xs">
+                    <span className="w-20 capitalize text-slate-800 dark:text-plum-100">{lbl}</span>
+                    <div className="flex-1 h-2 bg-white dark:bg-plum-950 rounded-full overflow-hidden">
+                      <div className="h-full bg-pastelPink-500 dark:bg-plum-400 transition-all duration-150" style={{ width: `${Math.round(prob * 100)}%` }} />
+                    </div>
+                    <span className="w-10 text-right font-mono text-[11px]">{Math.round(prob * 100)}%</span>
+                  </div>
+                ))}
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={onSyncChat}
+                className="flex-1 min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-500 text-white text-xs font-bold btn-press"
+              >
+                Share Mood with {companionName}
+              </button>
+              <button
+                type="button"
+                onClick={onClearScan}
+                className="px-3.5 min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-bold text-slate-700 dark:text-plum-100 btn-press"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </ModalDialog>
+  );
+};
 
 // ─── Virtual Gift Tray Modal ────────────────────────────────────────
 const GiftTrayModal = ({ isOpen, onClose, companionName, giftNote, onChangeGiftNote, onSendGift }) => (

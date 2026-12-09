@@ -268,6 +268,58 @@ class AuditFixesTestCase(unittest.TestCase):
         self.assertEqual(res["hd"], "en-lessac-high")
         self.assertRegex(res["devText"], r"[\u0900-\u097F]")
 
+    def test_fer_scan_engine_and_camera_fixes(self):
+        import json
+        import subprocess
+        from emotion.fer_model import FEREmotionClassifier
+
+        root_dir = self._orig_cwd
+        clf = FEREmotionClassifier(os.path.join(root_dir, "models", "fer_weights.json"))
+        self.assertTrue(clf.is_ready())
+
+        with open(os.path.join(root_dir, "script.js"), "r", encoding="utf-8") as f:
+            js_bundle = f.read()
+        self.assertIn("predictMultiView", js_bundle)
+        self.assertIn("liveScanActive", js_bundle)
+        self.assertIn("toggleCameraFacing", js_bundle)
+        self.assertIn('capture: "user"', js_bundle)
+
+        # Verify pure-JS FEREngine contrast normalization, flip symmetry, and weights inference in Node
+        with open(os.path.join(root_dir, "models", "fer_weights.json"), "r", encoding="utf-8") as f:
+            weights_json = f.read()
+
+        node_script = (
+            "const fs = require('fs'), vm = require('vm');"
+            "const ctx = { window: {}, Float32Array, Int8Array, Math, Object, Array };"
+            "ctx.window = ctx;"
+            "vm.createContext(ctx);"
+            f"vm.runInContext(fs.readFileSync({json.dumps(os.path.join(root_dir, 'fer_inference.js'))}, 'utf8'), ctx);"
+            f"const raw = {weights_json};"
+            "const model = {"
+            "  labels: raw.labels,"
+            "  inDim: raw.in_dim,"
+            "  hidDim: raw.hid_dim,"
+            "  mean: raw.feat_mean,"
+            "  std: raw.feat_std,"
+            "  w1Int8: raw.w1_b64 ? (() => { const b = Buffer.from(raw.w1_b64, 'base64'); const o = new Int8Array(b.length); for (let i=0;i<b.length;i++) o[i] = b[i] > 127 ? b[i]-256 : b[i]; return o; })() : null,"
+            "  w1Scale: raw.w1_scale || 1.0,"
+            "  w1: raw.w1 || null,"
+            "  b1: raw.b1, w2: raw.w2, b2: raw.b2"
+            "};"
+            "const gray = new Float32Array(2304);"
+            "for (let y=0; y<48; y++) for (let x=0; x<48; x++) gray[y*48+x] = 0.25 + 0.3 * Math.sin(x/6) * Math.cos(y/8);"
+            "const norm = ctx.FEREngine.normalizeContrast48(gray);"
+            "const flip = ctx.FEREngine.flipHorizontal48(norm);"
+            "const pred = ctx.FEREngine.predictGrayscale48(norm, model);"
+            "console.log(JSON.stringify({ emotion: pred.emotion, confidence: pred.confidence, flipDiff: Math.abs(flip[0] - norm[47]), normLen: norm.length }));"
+        )
+        out = subprocess.check_output(["node", "-e", node_script], text=True)
+        res = json.loads(out)
+        self.assertEqual(res["normLen"], 2304)
+        self.assertAlmostEqual(res["flipDiff"], 0.0, places=5)
+        self.assertIn(res["emotion"], ["angry", "disgusted", "fearful", "happy", "neutral", "sad", "surprised"])
+        self.assertGreater(res["confidence"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

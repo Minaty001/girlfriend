@@ -110,6 +110,9 @@ const App = () => {
   const [ferError, setFerError] = useState('');
   const [ferPreviewUrl, setFerPreviewUrl] = useState('');
   const [cameraActive, setCameraActive] = useState(false);
+  const [cameraFacing, setCameraFacing] = useState('user');
+  const [liveScanActive, setLiveScanActive] = useState(false);
+  const ferEmaRef = useRef(null);
   const [giftNote, setGiftNote] = useState('');
 
   // Bond Metrics
@@ -895,48 +898,129 @@ const App = () => {
   }, [giftNote, mode, backendUrl, fetchBackendState, updateLocalMetrics, speakText]);
 
   const stopCamera = useCallback(() => {
+    setLiveScanActive(false);
+    ferEmaRef.current = null;
     if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current.getTracks().forEach((t) => {
+        try { t.stop(); } catch (e) {}
+      });
       streamRef.current = null;
+    }
+    if (videoRef.current) {
+      try { videoRef.current.srcObject = null; } catch (e) {}
     }
     setCameraActive(false);
   }, []);
 
-  const startCamera = useCallback(async () => {
+  const startCamera = useCallback(async (facingOverride) => {
     setFerError('');
+    const facing = typeof facingOverride === 'string' ? facingOverride : cameraFacing;
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setFerError('Camera unavailable here — upload a selfie below instead.');
+        setFerError('Live camera unavailable here — tap Snap Photo or Upload Selfie below.');
         return;
       }
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 320, height: 320 } });
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+        streamRef.current = null;
+      }
+      const attempts = [
+        { video: { facingMode: { ideal: facing }, width: { ideal: 480 }, height: { ideal: 480 } }, audio: false },
+        { video: { facingMode: facing }, audio: false },
+        { video: true, audio: false },
+      ];
+      let stream = null;
+      let lastErr = null;
+      for (const constraints of attempts) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+          if (stream) break;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      if (!stream) throw lastErr || new Error('Could not open camera');
+      ferEmaRef.current = null;
       streamRef.current = stream;
       setCameraActive(true);
-      setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          videoRef.current.play().catch(() => {});
-        }
-      }, 60);
     } catch (err) {
-      setFerError('Camera permission denied — upload a selfie below instead.');
+      const msg = err && err.name === 'NotAllowedError'
+        ? 'Camera permission denied — tap Snap Photo or Upload Selfie below.'
+        : 'Camera unavailable on this device — tap Snap Photo or Upload Selfie below.';
+      setFerError(msg);
     }
-  }, []);
+  }, [cameraFacing]);
 
-  const analyzeFerFromSource = useCallback(async (dataUrlOrVideo, isVideo = false) => {
-    setFerBusy(true);
+  useEffect(() => {
+    if (!cameraActive || !streamRef.current) return;
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.srcObject !== streamRef.current) {
+      v.srcObject = streamRef.current;
+    }
+    const playNow = () => { v.play().catch(() => {}); };
+    v.onloadedmetadata = playNow;
+    playNow();
+  }, [cameraActive]);
+
+  const toggleCameraFacing = useCallback(() => {
+    const next = cameraFacing === 'user' ? 'environment' : 'user';
+    setCameraFacing(next);
+    if (cameraActive) startCamera(next);
+  }, [cameraFacing, cameraActive, startCamera]);
+
+  const analyzeFerFromSource = useCallback(async (dataUrlOrVideo, isVideo = false, options = {}) => {
+    const silent = !!options.silent;
+    if (!silent) setFerBusy(true);
     setFerError('');
     try {
       let result = null;
-      if (isVideo && videoRef.current && window.FEREngine) {
-        const model = await window.FEREngine.loadWeights('models/fer_weights.json');
-        const gray = window.FEREngine.imageElementToGrayscale48(videoRef.current);
-        result = window.FEREngine.predictGrayscale48(gray, model);
-        const c = document.createElement('canvas');
-        c.width = 160;
-        c.height = 160;
-        c.getContext('2d').drawImage(videoRef.current, 0, 0, 160, 160);
-        setFerPreviewUrl(c.toDataURL('image/jpeg', 0.8));
+      if (isVideo) {
+        const videoEl = videoRef.current;
+        if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) {
+          if (silent) return;
+          throw new Error('Camera warming up — wait 1 second and tap Capture again.');
+        }
+        if (window.FEREngine) {
+          const model = await window.FEREngine.loadWeights('models/fer_weights.json');
+          result = window.FEREngine.predictMultiView
+            ? await window.FEREngine.predictMultiView(videoEl, model, { includePreview: !silent })
+            : window.FEREngine.predictGrayscale48(window.FEREngine.imageElementToGrayscale48(videoEl), model);
+        }
+        if (silent && result && result.probabilities) {
+          const prev = ferEmaRef.current;
+          const smoothed = {};
+          let bestLbl = result.emotion;
+          let bestVal = -1;
+          Object.keys(result.probabilities).forEach((lbl) => {
+            const cur = result.probabilities[lbl] || 0;
+            const val = prev ? (0.55 * (prev[lbl] || 0) + 0.45 * cur) : cur;
+            smoothed[lbl] = Number(val.toFixed(4));
+            if (val > bestVal) { bestVal = val; bestLbl = lbl; }
+          });
+          ferEmaRef.current = smoothed;
+          result = {
+            ...result,
+            emotion: bestLbl,
+            emoji: (window.FEREngine && window.FEREngine.FER_EMOJIS && window.FEREngine.FER_EMOJIS[bestLbl]) || result.emoji,
+            confidence: Number(bestVal.toFixed(4)),
+            probabilities: smoothed,
+          };
+        } else if (!silent) {
+          const c = document.createElement('canvas');
+          c.width = 240;
+          c.height = 240;
+          const vW = videoEl.videoWidth;
+          const vH = videoEl.videoHeight;
+          const side = Math.min(vW, vH);
+          const ctx = c.getContext('2d');
+          if (cameraFacing === 'user') {
+            ctx.translate(240, 0);
+            ctx.scale(-1, 1);
+          }
+          ctx.drawImage(videoEl, (vW - side) / 2, (vH - side) / 2, side, side, 0, 0, 240, 240);
+          setFerPreviewUrl(c.toDataURL('image/jpeg', 0.85));
+        }
       } else if (typeof dataUrlOrVideo === 'string') {
         setFerPreviewUrl(dataUrlOrVideo);
         if (window.FEREngine) {
@@ -957,7 +1041,7 @@ const App = () => {
       else if (result.emotion === 'surprised') setMoodVal(1);
       else setMoodVal(0);
 
-      if (mode === 'backend' && typeof dataUrlOrVideo === 'string') {
+      if (!silent && mode === 'backend' && typeof dataUrlOrVideo === 'string') {
         fetch(`${backendUrl}/emotion/fer`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -965,11 +1049,33 @@ const App = () => {
         }).catch(() => {});
       }
     } catch (err) {
-      setFerError(err.message || 'FER analysis failed');
+      if (!silent) setFerError(err.message || 'FER analysis failed');
     } finally {
-      setFerBusy(false);
+      if (!silent) setFerBusy(false);
     }
-  }, [mode, backendUrl]);
+  }, [mode, backendUrl, cameraFacing]);
+
+  useEffect(() => {
+    if (!showFerModal || !cameraActive || !liveScanActive) return;
+    let cancelled = false;
+    const tick = async () => {
+      if (cancelled) return;
+      await analyzeFerFromSource(null, true, { silent: true });
+    };
+    tick();
+    const id = setInterval(tick, 900);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [showFerModal, cameraActive, liveScanActive, analyzeFerFromSource]);
+
+  const clearFerScan = useCallback(() => {
+    ferEmaRef.current = null;
+    setFerResult(null);
+    setFerPreviewUrl('');
+    setFerError('');
+  }, []);
 
   const testProviderConnection = useCallback(async () => {
     setApiTestStatus({ loading: true, ok: null, msg: 'Testing connection...' });
@@ -1289,6 +1395,10 @@ const App = () => {
         onClose={() => { stopCamera(); setShowFerModal(false); }}
         companionName={companionName}
         cameraActive={cameraActive}
+        cameraFacing={cameraFacing}
+        liveScanActive={liveScanActive}
+        onToggleLiveScan={() => setLiveScanActive((v) => !v)}
+        onToggleFacing={toggleCameraFacing}
         ferBusy={ferBusy}
         ferPreviewUrl={ferPreviewUrl}
         ferError={ferError}
@@ -1297,6 +1407,7 @@ const App = () => {
         onStartCamera={startCamera}
         onStopCamera={stopCamera}
         onAnalyze={analyzeFerFromSource}
+        onClearScan={clearFerScan}
         onSyncChat={() => {
           const emoText = `I just scanned my expression (${ferResult.emotion}). How are you feeling with me right now?`;
           stopCamera();

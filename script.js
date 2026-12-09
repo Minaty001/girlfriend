@@ -2448,6 +2448,10 @@ const FerScannerModal = ({
   onClose,
   companionName,
   cameraActive,
+  cameraFacing,
+  liveScanActive,
+  onToggleLiveScan,
+  onToggleFacing,
   ferBusy,
   ferPreviewUrl,
   ferError,
@@ -2456,54 +2460,12 @@ const FerScannerModal = ({
   onStartCamera,
   onStopCamera,
   onAnalyze,
+  onClearScan,
   onSyncChat
-}) => React.createElement(ModalDialog, {
-  isOpen: isOpen,
-  onClose: onClose,
-  titleId: "fer-modal-title",
-  maxWidth: "max-w-md"
-}, React.createElement("div", {
-  className: "flex items-center justify-between border-b border-pastelPink-200/40 dark:border-plum-800 pb-3 mb-4 shrink-0"
-}, React.createElement("div", null, React.createElement("h2", {
-  id: "fer-modal-title",
-  className: "font-heading font-bold text-lg text-slate-900 dark:text-white"
-}, "FER-2013 Mood Scan"), React.createElement("p", {
-  className: "text-xs",
-  style: {
-    color: 'var(--color-text-muted)'
-  }
-}, "On-device facial emotion analysis")), React.createElement("button", {
-  type: "button",
-  onClick: onClose,
-  className: "touch-target flex items-center justify-center rounded-full hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
-  "aria-label": "Close mood scanner"
-}, React.createElement(Icon, {
-  name: "x",
-  className: "w-5 h-5"
-}))), React.createElement("div", {
-  className: "space-y-4 overflow-y-auto pr-1"
-}, React.createElement("div", {
-  className: "flex gap-2"
-}, !cameraActive ? React.createElement("button", {
-  type: "button",
-  onClick: onStartCamera,
-  className: "flex-1 min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white text-xs font-bold flex items-center justify-center gap-2 btn-press"
-}, React.createElement(Icon, {
-  name: "camera",
-  className: "w-4 h-4"
-}), React.createElement("span", null, "Live Camera")) : React.createElement("button", {
-  type: "button",
-  onClick: () => onAnalyze(null, true),
-  disabled: ferBusy,
-  className: "flex-1 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold btn-press"
-}, ferBusy ? 'Analyzing...' : 'Capture & Detect'), React.createElement("label", {
-  className: "flex-1 min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-pastelPink-700 dark:text-plum-100 text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-pastelPink-50 dark:hover:bg-plum-800 btn-press"
-}, React.createElement("span", null, "Upload Selfie"), React.createElement("input", {
-  type: "file",
-  accept: "image/*",
-  className: "hidden",
-  onChange: e => {
-    const file = e.target.files?.[0];
+}) => {
+  const handleFilePick = e => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
     if (!file) return;
     onStopCamera();
     const reader = new FileReader();
@@ -2511,52 +2473,176 @@ const FerScannerModal = ({
       if (typeof ev.target?.result === 'string') onAnalyze(ev.target.result, false);
     };
     reader.readAsDataURL(file);
-  }
-}))), cameraActive && React.createElement("div", {
-  className: "rounded-2xl overflow-hidden bg-black aspect-square max-h-56 mx-auto"
-}, React.createElement("video", {
-  ref: videoRef,
-  playsInline: true,
-  muted: true,
-  className: "w-full h-full object-cover"
-})), !cameraActive && ferPreviewUrl && React.createElement("div", {
-  className: "rounded-2xl overflow-hidden aspect-square w-40 mx-auto border border-pastelPink-200 dark:border-plum-700"
-}, React.createElement("img", {
-  src: ferPreviewUrl,
-  alt: "Scanned selfie",
-  className: "w-full h-full object-cover"
-})), ferError && React.createElement("p", {
-  role: "alert",
-  className: "text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 p-3 rounded-xl border border-red-200 dark:border-red-800"
-}, ferError), ferResult && React.createElement("div", {
-  className: "space-y-2.5 bg-pastelPink-50/70 dark:bg-plum-900/60 p-3.5 rounded-2xl border border-pastelPink-200 dark:border-plum-700"
-}, React.createElement("div", {
-  className: "flex items-center justify-between"
-}, React.createElement("span", {
-  className: "text-sm font-bold text-slate-900 dark:text-white capitalize"
-}, ferResult.emotion), React.createElement("span", {
-  className: "text-xs font-mono font-bold text-pastelPink-700 dark:text-plum-200"
-}, Math.round(ferResult.confidence * 100), "% confidence")), React.createElement("div", {
-  className: "space-y-1.5"
-}, Object.entries(ferResult.probabilities || {}).sort((a, b) => b[1] - a[1]).map(([lbl, prob]) => React.createElement("div", {
-  key: lbl,
-  className: "flex items-center gap-2 text-xs"
-}, React.createElement("span", {
-  className: "w-20 capitalize text-slate-800 dark:text-plum-100"
-}, lbl), React.createElement("div", {
-  className: "flex-1 h-2 bg-white dark:bg-plum-950 rounded-full overflow-hidden"
-}, React.createElement("div", {
-  className: "h-full bg-pastelPink-500 dark:bg-plum-400",
-  style: {
-    width: `${Math.round(prob * 100)}%`
-  }
-})), React.createElement("span", {
-  className: "w-10 text-right font-mono text-[11px]"
-}, Math.round(prob * 100), "%")))), React.createElement("button", {
-  type: "button",
-  onClick: onSyncChat,
-  className: "w-full min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-500 text-white text-xs font-bold btn-press"
-}, "Share Mood with ", companionName))));
+  };
+  const box = ferResult && ferResult.box ? ferResult.box : null;
+  const mirroredBox = box && cameraFacing === 'user' ? {
+    left: `${Math.max(0, 1 - (box.x + box.w)) * 100}%`,
+    top: `${box.y * 100}%`,
+    width: `${box.w * 100}%`,
+    height: `${box.h * 100}%`
+  } : box ? {
+    left: `${box.x * 100}%`,
+    top: `${box.y * 100}%`,
+    width: `${box.w * 100}%`,
+    height: `${box.h * 100}%`
+  } : null;
+  return React.createElement(ModalDialog, {
+    isOpen: isOpen,
+    onClose: onClose,
+    titleId: "fer-modal-title",
+    maxWidth: "max-w-md"
+  }, React.createElement("div", {
+    className: "flex items-center justify-between border-b border-pastelPink-200/40 dark:border-plum-800 pb-3 mb-4 shrink-0"
+  }, React.createElement("div", null, React.createElement("h2", {
+    id: "fer-modal-title",
+    className: "font-heading font-bold text-lg text-slate-900 dark:text-white"
+  }, "FER-2013 Mood Scan"), React.createElement("p", {
+    className: "text-xs",
+    style: {
+      color: 'var(--color-text-muted)'
+    }
+  }, "On-device face ROI + contrast-enhanced emotion scan")), React.createElement("button", {
+    type: "button",
+    onClick: onClose,
+    className: "touch-target flex items-center justify-center rounded-full hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
+    "aria-label": "Close mood scanner"
+  }, React.createElement(Icon, {
+    name: "x",
+    className: "w-5 h-5"
+  }))), React.createElement("div", {
+    className: "space-y-3.5 overflow-y-auto pr-1"
+  }, !cameraActive ? React.createElement("div", {
+    className: "grid grid-cols-3 gap-2"
+  }, React.createElement("button", {
+    type: "button",
+    onClick: () => onStartCamera(),
+    className: "min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 px-2 btn-press"
+  }, React.createElement(Icon, {
+    name: "camera",
+    className: "w-4 h-4 shrink-0"
+  }), React.createElement("span", null, "Live Cam")), React.createElement("label", {
+    className: "min-h-[44px] rounded-xl border border-emerald-400/70 dark:border-emerald-700 text-emerald-700 dark:text-emerald-200 bg-emerald-50/70 dark:bg-emerald-950/30 text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-emerald-100/70 px-2 btn-press"
+  }, React.createElement("span", null, "Snap Photo"), React.createElement("input", {
+    type: "file",
+    accept: "image/*",
+    capture: "user",
+    className: "hidden",
+    onChange: handleFilePick
+  })), React.createElement("label", {
+    className: "min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-pastelPink-700 dark:text-plum-100 text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-pastelPink-50 dark:hover:bg-plum-800 px-2 btn-press"
+  }, React.createElement("span", null, "Gallery"), React.createElement("input", {
+    type: "file",
+    accept: "image/*",
+    className: "hidden",
+    onChange: handleFilePick
+  }))) : React.createElement("div", {
+    className: "grid grid-cols-2 sm:grid-cols-4 gap-2"
+  }, React.createElement("button", {
+    type: "button",
+    onClick: () => onAnalyze(null, true, {
+      silent: false
+    }),
+    disabled: ferBusy,
+    className: "col-span-2 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold btn-press"
+  }, ferBusy ? 'Scanning...' : 'Capture & Detect'), React.createElement("button", {
+    type: "button",
+    onClick: onToggleLiveScan,
+    className: `min-h-[44px] rounded-xl text-xs font-bold border btn-press ${liveScanActive ? 'bg-pastelPink-500 text-white border-pastelPink-500' : 'border-pastelPink-300 dark:border-plum-600 text-slate-700 dark:text-plum-100'}`
+  }, liveScanActive ? 'Auto: ON' : 'Auto: OFF'), React.createElement("div", {
+    className: "flex gap-1.5"
+  }, React.createElement("button", {
+    type: "button",
+    onClick: onToggleFacing,
+    className: "flex-1 min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-bold btn-press",
+    title: "Switch front/back camera"
+  }, "Flip"), React.createElement("button", {
+    type: "button",
+    onClick: onStopCamera,
+    className: "flex-1 min-h-[44px] rounded-xl border border-red-300 dark:border-red-800 text-red-600 dark:text-red-300 text-xs font-bold btn-press"
+  }, "Stop"))), cameraActive && React.createElement("div", {
+    className: "relative rounded-2xl overflow-hidden bg-black aspect-square max-h-60 mx-auto border border-pastelPink-200 dark:border-plum-700"
+  }, React.createElement("video", {
+    ref: videoRef,
+    playsInline: true,
+    muted: true,
+    autoPlay: true,
+    className: "w-full h-full object-cover",
+    style: {
+      transform: cameraFacing === 'user' ? 'scaleX(-1)' : 'none'
+    }
+  }), mirroredBox && React.createElement("div", {
+    className: "pointer-events-none absolute border-2 border-emerald-400 rounded-xl shadow-[0_0_12px_rgba(52,211,153,0.55)] transition-all duration-150",
+    style: mirroredBox
+  }), ferResult && React.createElement("div", {
+    className: "pointer-events-none absolute bottom-2 left-2 right-2 flex items-center justify-between px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-sm text-white text-[11px] font-bold"
+  }, React.createElement("span", {
+    className: "capitalize"
+  }, ferResult.emoji, " ", ferResult.emotion), React.createElement("span", null, Math.round((ferResult.confidence || 0) * 100), "%"))), !cameraActive && ferPreviewUrl && React.createElement("div", {
+    className: "flex items-center justify-center gap-3"
+  }, React.createElement("div", {
+    className: "rounded-2xl overflow-hidden aspect-square w-36 border border-pastelPink-200 dark:border-plum-700"
+  }, React.createElement("img", {
+    src: ferPreviewUrl,
+    alt: "Scanned selfie",
+    className: "w-full h-full object-cover"
+  })), ferResult && ferResult.faceCropDataUrl && React.createElement("div", {
+    className: "flex flex-col items-center gap-1"
+  }, React.createElement("div", {
+    className: "rounded-xl overflow-hidden w-16 h-16 border-2 border-emerald-400 bg-black"
+  }, React.createElement("img", {
+    src: ferResult.faceCropDataUrl,
+    alt: "Detected face ROI",
+    className: "w-full h-full object-cover"
+  })), React.createElement("span", {
+    className: "text-[10px] font-semibold",
+    style: {
+      color: 'var(--color-text-muted)'
+    }
+  }, "Face ROI"))), ferError && React.createElement("p", {
+    role: "alert",
+    className: "text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 p-3 rounded-xl border border-red-200 dark:border-red-800"
+  }, ferError), ferResult && React.createElement("div", {
+    className: "space-y-2.5 bg-pastelPink-50/70 dark:bg-plum-900/60 p-3.5 rounded-2xl border border-pastelPink-200 dark:border-plum-700"
+  }, React.createElement("div", {
+    className: "flex items-center justify-between"
+  }, React.createElement("div", {
+    className: "flex items-center gap-2"
+  }, React.createElement("span", {
+    className: "text-lg"
+  }, ferResult.emoji || '😊'), React.createElement("div", null, React.createElement("span", {
+    className: "text-sm font-bold text-slate-900 dark:text-white capitalize"
+  }, ferResult.emotion), ferResult.secondary && ferResult.secondary.confidence > 0.14 && React.createElement("span", {
+    className: "ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-white/70 dark:bg-plum-950/80 text-slate-600 dark:text-plum-200 capitalize"
+  }, "+", ferResult.secondary.emotion))), React.createElement("span", {
+    className: "text-xs font-mono font-bold text-pastelPink-700 dark:text-plum-200"
+  }, Math.round(ferResult.confidence * 100), "% conf")), React.createElement("div", {
+    className: "space-y-1.5"
+  }, Object.entries(ferResult.probabilities || {}).sort((a, b) => b[1] - a[1]).map(([lbl, prob]) => React.createElement("div", {
+    key: lbl,
+    className: "flex items-center gap-2 text-xs"
+  }, React.createElement("span", {
+    className: "w-20 capitalize text-slate-800 dark:text-plum-100"
+  }, lbl), React.createElement("div", {
+    className: "flex-1 h-2 bg-white dark:bg-plum-950 rounded-full overflow-hidden"
+  }, React.createElement("div", {
+    className: "h-full bg-pastelPink-500 dark:bg-plum-400 transition-all duration-150",
+    style: {
+      width: `${Math.round(prob * 100)}%`
+    }
+  })), React.createElement("span", {
+    className: "w-10 text-right font-mono text-[11px]"
+  }, Math.round(prob * 100), "%")))), React.createElement("div", {
+    className: "flex gap-2"
+  }, React.createElement("button", {
+    type: "button",
+    onClick: onSyncChat,
+    className: "flex-1 min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-500 text-white text-xs font-bold btn-press"
+  }, "Share Mood with ", companionName), React.createElement("button", {
+    type: "button",
+    onClick: onClearScan,
+    className: "px-3.5 min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-bold text-slate-700 dark:text-plum-100 btn-press"
+  }, "Clear")))));
+};
 const GiftTrayModal = ({
   isOpen,
   onClose,
@@ -3643,6 +3729,9 @@ const App = () => {
   const [ferError, setFerError] = useState('');
   const [ferPreviewUrl, setFerPreviewUrl] = useState('');
   const [cameraActive, setCameraActive] = useState(false);
+  const [cameraFacing, setCameraFacing] = useState('user');
+  const [liveScanActive, setLiveScanActive] = useState(false);
+  const ferEmaRef = useRef(null);
   const [giftNote, setGiftNote] = useState('');
   const [localState, setLocalState] = useState(() => {
     try {
@@ -4474,52 +4563,153 @@ const App = () => {
     speakText(reply);
   }, [giftNote, mode, backendUrl, fetchBackendState, updateLocalMetrics, speakText]);
   const stopCamera = useCallback(() => {
+    setLiveScanActive(false);
+    ferEmaRef.current = null;
     if (streamRef.current) {
-      streamRef.current.getTracks().forEach(t => t.stop());
+      streamRef.current.getTracks().forEach(t => {
+        try {
+          t.stop();
+        } catch (e) {}
+      });
       streamRef.current = null;
+    }
+    if (videoRef.current) {
+      try {
+        videoRef.current.srcObject = null;
+      } catch (e) {}
     }
     setCameraActive(false);
   }, []);
-  const startCamera = useCallback(async () => {
+  const startCamera = useCallback(async facingOverride => {
     setFerError('');
+    const facing = typeof facingOverride === 'string' ? facingOverride : cameraFacing;
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setFerError('Camera unavailable here — upload a selfie below instead.');
+        setFerError('Live camera unavailable here — tap Snap Photo or Upload Selfie below.');
         return;
       }
-      const stream = await navigator.mediaDevices.getUserMedia({
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(t => {
+          try {
+            t.stop();
+          } catch (e) {}
+        });
+        streamRef.current = null;
+      }
+      const attempts = [{
         video: {
-          facingMode: 'user',
-          width: 320,
-          height: 320
+          facingMode: {
+            ideal: facing
+          },
+          width: {
+            ideal: 480
+          },
+          height: {
+            ideal: 480
+          }
+        },
+        audio: false
+      }, {
+        video: {
+          facingMode: facing
+        },
+        audio: false
+      }, {
+        video: true,
+        audio: false
+      }];
+      let stream = null;
+      let lastErr = null;
+      for (const constraints of attempts) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+          if (stream) break;
+        } catch (err) {
+          lastErr = err;
         }
-      });
+      }
+      if (!stream) throw lastErr || new Error('Could not open camera');
+      ferEmaRef.current = null;
       streamRef.current = stream;
       setCameraActive(true);
-      setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          videoRef.current.play().catch(() => {});
-        }
-      }, 60);
     } catch (err) {
-      setFerError('Camera permission denied — upload a selfie below instead.');
+      const msg = err && err.name === 'NotAllowedError' ? 'Camera permission denied — tap Snap Photo or Upload Selfie below.' : 'Camera unavailable on this device — tap Snap Photo or Upload Selfie below.';
+      setFerError(msg);
     }
-  }, []);
-  const analyzeFerFromSource = useCallback(async (dataUrlOrVideo, isVideo = false) => {
-    setFerBusy(true);
+  }, [cameraFacing]);
+  useEffect(() => {
+    if (!cameraActive || !streamRef.current) return;
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.srcObject !== streamRef.current) {
+      v.srcObject = streamRef.current;
+    }
+    const playNow = () => {
+      v.play().catch(() => {});
+    };
+    v.onloadedmetadata = playNow;
+    playNow();
+  }, [cameraActive]);
+  const toggleCameraFacing = useCallback(() => {
+    const next = cameraFacing === 'user' ? 'environment' : 'user';
+    setCameraFacing(next);
+    if (cameraActive) startCamera(next);
+  }, [cameraFacing, cameraActive, startCamera]);
+  const analyzeFerFromSource = useCallback(async (dataUrlOrVideo, isVideo = false, options = {}) => {
+    const silent = !!options.silent;
+    if (!silent) setFerBusy(true);
     setFerError('');
     try {
       let result = null;
-      if (isVideo && videoRef.current && window.FEREngine) {
-        const model = await window.FEREngine.loadWeights('models/fer_weights.json');
-        const gray = window.FEREngine.imageElementToGrayscale48(videoRef.current);
-        result = window.FEREngine.predictGrayscale48(gray, model);
-        const c = document.createElement('canvas');
-        c.width = 160;
-        c.height = 160;
-        c.getContext('2d').drawImage(videoRef.current, 0, 0, 160, 160);
-        setFerPreviewUrl(c.toDataURL('image/jpeg', 0.8));
+      if (isVideo) {
+        const videoEl = videoRef.current;
+        if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) {
+          if (silent) return;
+          throw new Error('Camera warming up — wait 1 second and tap Capture again.');
+        }
+        if (window.FEREngine) {
+          const model = await window.FEREngine.loadWeights('models/fer_weights.json');
+          result = window.FEREngine.predictMultiView ? await window.FEREngine.predictMultiView(videoEl, model, {
+            includePreview: !silent
+          }) : window.FEREngine.predictGrayscale48(window.FEREngine.imageElementToGrayscale48(videoEl), model);
+        }
+        if (silent && result && result.probabilities) {
+          const prev = ferEmaRef.current;
+          const smoothed = {};
+          let bestLbl = result.emotion;
+          let bestVal = -1;
+          Object.keys(result.probabilities).forEach(lbl => {
+            const cur = result.probabilities[lbl] || 0;
+            const val = prev ? 0.55 * (prev[lbl] || 0) + 0.45 * cur : cur;
+            smoothed[lbl] = Number(val.toFixed(4));
+            if (val > bestVal) {
+              bestVal = val;
+              bestLbl = lbl;
+            }
+          });
+          ferEmaRef.current = smoothed;
+          result = {
+            ...result,
+            emotion: bestLbl,
+            emoji: window.FEREngine && window.FEREngine.FER_EMOJIS && window.FEREngine.FER_EMOJIS[bestLbl] || result.emoji,
+            confidence: Number(bestVal.toFixed(4)),
+            probabilities: smoothed
+          };
+        } else if (!silent) {
+          const c = document.createElement('canvas');
+          c.width = 240;
+          c.height = 240;
+          const vW = videoEl.videoWidth;
+          const vH = videoEl.videoHeight;
+          const side = Math.min(vW, vH);
+          const ctx = c.getContext('2d');
+          if (cameraFacing === 'user') {
+            ctx.translate(240, 0);
+            ctx.scale(-1, 1);
+          }
+          ctx.drawImage(videoEl, (vW - side) / 2, (vH - side) / 2, side, side, 0, 0, 240, 240);
+          setFerPreviewUrl(c.toDataURL('image/jpeg', 0.85));
+        }
       } else if (typeof dataUrlOrVideo === 'string') {
         setFerPreviewUrl(dataUrlOrVideo);
         if (window.FEREngine) {
@@ -4541,7 +4731,7 @@ const App = () => {
       if (!result) throw new Error('FER weights not available');
       setFerResult(result);
       if (result.emotion === 'happy') setMoodVal(2);else if (result.emotion === 'sad' || result.emotion === 'tired') setMoodVal(3);else if (result.emotion === 'surprised') setMoodVal(1);else setMoodVal(0);
-      if (mode === 'backend' && typeof dataUrlOrVideo === 'string') {
+      if (!silent && mode === 'backend' && typeof dataUrlOrVideo === 'string') {
         fetch(`${backendUrl}/emotion/fer`, {
           method: 'POST',
           headers: {
@@ -4554,11 +4744,33 @@ const App = () => {
         }).catch(() => {});
       }
     } catch (err) {
-      setFerError(err.message || 'FER analysis failed');
+      if (!silent) setFerError(err.message || 'FER analysis failed');
     } finally {
-      setFerBusy(false);
+      if (!silent) setFerBusy(false);
     }
-  }, [mode, backendUrl]);
+  }, [mode, backendUrl, cameraFacing]);
+  useEffect(() => {
+    if (!showFerModal || !cameraActive || !liveScanActive) return;
+    let cancelled = false;
+    const tick = async () => {
+      if (cancelled) return;
+      await analyzeFerFromSource(null, true, {
+        silent: true
+      });
+    };
+    tick();
+    const id = setInterval(tick, 900);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [showFerModal, cameraActive, liveScanActive, analyzeFerFromSource]);
+  const clearFerScan = useCallback(() => {
+    ferEmaRef.current = null;
+    setFerResult(null);
+    setFerPreviewUrl('');
+    setFerError('');
+  }, []);
   const testProviderConnection = useCallback(async () => {
     setApiTestStatus({
       loading: true,
@@ -4956,6 +5168,10 @@ const App = () => {
     },
     companionName: companionName,
     cameraActive: cameraActive,
+    cameraFacing: cameraFacing,
+    liveScanActive: liveScanActive,
+    onToggleLiveScan: () => setLiveScanActive(v => !v),
+    onToggleFacing: toggleCameraFacing,
     ferBusy: ferBusy,
     ferPreviewUrl: ferPreviewUrl,
     ferError: ferError,
@@ -4964,6 +5180,7 @@ const App = () => {
     onStartCamera: startCamera,
     onStopCamera: stopCamera,
     onAnalyze: analyzeFerFromSource,
+    onClearScan: clearFerScan,
     onSyncChat: () => {
       const emoText = `I just scanned my expression (${ferResult.emotion}). How are you feeling with me right now?`;
       stopCamera();
