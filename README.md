@@ -10,6 +10,23 @@
 
 ---
 
+## 📲 Download APK (Android 12+)
+
+Grab the signed, backend-less APK from the latest release — no build tools needed:
+
+| | |
+|---|---|
+| **Latest release** | [v2.2.0](https://github.com/Minaty001/girlfriend/releases/latest) |
+| **Direct download** | [Sofia-AI-Android12plus.apk](https://github.com/Minaty001/girlfriend/releases/download/v2.2.0/Sofia-AI-Android12plus.apk) |
+| **Package** | `com.xiaowei.companion` (versionName `3.0.0`, versionCode `30`) |
+| **Requires** | Android 12+ (minSdk 31, targetSdk 34) |
+| **Signature** | APK Signature Scheme v3 (verified) |
+| **Size** | ~2.6 MB |
+
+Install by opening the downloaded `.apk` and allowing installs from your browser/file manager when prompted.
+
+---
+
 ## ✨ Features
 
 - **6 Personality Modes** — Warm (`friendly`), Tsundere (`tsundere`), Senpai (`senpai`), Devoted (`yandere`), Sweet (`dere`), Poetic (`emo`)
@@ -68,7 +85,7 @@ npm run build
 bash android/build_apk.sh
 ```
 
-Output signed APK: `dist/Sofia-AI-Android12plus.apk`
+Output signed APK: `dist/Sofia-AI-Android12plus.apk`. Official builds are published under [Releases](https://github.com/Minaty001/girlfriend/releases).
 
 ### 4. Docker
 
