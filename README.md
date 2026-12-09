@@ -10,18 +10,15 @@
 
 ---
 
-## 📲 Download APK (Android 7.0+)
+## 📲 Download APK
 
 Grab the signed, backend-less APK from the latest release — no build tools needed:
 
 | | |
 |---|---|
-| **Latest release** | [v2.2.0](https://github.com/Minaty001/girlfriend/releases/latest) |
-| **Direct download** | [Sofia-AI-Android7plus.apk](https://github.com/Minaty001/girlfriend/releases/download/v2.2.0/Sofia-AI-Android7plus.apk) |
-| **Package** | `com.sofia.companion` (versionName `3.1.0`, versionCode `31`) |
-| **Requires** | Android 7.0+ (minSdk 24, targetSdk 34) |
-| **Signature** | APK Signature Scheme v1 + v2 + v3 (verified) |
-| **Size** | ~2.6 MB |
+| **Latest published release** | [v2.2.0](https://github.com/Minaty001/girlfriend/releases/latest) |
+| **Direct download (v2.2.0)** | [Sofia-AI-Android12plus.apk](https://github.com/Minaty001/girlfriend/releases/download/v2.2.0/Sofia-AI-Android12plus.apk) (~2.6 MB, Android 12+) |
+| **Latest source (`main`)** | Builds `dist/Sofia-AI-Android7plus.apk` (`com.sofia.companion`, `v3.1.0`, Android 7.0+ / minSdk 24, v2+v3 signed) — see [Build APK](#3-build-backend-less-android-70-apk) |
 
 Install by opening the downloaded `.apk` and allowing installs from your browser/file manager when prompted.
 
@@ -180,7 +177,7 @@ npm run lint    # Pyflakes static check across Python modules
 
 This repository is **public**. Do not commit secrets, keystores, or signing passwords.
 
-- **Release** signing credentials are supplied at build time via `SOFIA_KEYSTORE_PASS` / `SOFIA_KEY_PASS` (see [build section](#3-build-backend-less-android-12-apk)).
+- **Release** signing credentials are supplied at build time via `SOFIA_KEYSTORE_PASS` / `SOFIA_KEY_PASS` (see [build section](#3-build-backend-less-android-70-apk)).
 - `bash android/build_apk.sh --dev` uses a **public test key** (`android/sofia-dev.jks`, alias `sofia-dev`, password `sofia-dev-password`). It is intentionally public and only for local test builds — never for store or public releases.
 - Keep `*.jks`, `.env`, and API keys out of version control (already covered by `.gitignore`).
 - If a keystore password was ever exposed, generate a **new keystore** (`keytool -genkeypair`) and rotate the credentials before publishing future builds.
