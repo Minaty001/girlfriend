@@ -200,6 +200,27 @@ class AuditFixesTestCase(unittest.TestCase):
         self.assertIn("Sketching", likes)
         self.assertIn("Mondays", dislikes)
 
+    def test_voice_chat_and_android_speech_wiring(self):
+        root_dir = self._orig_cwd
+        with open(os.path.join(root_dir, "android", "AndroidManifest.xml"), "r", encoding="utf-8") as f:
+            manifest = f.read()
+        self.assertIn('android:minSdkVersion="24"', manifest)
+        self.assertIn("android.speech.RecognitionService", manifest)
+        self.assertIn("android.intent.action.TTS_SERVICE", manifest)
+
+        java_path = os.path.join(root_dir, "android", "src", "com", "sofia", "companion", "MainActivity.java")
+        with open(java_path, "r", encoding="utf-8") as f:
+            java_src = f.read()
+        self.assertIn("EXTRA_CALLING_PACKAGE", java_src)
+        self.assertIn("ensureMicPermission", java_src)
+        self.assertIn("startNativeListen(final String langTag)", java_src)
+
+        with open(os.path.join(root_dir, "script.js"), "r", encoding="utf-8") as f:
+            js_bundle = f.read()
+        self.assertIn("startUnifiedSpeechCapture", js_bundle)
+        self.assertIn("useChatDictation", js_bundle)
+        self.assertIn("tapCallOrb", js_bundle)
+
 
 if __name__ == "__main__":
     unittest.main()

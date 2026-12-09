@@ -1,6 +1,6 @@
 # 💖 Sofia — AI Girlfriend & Offline Companion
 
-**Sofia** is an AI companion app featuring a FastAPI Python backend, a responsive React web UI, a girlfriend persona guardrail harness, Kaggle FER-2013 facial emotion recognition, voice/video calling, on-device Tiny GGUF inference (`wllama`), and a backend-less Android 12+ APK.
+**Sofia** is an AI companion app featuring a FastAPI Python backend, a responsive React web UI, a girlfriend persona guardrail harness, Kaggle FER-2013 facial emotion recognition, voice/video calling, on-device Tiny GGUF inference (`wllama`), and a backend-less Android 7.0+ APK.
 
 > Originally built from **[Minaty001/girlfriend](https://github.com/Minaty001/girlfriend)** — full credits to **[@Minaty001](https://github.com/Minaty001)** for the original neural core, architecture, and companion foundation.
 
@@ -10,17 +10,17 @@
 
 ---
 
-## 📲 Download APK (Android 12+)
+## 📲 Download APK (Android 7.0+)
 
 Grab the signed, backend-less APK from the latest release — no build tools needed:
 
 | | |
 |---|---|
 | **Latest release** | [v2.2.0](https://github.com/Minaty001/girlfriend/releases/latest) |
-| **Direct download** | [Sofia-AI-Android12plus.apk](https://github.com/Minaty001/girlfriend/releases/download/v2.2.0/Sofia-AI-Android12plus.apk) |
-| **Package** | `com.sofia.companion` (versionName `3.0.0`, versionCode `30`) |
-| **Requires** | Android 12+ (minSdk 31, targetSdk 34) |
-| **Signature** | APK Signature Scheme v3 (verified) |
+| **Direct download** | [Sofia-AI-Android7plus.apk](https://github.com/Minaty001/girlfriend/releases/download/v2.2.0/Sofia-AI-Android7plus.apk) |
+| **Package** | `com.sofia.companion` (versionName `3.1.0`, versionCode `31`) |
+| **Requires** | Android 7.0+ (minSdk 24, targetSdk 34) |
+| **Signature** | APK Signature Scheme v1 + v2 + v3 (verified) |
 | **Size** | ~2.6 MB |
 
 Install by opening the downloaded `.apk` and allowing installs from your browser/file manager when prompted.
@@ -44,7 +44,7 @@ Install by opening the downloaded `.apk` and allowing installs from your browser
 - **Kaggle FER-2013 Facial Emotion Recognition** — On-device webcam/selfie emotion classification (`models/fer_weights.json`, `fer_inference.js`, `emotion/fer_model.py`)
 - **Voice & Video Call Mode** — Turn-based voice & camera calls with native Android `TextToSpeech`/`SpeechRecognizer` bridge ([MainActivity.java](android/src/com/sofia/companion/MainActivity.java)) and Web Speech fallback ([ui/callManager.jsx](ui/callManager.jsx))
 - **Dynamic Identity & Profiles** — Edit companion name, bio, and avatar (`.jpg`/`.png`/`.webp` up to 2 MB) with live web favicon and Android Recents task updates
-- **Android 12+ Backend-less APK** — Compiles into a signed standalone APK (`dist/Sofia-AI-Android12plus.apk`) with offline fallback, Tiny Local AI, and direct provider calls
+- **Android 7.0+ Backend-less APK** — Compiles into a signed standalone APK (`dist/Sofia-AI-Android7plus.apk`) with offline fallback, Tiny Local AI, and direct provider calls
 - **Dark / Light Themes** — Responsive pastel/plum UI with accessible dialogs
 
 ---
@@ -84,7 +84,7 @@ bash termux.sh logs     # View logs
 bash termux.sh stop     # Stop server
 ```
 
-### 3. Build Backend-less Android 12+ APK
+### 3. Build Backend-less Android 7.0+ APK
 
 Requires Android SDK build tools (`aapt`, `dx`, `zipalign`, `apksigner`) and Java 8+.
 
@@ -107,7 +107,7 @@ npm run build
 bash android/build_apk.sh
 ```
 
-Output signed APK: `dist/Sofia-AI-Android12plus.apk`. Official builds are published under [Releases](https://github.com/Minaty001/girlfriend/releases).
+Output signed APK: `dist/Sofia-AI-Android7plus.apk`. Official builds are published under [Releases](https://github.com/Minaty001/girlfriend/releases).
 
 ### 4. Docker
 
@@ -157,7 +157,7 @@ girlfriend/
 ├── local_ai.js              # On-device Tiny GGUF downloader & WebAssembly runner
 ├── fer_inference.js         # Client-side FER-2013 neural inference
 ├── scripts/build_ui.js      # Babel JSX bundle builder
-├── android/                 # Android 12+ WebView wrapper + APK build script
+├── android/                 # Android 7.0+ WebView wrapper + APK build script
 ├── screenshots/             # App screenshots used in README
 ├── tests/                   # Unit & API tests (unittest + TestClient)
 └── example.env              # Environment variable template (no hardcoded secrets)

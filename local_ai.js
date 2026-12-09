@@ -1,7 +1,7 @@
 /* ═════════════════════════════════════════════════════════════════════
    Sofia On-Device Tiny LLM Engine (Wllama WASM + OPFS Model Cache)
    Strictly scoped to 10M–500M parameter GGUF models downloaded directly
-   inside the Android 12+ APK or browser with zero backend required.
+   inside the Android 7.0+ APK or browser with zero backend required.
    ═════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
