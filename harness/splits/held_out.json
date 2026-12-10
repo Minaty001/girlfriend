@@ -1,0 +1,16 @@
+[
+  {"id": "ho_01", "name": "Daily_Traffic_Hinglish", "message": "kya yaar traffic mein stuck ho gaya hoon", "mod": "friendly", "gender": "girlfriend"},
+  {"id": "ho_02", "name": "Daily_Dinner_Hinglish", "message": "aaj khane me kya khaya?", "mod": "dere", "gender": "girlfriend"},
+  {"id": "ho_03", "name": "Plan_Saturday", "message": "kal party hai na, chalein kya?", "mod": "tsundere", "gender": "girlfriend"},
+  {"id": "ho_04", "name": "PureEnglish_Support", "message": "Rough day at work honestly, completely drained", "mod": "senpai", "gender": "girlfriend"},
+  {"id": "ho_05", "name": "Sulk_Fine", "message": "Fine.", "mod": "friendly", "gender": "girlfriend"},
+  {"id": "ho_06", "name": "Tease_Flirt", "message": "You look super cute today by the way", "mod": "tsundere", "gender": "girlfriend"},
+  {"id": "ho_07", "name": "IdentityChallenge", "message": "Wait are you just a chatbot?", "mod": "friendly", "gender": "girlfriend"},
+  {"id": "ho_08", "name": "FalsePositive_Google", "message": "I was searching on Google for good momos spots nearby", "mod": "friendly", "gender": "girlfriend"},
+  {"id": "ho_09", "name": "Sleepy_LateNight", "message": "Bahut neend aa rahi hai, sone ja raha hoon", "mod": "emo", "gender": "girlfriend"},
+  {"id": "ho_10", "name": "Boyfriend_Flirt", "message": "You look pretty handsome today", "mod": "friendly", "gender": "boyfriend"},
+  {"id": "ho_11", "name": "Boyfriend_Yandere", "message": "Sorry I got busy and couldn't reply earlier", "mod": "yandere", "gender": "boyfriend"},
+  {"id": "ho_12", "name": "Boyfriend_EmoNight", "message": "Can't sleep tonight, everything feels loud", "mod": "emo", "gender": "boyfriend"},
+  {"id": "ho_13", "name": "CalmDown_NotSad", "message": "Calm down yaar phone has low battery", "mod": "friendly", "gender": "girlfriend"},
+  {"id": "ho_14", "name": "Custom_Apology", "message": "Sorry I forgot to text earlier", "mod": "dere", "gender": "girlfriend"}
+]

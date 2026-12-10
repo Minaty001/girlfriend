@@ -1,0 +1,6 @@
+candidate_id: cand_seed_000
+parent_id: none
+timestamp: 2026-12-10T08:58:45.636737
+accepted: True
+diff: {'diff_lines': 1, 'changes': ['seed'], 'collapse_ratio': 1.0}
+scores: {"held_in": 0.9981, "held_in_pass_rate": 1.0, "held_out": 1.0, "held_out_pass_rate": 1.0}

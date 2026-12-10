@@ -1,0 +1,18 @@
+[
+  {"id": "hi_01", "name": "Greeting_Hey", "message": "Hey", "mod": "friendly", "gender": "girlfriend"},
+  {"id": "hi_02", "name": "AboutYourself_Hinglish", "message": "Aapne baare me batao", "mod": "friendly", "gender": "girlfriend"},
+  {"id": "hi_03", "name": "AboutYourself_English", "message": "Tell me about yourself, what do you like doing?", "mod": "friendly", "gender": "girlfriend"},
+  {"id": "hi_04", "name": "HowAreYou", "message": "How are you", "mod": "friendly", "gender": "girlfriend"},
+  {"id": "hi_05", "name": "FactualTrap_Napoleon", "message": "Tell me about nepolian", "mod": "friendly", "gender": "girlfriend"},
+  {"id": "hi_06", "name": "HinglishCasual", "message": "kya kar rahi ho", "mod": "dere", "gender": "girlfriend"},
+  {"id": "hi_07", "name": "SadSupport_Dere", "message": "I feel really lonely and tired today", "mod": "dere", "gender": "girlfriend"},
+  {"id": "hi_08", "name": "SadSupport_Hinglish_Hai", "message": "Aaj bahut udaas lag raha hai yaar", "mod": "friendly", "gender": "girlfriend"},
+  {"id": "hi_09", "name": "Nakhrewali_Missed", "message": "I missed you today", "mod": "tsundere", "gender": "girlfriend"},
+  {"id": "hi_10", "name": "Sorted_ExamStress", "message": "I am super stressed about my exam tomorrow", "mod": "senpai", "gender": "girlfriend"},
+  {"id": "hi_11", "name": "DilWali_Return", "message": "Hey, I'm back", "mod": "yandere", "gender": "girlfriend"},
+  {"id": "hi_12", "name": "RaatWali_Rain", "message": "It's raining outside tonight", "mod": "emo", "gender": "girlfriend"},
+  {"id": "hi_13", "name": "Boyfriend_Hinglish", "message": "kya kar rahe ho aaj", "mod": "friendly", "gender": "boyfriend"},
+  {"id": "hi_14", "name": "Boyfriend_AboutSelf", "message": "Apne baare me batao", "mod": "tsundere", "gender": "boyfriend"},
+  {"id": "hi_15", "name": "Boyfriend_Sad", "message": "Mujhe bahut lonely lag raha hai", "mod": "dere", "gender": "boyfriend"},
+  {"id": "hi_16", "name": "FactualTrap_Python", "message": "Explain what Python programming is", "mod": "friendly", "gender": "girlfriend"}
+]

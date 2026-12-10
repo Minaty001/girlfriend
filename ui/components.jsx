@@ -283,6 +283,7 @@ const ModalDialog = ({ isOpen, onClose, titleId, maxWidth = 'max-w-md', children
 // ─── Audio Waveform Bubble ──────────────────────────────────────────
 const WaveformMessage = memo(({ duration, sender = 'ai' }) => {
   const [isPlaying, setIsPlaying] = useState(false);
+  const audioCtxRef = useRef(null);
   const bars = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ id: i, h: 24 + ((i * 37) % 66) })), []);
 
   const seconds = useMemo(() => {
@@ -294,7 +295,11 @@ const WaveformMessage = memo(({ duration, sender = 'ai' }) => {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
-      const ctx = new AudioCtx();
+      if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.connect(gain);
@@ -308,6 +313,13 @@ const WaveformMessage = memo(({ duration, sender = 'ai' }) => {
       osc.stop(ctx.currentTime + 0.25);
     } catch (e) {}
   };
+
+  useEffect(() => () => {
+    if (audioCtxRef.current) {
+      try { audioCtxRef.current.close(); } catch (e) {}
+      audioCtxRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -389,12 +401,29 @@ const ChatMessageBubble = memo(({ msg, isConsecutive, companionAvatar, companion
             isAI ? 'bubble-ai rounded-2xl rounded-tl-sm' : 'bubble-user rounded-2xl rounded-tr-sm'
           }`}
         >
-          {msg.type === 'text' && (
-            <p className="break-words whitespace-pre-wrap">
-              {msg.text}
-              {msg.text === '' && <span className="typing-cursor" aria-hidden="true" />}
-            </p>
-          )}
+          {msg.type === 'text' && (() => {
+            const txt = msg.text || '';
+            if (isAI && txt.startsWith('[Thinking:') && txt.includes('\n\n')) {
+              const splitIdx = txt.indexOf('\n\n');
+              const thoughtBody = txt.slice(10, splitIdx).replace(/\]\s*$/, '').trim();
+              const visibleReply = txt.slice(splitIdx + 2).trim();
+              return (
+                <div className="space-y-1.5">
+                  <details className="text-xs opacity-75">
+                    <summary className="cursor-pointer font-semibold select-none">{companionName ? `${companionName}'s thought` : 'Thought'}</summary>
+                    <p className="mt-1 pl-2 border-l-2 border-pastelPink-300 dark:border-plum-600 italic break-words">{thoughtBody}</p>
+                  </details>
+                  <p className="break-words whitespace-pre-wrap">{visibleReply}</p>
+                </div>
+              );
+            }
+            return (
+              <p className="break-words whitespace-pre-wrap">
+                {txt}
+                {txt === '' && <span className="typing-cursor" aria-hidden="true" />}
+              </p>
+            );
+          })()}
           {msg.type === 'image' && (
             <div className="space-y-2">
               <button
@@ -543,7 +572,7 @@ const TopAppBar = memo(({
       <button
         type="button"
         onClick={() => onStartCall('Video')}
-        className="hidden sm:flex touch-target items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press"
+        className="flex touch-target items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press"
         aria-label="Start video call"
       >
         <Icon name="video" className="w-5 h-5" />
@@ -607,11 +636,19 @@ const SidebarPanel = memo(({
     setMemInput('');
   };
 
+  const [isDesktop, setIsDesktop] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true));
+  useEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth >= 1024);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   return (
     <aside
       aria-label="Partner panel"
+      aria-hidden={!sidebarOpen && !isDesktop}
       className={`fixed lg:static inset-y-0 left-0 w-[86vw] max-w-[336px] lg:w-[328px] z-40 transform ${
-        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        sidebarOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none lg:pointer-events-auto'
       } lg:translate-x-0 transition-transform duration-200 ease-out glass-panel border-r flex flex-col h-full`}
       style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
@@ -1063,14 +1100,29 @@ const ChatComposer = memo(({
       >
         <Icon name="mic" className="w-5 h-5" />
       </button>
-      <button
-        type="button"
-        onClick={() => onSend('Shared a photo', 'image', companionAvatar)}
-        className="touch-target flex items-center justify-center rounded-full text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press"
+      <label
+        className="touch-target flex items-center justify-center rounded-full text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press cursor-pointer"
         aria-label="Send photo"
       >
         <Icon name="image" className="w-5 h-5" />
-      </button>
+        <input
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              if (typeof ev.target?.result === 'string') {
+                onSend('Shared a photo', 'image', ev.target.result);
+              }
+            };
+            reader.readAsDataURL(file);
+          }}
+        />
+      </label>
 
       <div className="flex-1 relative flex items-center gap-1 bg-white dark:bg-plum-900 border border-pastelPink-200 dark:border-plum-700 rounded-2xl pl-3.5 pr-1.5 py-1 min-h-[46px]">
         <textarea

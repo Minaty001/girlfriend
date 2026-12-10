@@ -5,9 +5,15 @@
  */
 const fs = require('fs');
 const path = require('path');
-const babel = require('/usr/share/nodejs/@babel/core');
-
 const ROOT = path.resolve(__dirname, '..');
+function resolveBabelPkg(pkg) {
+  try {
+    return require.resolve(pkg, { paths: [ROOT, '/usr/share/nodejs'] });
+  } catch (e) {
+    return `/usr/share/nodejs/${pkg}`;
+  }
+}
+const babel = require(resolveBabelPkg('@babel/core'));
 const FILES = [
   'ui/constants.jsx',
   'ui/girlfriendClient.jsx',
@@ -25,7 +31,7 @@ const source = FILES.map((rel) => {
 
 const result = babel.transformSync(source, {
   filename: 'script.jsx',
-  presets: ['/usr/share/nodejs/@babel/preset-react'],
+  presets: [resolveBabelPkg('@babel/preset-react')],
   comments: false,
   compact: false,
 });

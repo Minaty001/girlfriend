@@ -717,7 +717,7 @@
     }
   }
 
-  async function speak(rawText, { onEnded, onError } = {}) {
+  async function speak(rawText, { onStarted, onEnded, onError } = {}) {
     stopSpeak();
     try {
       const wavBlob = await synthesizeToWavBlob(rawText);
@@ -725,6 +725,9 @@
       const audio = new Audio(url);
       _activeAudio = audio;
       _activeAudioUrl = url;
+      audio.onplay = () => {
+        if (onStarted) onStarted();
+      };
       audio.onended = () => {
         stopSpeak();
         if (onEnded) onEnded();

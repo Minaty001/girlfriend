@@ -32,10 +32,12 @@ class VectorMemory:
         self._collection = None
 
     def _ensure_deps(self):
-        """Eagerly check chromadb is importable. Raises ImportError if missing."""
+        """Eagerly check chromadb and sentence_transformers are importable."""
         import importlib.util
         if importlib.util.find_spec("chromadb") is None:
             raise ImportError("chromadb is not installed")
+        if importlib.util.find_spec("sentence_transformers") is None:
+            raise ImportError("sentence_transformers is not installed")
 
     @property
     def collection(self):
@@ -79,7 +81,8 @@ class VectorMemory:
         Returns:
             The assigned memory ID.
         """
-        doc = f"User: {user_text}\nAI: {ai_response}"
+        snippet = (ai_response or "").strip().splitlines()[0][:80]
+        doc = f"Partner shared ({emotion_tag}): {user_text} — remembered context: {snippet}"
         mem_id = str(uuid.uuid4())
         self.collection.add(
             documents=[doc],
@@ -93,18 +96,13 @@ class VectorMemory:
         return mem_id
 
     def retrieve_context(self, query: str, n_results: int = 5) -> list:
-        """Retrieve the most semantically relevant memory documents.
-
-        Args:
-            query: Search text (e.g. the current user message).
-            n_results: Max memories to return.
-
-        Returns:
-            List of document strings, most relevant first.
-        """
+        """Retrieve the most semantically relevant memory documents safely when count < n_results."""
+        cnt = self.collection.count()
+        if cnt <= 0:
+            return []
         results = self.collection.query(
             query_texts=[query],
-            n_results=n_results,
+            n_results=min(n_results, cnt),
         )
         if results and results.get("documents"):
             return results["documents"][0]
@@ -113,3 +111,9 @@ class VectorMemory:
     def count(self) -> int:
         """Return the total number of stored memories."""
         return self.collection.count()
+
+    def clear(self):
+        """Clear all memories from the Chroma collection."""
+        if self._collection is not None and hasattr(self, "_client"):
+            self._client.delete_collection(name=self.collection_name)
+            self._collection = None

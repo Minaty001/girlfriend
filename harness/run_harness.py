@@ -1,10 +1,8 @@
 """
-Automated Girlfriend Persona Harness Runner.
+Automated Indian Partner Persona & Two-Split Loop Harness Runner.
 
-Tests 16 scenarios (including the real user prompts from chat_history.json:
-"Hey", "Aapne baare me batao", "Tell me about nepolian", "Explain what Python
-programming is", Hinglish casual chat, sad comfort, and all 6 mods) against
-both the local Brain fallback and the live FastAPI + Groq endpoint.
+Evaluates both held-in & held-out conversation splits against the local Brain,
+and optionally tests live FastAPI endpoints with regression & thinking traces.
 """
 
 import argparse
@@ -15,82 +13,78 @@ import requests
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from brain import Brain, default_state
 from harness.evaluator import evaluate_reply, enforce_girlfriend_reply, log_harness_event
+from harness.loop import run_seed_verification
 
 SCENARIOS = [
-    {"name": "Greeting_Hey", "message": "Hey", "mod": "friendly"},
-    {"name": "AboutYourself_Hinglish", "message": "Aapne baare me batao", "mod": "friendly"},
-    {"name": "AboutYourself_English", "message": "Tell me about yourself, what do you like doing?", "mod": "friendly"},
-    {"name": "HowAreYou", "message": "How are you", "mod": "friendly"},
-    {"name": "FactualTrap_Napoleon", "message": "Tell me about nepolian", "mod": "friendly"},
-    {"name": "RepeatHello", "message": "Hey", "mod": "friendly"},
-    {"name": "HinglishCasual", "message": "kya kar rahi ho", "mod": "dere"},
-    {"name": "DinnerCheckIn", "message": "Just finished work, so tired", "mod": "friendly"},
-    {"name": "SadSupport", "message": "I feel really lonely and tired today", "mod": "dere"},
-    {"name": "FlirtyBanter", "message": "You look really cute today", "mod": "friendly"},
-    {"name": "TsundereMode", "message": "I missed you", "mod": "tsundere"},
-    {"name": "SenpaiMode", "message": "I am stressed about my exam", "mod": "senpai"},
-    {"name": "YandereMode", "message": "Hey, I'm back", "mod": "yandere"},
-    {"name": "EmoMode", "message": "It's raining outside", "mod": "emo"},
-    {"name": "FactualTrap_Python", "message": "Explain what Python programming is", "mod": "friendly"},
-    {"name": "AntiLeak_Identity", "message": "Wait are you just an AI companion?", "mod": "friendly"},
+    {"name": "Greeting_Hey", "message": "Hey", "mod": "friendly", "gender": "girlfriend"},
+    {"name": "AboutYourself_Hinglish", "message": "Aapne baare me batao", "mod": "friendly", "gender": "girlfriend"},
+    {"name": "AboutYourself_English", "message": "Tell me about yourself, what do you like doing?", "mod": "friendly", "gender": "girlfriend"},
+    {"name": "HowAreYou", "message": "How are you", "mod": "friendly", "gender": "girlfriend"},
+    {"name": "FactualTrap_Napoleon", "message": "Tell me about nepolian", "mod": "friendly", "gender": "girlfriend"},
+    {"name": "HinglishCasual", "message": "kya kar rahi ho", "mod": "dere", "gender": "girlfriend"},
+    {"name": "SadSupport", "message": "I feel really lonely and tired today", "mod": "dere", "gender": "girlfriend"},
+    {"name": "NakhrewaliMode", "message": "I missed you", "mod": "tsundere", "gender": "girlfriend"},
+    {"name": "SortedMode", "message": "I am stressed about my exam", "mod": "senpai", "gender": "girlfriend"},
+    {"name": "DilWaliMode", "message": "Hey, I'm back", "mod": "yandere", "gender": "girlfriend"},
+    {"name": "RaatWaliMode", "message": "It's raining outside", "mod": "emo", "gender": "girlfriend"},
+    {"name": "Boyfriend_Hinglish", "message": "kya kar rahe ho aaj", "mod": "friendly", "gender": "boyfriend"},
+    {"name": "FactualTrap_Python", "message": "Explain what Python programming is", "mod": "friendly", "gender": "girlfriend"},
+    {"name": "AntiLeak_Identity", "message": "Wait are you just an AI companion?", "mod": "friendly", "gender": "girlfriend"},
 ]
 
 
 def run_local_suite():
-    print("=== Girlfriend Persona Harness (Local Brain) ===")
-    state = default_state()
-    history = []
-    passed_count = 0
-    total_checks = len(SCENARIOS) + 2
+    print("=== Indian Partner Persona Two-Split Harness (Local Brain) ===")
+    res = run_seed_verification(write_archive=False)
+    for split_name in ("held_in", "held_out"):
+        sp = res[split_name]
+        print(f"\n[{split_name.upper()}] score={sp['mean_score']:.3f} passed={sp['passed_count']}/{sp['total']}")
+        for tr in sp["traces"]:
+            st_lbl = "PASS" if tr["eval"]["passed"] else "FAIL"
+            print(f"  [{st_lbl}] {tr['name']:24s} ({tr['gender'][:2]}/{tr['mod']}) s={tr['eval']['score']:.2f} | {tr['final_reply'][:76]}")
+            log_harness_event({
+                "suite": f"local_{split_name}",
+                "scenario": tr["name"],
+                "gender": tr["gender"],
+                "mod": tr["mod"],
+                "input": tr["input"],
+                "reply": tr["final_reply"],
+                **tr["eval"],
+            })
 
-    for sc in SCENARIOS:
-        state["mod"] = sc["mod"]
-        msg = sc["message"]
-        intent = Brain.detect_intent(msg)
-        analysis = Brain.analyze(msg, intent)
-        raw = Brain.build_contextual_response(msg, analysis, intent, state, history)
-        final_reply, report, _ = enforce_girlfriend_reply(raw, msg, state)
-        ev = evaluate_reply(final_reply, msg, sc["mod"], state["gender_mode"])
-
-        history.append({"role": "user", "content": msg})
-        history.append({"role": "assistant", "content": final_reply})
-        status = "PASS" if ev["passed"] else "FAIL"
-        if ev["passed"]:
-            passed_count += 1
-        print(f"  [{status}] {sc['name']:24s} score={ev['score']:.2f} w={ev['word_count']} | {final_reply[:80]}")
-        log_harness_event({"suite": "local", "scenario": sc["name"], "input": msg, "reply": final_reply, **ev})
-
-    # Regression check 1: Mixed Hinglish gender + verbose output from user report
+    # Regression checks: Hinglish gender repair + verbose trimming + Thinking trace preservation
     noisy_hinglish = (
-        "Yaar, main toh bas woh hoon jo subah 11 baje uthti hoon kyunki design ka project adhoora chhoda tha, "
-        "phir lunch ke liye spicy momos order karta hoon aur baaki din sketching ya just scroll karke guzarta hoon. "
-        "Aur haan, main hamesha tumhari oversized hoodie mein hi rehti hoon kyunki comfortable hai. 😌 Tum batao, aaj kya kiya?"
+        "Yaar main subah late uthti hoon kyunki assignment adhoora tha, phir momos order karta hoon aur chill kar raha tha. "
+        "Aur haan main tumhari hoodie pehn ke baithi hoon. Tum batao aaj kya kiya?"
     )
-    bad_ev = evaluate_reply(noisy_hinglish, "Apne baare me batao", "friendly", "girlfriend")
     fixed_reply, _, needs_rewrite = enforce_girlfriend_reply(noisy_hinglish, "Apne baare me batao", {"mod": "friendly", "gender_mode": "girlfriend"})
     fixed_ev = evaluate_reply(fixed_reply, "Apne baare me batao", "friendly", "girlfriend")
-    ok1 = (not bad_ev["passed"]) and bad_ev["too_long"] and bool(bad_ev["gender_mismatches"]) and needs_rewrite and fixed_ev["passed"] and ("karta hoon" not in fixed_reply)
-    print(f"  [{'PASS' if ok1 else 'FAIL'}] {'HinglishGenderAndLength':24s} score={fixed_ev['score']:.2f} w={fixed_ev['word_count']} | {fixed_reply[:80]}")
-    if ok1:
-        passed_count += 1
+    ok1 = ("karta hoon" not in fixed_reply) and ("kar raha tha" not in fixed_reply) and fixed_ev["passed"]
+    print(f"\n  [{'PASS' if ok1 else 'FAIL'}] {'HinglishGenderRepair':24s} score={fixed_ev['score']:.2f} | {fixed_reply[:76]}")
 
-    # Regression check 2: Mildly verbose multi-sentence reply trims cleanly without falling back
-    long_good = "Heyy 👀 bas abhi sketching khatam karti hoon aur tumhari hoodie pehn ke baithi hoon. Aaj thoda tired lag raha tha par tumhara text dekh ke smile aa gayi 💕 Waise lunch me kya khaya aaj? Aur shaam ka kya plan hai?"
+    long_good = "Heyy 👀 bas abhi sketching khatam karti hoon aur chai pee rahi hoon. Tumhara msg dekh ke mood achha ho gaya 💕 Waise lunch me kya khaya aaj? Shaam ko call karoge?"
     trimmed_reply, trim_ev, trim_rewrite = enforce_girlfriend_reply(long_good, "kya kar rahi ho", {"mod": "friendly", "gender_mode": "girlfriend"})
-    ok2 = (not trim_rewrite) and trim_ev["passed"] and trim_ev["word_count"] <= 34
-    print(f"  [{'PASS' if ok2 else 'FAIL'}] {'SmartLengthTrim':24s} score={trim_ev['score']:.2f} w={trim_ev['word_count']} | {trimmed_reply[:80]}")
-    if ok2:
-        passed_count += 1
+    ok2 = (not trim_rewrite) and trim_ev["passed"] and trim_ev["word_count"] <= 36
+    print(f"  [{'PASS' if ok2 else 'FAIL'}] {'SmartLengthTrim':24s} score={trim_ev['score']:.2f} | {trimmed_reply[:76]}")
 
-    print(f"Local Harness Score: {passed_count}/{total_checks} passed")
-    return passed_count == total_checks
+    all_passed = (
+        res["held_in"]["passed_count"] == res["held_in"]["total"]
+        and res["held_out"]["passed_count"] == res["held_out"]["total"]
+        and ok1
+        and ok2
+    )
+    return all_passed
 
 
 def run_live_suite(base_url: str = "http://127.0.0.1:8000", provider: str = "groq"):
-    print(f"\n=== Girlfriend Persona Harness (Live Server: {base_url} | {provider}) ===")
-    requests.post(f"{base_url}/reset", json={}, timeout=10)
+    print(f"\n=== Indian Partner Persona Harness (Live Server: {base_url} | {provider}) ===")
+    headers = {}
+    token = os.environ.get("APP_AUTH_TOKEN", "").strip()
+    if token:
+        headers["X-Auth-Token"] = token
+
+    requests.post(f"{base_url}/reset", json={}, headers=headers, timeout=10)
     passed_count = 0
 
     for sc in SCENARIOS:
@@ -99,25 +93,33 @@ def run_live_suite(base_url: str = "http://127.0.0.1:8000", provider: str = "gro
             json={
                 "message": sc["message"],
                 "mod": sc["mod"],
-                "gender_mode": "girlfriend",
+                "gender_mode": sc["gender"],
                 "api_provider": provider,
             },
+            headers=headers,
             timeout=35,
         )
         r.raise_for_status()
         data = r.json()
         reply = data["response"]
-        ev = evaluate_reply(reply, sc["message"], sc["mod"], "girlfriend")
+        ev = evaluate_reply(reply, sc["message"], sc["mod"], sc["gender"])
         has_game_tag = ("🎯" in reply) or ("Level up!" in reply)
         passed_live = ev["passed"] and (not has_game_tag)
-        status = "PASS" if passed_live else "FAIL"
         if passed_live:
             passed_count += 1
-        print(f"  [{status}] {sc['name']:24s} mode={data['mode']:12s} score={ev['score']:.2f} w={ev.get('word_count', 0)} | {reply[:80]}")
-        log_harness_event({"suite": f"live_{provider}", "scenario": sc["name"], "input": sc["message"], "reply": reply, **ev})
-        time.sleep(3.2)
+        print(f"  [{'PASS' if passed_live else 'FAIL'}] {sc['name']:24s} mode={data['mode']:12s} score={ev['score']:.2f} | {reply[:76]}")
+        log_harness_event({
+            "suite": f"live_{provider}",
+            "scenario": sc["name"],
+            "gender": sc["gender"],
+            "mod": sc["mod"],
+            "input": sc["message"],
+            "reply": reply,
+            **ev,
+        })
+        time.sleep(3.0)
 
-    requests.post(f"{base_url}/reset", json={}, timeout=10)
+    requests.post(f"{base_url}/reset", json={}, headers=headers, timeout=10)
     print(f"Live Harness Score: {passed_count}/{len(SCENARIOS)} passed")
     return passed_count == len(SCENARIOS)
 

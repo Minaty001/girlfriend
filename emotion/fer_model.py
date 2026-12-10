@@ -123,7 +123,7 @@ class FEREmotionClassifier:
             return self._model
         if not os.path.exists(self.weights_path):
             return None
-        with open(self.weights_path, "r") as f:
+        with open(self.weights_path, "r", encoding="utf-8") as f:
             data = json.load(f)
 
         # Decode int8 quantized W1 if present

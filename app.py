@@ -9,11 +9,14 @@ Note on concurrency:
 
 import asyncio
 import base64
+import binascii
+import copy
 import hmac
 import json
 import logging
 import os
 import random
+import re
 from datetime import datetime
 from typing import Optional
 
@@ -24,7 +27,7 @@ from fastapi.responses import HTMLResponse, FileResponse
 from pydantic import BaseModel
 
 from brain import (
-    Brain, MODS, R, EMOS,
+    Brain, MODS, R, EMOS, resolve_mod_key,
     default_state, update_emos, add_xp, check_streak,
     check_achievements, add_memory, VERSION,
     UserProfiler, atomic_write_json,
@@ -54,7 +57,7 @@ def _load_dotenv(path: str = DOTENV_PATH):
     if not os.path.exists(path):
         return
     try:
-        with open(path, "r") as f:
+        with open(path, "r", encoding="utf-8") as f:
             for raw_line in f:
                 line = raw_line.strip()
                 if not line or line.startswith("#") or "=" not in line:
@@ -220,6 +223,7 @@ def _require_local_or_token(request: Request):
 
 
 _state_lock = asyncio.Lock()
+_session_epoch = 0
 
 # Runtime provider configuration (overrideable via env or /settings)
 POLLINATIONS_MODEL = os.environ.get("POLLINATIONS_MODEL", "openai-fast")
@@ -251,7 +255,7 @@ def load_state():
     """Load game state from JSON file; return default if missing or corrupt."""
     if os.path.exists(STATE_FILE):
         try:
-            with open(STATE_FILE, "r") as f:
+            with open(STATE_FILE, "r", encoding="utf-8") as f:
                 loaded = json.load(f)
                 if isinstance(loaded, dict):
                     defaults = default_state()
@@ -275,7 +279,7 @@ def load_chat_history():
         return _chat_history_cache
     if os.path.exists(CHAT_HISTORY_FILE):
         try:
-            with open(CHAT_HISTORY_FILE, "r") as f:
+            with open(CHAT_HISTORY_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 if isinstance(data, list):
                     _chat_history_cache = data
@@ -340,6 +344,9 @@ class ChatRequest(BaseModel):
     model: Optional[str] = None
     thinking_mode: Optional[bool] = False
     face_emotion: Optional[dict] = None
+    mood_state: Optional[str] = None
+    response_style: Optional[str] = None
+    is_voice_call: Optional[bool] = False
 
 
 class ChatResponse(BaseModel):
@@ -369,8 +376,13 @@ class GiftResponse(BaseModel):
 
 class StateResponse(BaseModel):
     mod: str
+    gender_mode: str = "girlfriend"
+    mood_state: str = "Cozy"
+    response_style: str = "cozy"
     emotion: str
     emotion_emoji: str
+    valence: float = 0.15
+    arousal: float = 0.05
     affection: int
     level: int
     xp: int
@@ -408,7 +420,7 @@ start_time = datetime.now()
 # ─── Static Files ───────────────────────────────────────────────
 @app.get("/", response_class=HTMLResponse)
 async def read_root():
-    with open("index.html", "r") as f:
+    with open("index.html", "r", encoding="utf-8") as f:
         return f.read()
 
 
@@ -586,8 +598,13 @@ async def get_state():
 
     return StateResponse(
         mod=state.get("mod", "friendly"),
+        gender_mode=state.get("gender_mode", "girlfriend"),
+        mood_state=state.get("mood_state", "Cozy"),
+        response_style=state.get("response_style", "cozy"),
         emotion=dominant_emo,
         emotion_emoji=emo_data["emoji"],
+        valence=float(state.get("valence", 0.15)),
+        arousal=float(state.get("arousal", 0.05)),
         affection=state.get("affection", 0),
         level=state.get("level", 1),
         xp=state.get("xp", 0),
@@ -617,16 +634,23 @@ async def classify_fer_json(req: FERPixelsRequest):
     if not fer_classifier.is_ready():
         raise HTTPException(status_code=503, detail="FER-2013 model weights not loaded")
 
-    if req.pixels is not None:
-        result = fer_classifier.predict_pixels(req.pixels)
-    elif req.image_base64:
-        b64 = req.image_base64.split(",", 1)[-1]
-        if len(b64) > 6 * 1024 * 1024:
-            raise HTTPException(status_code=413, detail="Image too large (max 4 MB)")
-        raw = base64.b64decode(b64)
-        result = fer_classifier.predict_image_bytes(raw)
-    else:
-        raise HTTPException(status_code=400, detail="Provide 'pixels' (2304 floats) or 'image_base64'")
+    try:
+        if req.pixels is not None:
+            result = fer_classifier.predict_pixels(req.pixels)
+        elif req.image_base64:
+            b64 = req.image_base64.split(",", 1)[-1]
+            if len(b64) > 6 * 1024 * 1024:
+                raise HTTPException(status_code=413, detail="Image too large (max 4 MB)")
+            raw = base64.b64decode(b64, validate=True)
+            result = fer_classifier.predict_image_bytes(raw)
+        else:
+            raise HTTPException(status_code=400, detail="Provide 'pixels' (2304 floats) or 'image_base64'")
+    except HTTPException:
+        raise
+    except (ValueError, binascii.Error) as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid image payload: {exc}")
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
 
     if req.apply_to_state:
         async with _state_lock:
@@ -642,7 +666,12 @@ async def classify_fer_upload(file: UploadFile = File(...), apply_to_state: bool
     raw = await file.read(4 * 1024 * 1024 + 1)
     if len(raw) > 4 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="Image too large (max 4 MB)")
-    result = fer_classifier.predict_image_bytes(raw)
+    try:
+        result = fer_classifier.predict_image_bytes(raw)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid image upload: {exc}")
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
     if apply_to_state:
         async with _state_lock:
             _apply_fer_to_state(result)
@@ -651,11 +680,11 @@ async def classify_fer_upload(file: UploadFile = File(...), apply_to_state: bool
 
 def _resolve_provider_config(provider: str, model_override: Optional[str] = None):
     """Resolve URL, key, model, headers, and timeouts for a provider."""
-    def _token_budget(model_id: str, default_short: int = 150) -> int:
+    def _token_budget(model_id: str, default_short: int = 160) -> int:
         m = (model_id or "").lower()
-        # Reasoning models spend output tokens on internal chain-of-thought before content.
-        if any(tag in m for tag in ("gpt-oss", "reasoning", "big-pickle", "r1")):
-            return 480
+        # Reasoning/Qwen models spend tokens on internal <think> blocks before visible content.
+        if any(tag in m for tag in ("gpt-oss", "qwen", "reasoning", "big-pickle", "r1")):
+            return 520
         return default_short
 
     if provider == "pollinations":
@@ -724,13 +753,14 @@ async def process_chat(req: ChatRequest):
     if not text:
         raise HTTPException(status_code=400, detail="Message cannot be empty")
 
+    # Stage 1: Acquire lock only to prepare context and snapshot immutable inputs for LLM I/O
     async with _state_lock:
         chat_history = load_chat_history()
 
-        # Firewall check
         violations = Brain.firewall_check(text)
         if violations:
-            response_text = Brain.handle_firewall_violation(violations)
+            raw_fw = Brain.handle_firewall_violation(violations)
+            response_text, _, _ = enforce_girlfriend_reply(raw_fw, text, state)
             chat_history = append_to_history(chat_history, "user", text)
             chat_history = append_to_history(chat_history, "assistant", response_text)
             dominant_emo = max(state["emos"].items(), key=lambda x: x[1])[0]
@@ -748,22 +778,25 @@ async def process_chat(req: ChatRequest):
                 mode="local",
             )
 
-        # Update state only when explicit values are provided (avoid overwriting saved defaults)
         if req.user_name and req.user_name.strip():
             clean_name = req.user_name.strip()
             if clean_name != "User" or not state.get("user_name"):
                 state["user_name"] = clean_name
-        if req.mod and req.mod in MODS:
-            state["mod"] = req.mod
+                if clean_name != "User":
+                    profile.profile["user_name_detected"] = clean_name
+        if req.mod:
+            state["mod"] = resolve_mod_key(req.mod)
         if req.gender_mode in ("girlfriend", "boyfriend"):
             state["gender_mode"] = req.gender_mode
+        if req.mood_state:
+            state["mood_state"] = req.mood_state
+        if req.response_style:
+            state["response_style"] = req.response_style
         state["messages_count"] += 1
 
-        # Detect intent and analyze
         intent = Brain.detect_intent(text)
         analysis = Brain.analyze(text, intent)
 
-        # Deep emotion analysis (4-layer + optional FER-2013 facial signal)
         emotion_context = {
             "user_id": "default",
             "state": state,
@@ -771,8 +804,9 @@ async def process_chat(req: ChatRequest):
             "face_emotion": req.face_emotion,
         }
         deep_emotion = await emotion_engine.analyze(text, emotion_context)
+        state["valence"] = deep_emotion.get("valence", state.get("valence", 0.15))
+        state["arousal"] = deep_emotion.get("arousal", state.get("arousal", 0.05))
 
-        # Retrieve semantically relevant memories
         memory_context = ""
         vm = get_vector_memory()
         if vm is not None:
@@ -783,137 +817,167 @@ async def process_chat(req: ChatRequest):
             except Exception:
                 pass
 
-        # Stage user turn in memory for LLM context; persist user+assistant together with state
         prompt_history = list(chat_history) + [{
             "role": "user",
             "content": text,
             "timestamp": datetime.now().isoformat(),
         }]
-
+        turn_epoch = _session_epoch
+        state_snapshot = copy.deepcopy(state)
+        companion_snapshot = copy.deepcopy(companion_profile)
         provider = req.api_provider or state.get("api_provider", DEFAULT_API_PROVIDER)
         cfg = _resolve_provider_config(provider, model_override=req.model)
+        is_voice_call = bool(req.is_voice_call)
+        call_text = (
+            f"[Phone call: reply in 1 super short natural spoken sentence, under 15 words, zero emojis] {text}"
+            if is_voice_call
+            else text
+        )
 
-        # Generate response via selected provider if ready, otherwise fallback cleanly
-        response_text = None
-        mode = "local"
-        llm_ok = False
-        if cfg and (not cfg["requires_key"] or bool(cfg["api_key"])):
-            try:
-                response_text = await _call_llm(
-                    cfg["api_key"],
-                    cfg["api_url"],
-                    cfg["model"],
-                    text,
-                    state,
-                    prompt_history,
-                    thinking_mode=bool(req.thinking_mode),
-                    user_profile=profile,
-                    deep_emotion=deep_emotion,
-                    memory_context=memory_context,
-                    extra_headers=cfg["extra_headers"],
-                    timeout=cfg["timeout"],
-                    max_tokens=cfg["max_tokens"],
-                    max_tokens_thinking=cfg["max_tokens_thinking"],
-                    supports_reasoning=cfg["supports_reasoning"],
-                    companion_prof=companion_profile,
-                )
-                mode = provider
-                llm_ok = True
-            except Exception as e:
-                logger.warning("Provider %s error: %s", provider, e)
-                mode = f"local ({provider} error: {str(e)})"
-                fallback_candidates = []
-                if provider == "groq" and GROQ_API_KEY:
-                    for alt_m in ("openai/gpt-oss-20b", "allam-2-7b"):
-                        if alt_m != cfg["model"]:
-                            fallback_candidates.append(("groq", _resolve_provider_config("groq", model_override=alt_m)))
-                if provider != "pollinations":
-                    fallback_candidates.append(("pollinations", _resolve_provider_config("pollinations", model_override="openai-fast")))
-                for fb_name, fb_cfg in fallback_candidates:
-                    try:
-                        response_text = await _call_llm(
-                            fb_cfg["api_key"],
-                            fb_cfg["api_url"],
-                            fb_cfg["model"],
-                            text,
-                            state,
-                            prompt_history,
-                            thinking_mode=False,
-                            user_profile=profile,
-                            deep_emotion=deep_emotion,
-                            memory_context=memory_context,
-                            timeout=fb_cfg["timeout"],
-                            max_tokens=fb_cfg["max_tokens"],
-                            supports_reasoning=fb_cfg["supports_reasoning"],
-                            companion_prof=companion_profile,
-                        )
-                        if response_text:
-                            mode = f"{fb_name} (failover)"
-                            cfg = fb_cfg
-                            llm_ok = True
-                            break
-                    except Exception as fb_err:
-                        logger.warning("Failover %s (%s) error: %s", fb_name, fb_cfg["model"], fb_err)
+    # Stage 2: Execute slow remote LLM network I/O outside _state_lock
+    response_text = None
+    mode = "local"
+    llm_ok = False
+    if cfg and (not cfg["requires_key"] or bool(cfg["api_key"])):
+        try:
+            response_text = await _call_llm(
+                cfg["api_key"],
+                cfg["api_url"],
+                cfg["model"],
+                call_text,
+                state_snapshot,
+                prompt_history,
+                thinking_mode=bool(req.thinking_mode) and not is_voice_call,
+                user_profile=profile,
+                deep_emotion=deep_emotion,
+                memory_context=memory_context,
+                extra_headers=cfg["extra_headers"],
+                timeout=cfg["timeout"],
+                max_tokens=cfg["max_tokens"],
+                max_tokens_thinking=cfg["max_tokens_thinking"],
+                supports_reasoning=cfg["supports_reasoning"],
+                companion_prof=companion_snapshot,
+            )
+            mode = provider
+            llm_ok = bool(response_text)
+        except Exception as e:
+            logger.warning("Provider %s error: %s", provider, e)
+            mode = f"local ({provider} error: {str(e)})"
+            fallback_candidates = []
+            if provider == "groq" and cfg.get("api_key"):
+                for alt_m in ("openai/gpt-oss-20b", "allam-2-7b"):
+                    if alt_m != cfg["model"]:
+                        fallback_candidates.append(("groq", _resolve_provider_config("groq", model_override=alt_m)))
+            if provider != "pollinations":
+                fallback_candidates.append(("pollinations", _resolve_provider_config("pollinations", model_override="openai-fast")))
+            for fb_name, fb_cfg in fallback_candidates:
+                try:
+                    response_text = await _call_llm(
+                        fb_cfg["api_key"],
+                        fb_cfg["api_url"],
+                        fb_cfg["model"],
+                        call_text,
+                        state_snapshot,
+                        prompt_history,
+                        thinking_mode=False,
+                        user_profile=profile,
+                        deep_emotion=deep_emotion,
+                        memory_context=memory_context,
+                        timeout=fb_cfg["timeout"],
+                        max_tokens=fb_cfg["max_tokens"],
+                        supports_reasoning=fb_cfg["supports_reasoning"],
+                        companion_prof=companion_snapshot,
+                    )
+                    if response_text:
+                        mode = f"{fb_name} (failover)"
+                        cfg = fb_cfg
+                        llm_ok = True
+                        break
+                except Exception as fb_err:
+                    logger.warning("Failover %s (%s) error: %s", fb_name, fb_cfg["model"], fb_err)
 
-        if not response_text:
-            response_text = Brain.build_contextual_response(
-                text, analysis, intent, state, prompt_history,
-                user_profile=profile, deep_emotion=deep_emotion, memory_context=memory_context,
+    if not response_text:
+        response_text = Brain.build_contextual_response(
+            text, analysis, intent, state_snapshot, prompt_history,
+            user_profile=profile, deep_emotion=deep_emotion, memory_context=memory_context,
+        )
+
+    enforced_reply, harness_report, needs_rewrite = enforce_girlfriend_reply(response_text, text, state_snapshot)
+    if needs_rewrite and llm_ok and cfg:
+        logger.info("Harness flagged draft (%s); running 1-shot Indian partner rewrite.", harness_report.get("reason"))
+        try:
+            gender_hint = (
+                "Use strictly FEMININE Hindi/Hinglish self-verbs (karti/rehti/uthti/rahi)."
+                if state_snapshot.get("gender_mode", "girlfriend") == "girlfriend"
+                else "Use strictly MASCULINE Hindi/Hinglish self-verbs (karta/rehta/raha)."
+            )
+            rewritten = await _call_llm(
+                cfg["api_key"],
+                cfg["api_url"],
+                cfg["model"],
+                call_text,
+                state_snapshot,
+                prompt_history,
+                thinking_mode=False,
+                user_profile=profile,
+                deep_emotion=deep_emotion,
+                memory_context=memory_context,
+                extra_headers=cfg["extra_headers"],
+                timeout=cfg["timeout"],
+                max_tokens=min(cfg["max_tokens"], 220) if cfg["max_tokens"] <= 240 else cfg["max_tokens"],
+                max_tokens_thinking=360,
+                supports_reasoning=cfg["supports_reasoning"],
+                companion_prof=companion_snapshot,
+                rewrite_feedback=(
+                    f"Draft failed check ({harness_report.get('reason')}). Rewrite naturally in MAX 1-2 short WhatsApp sentences "
+                    f"matching partner's language (English or Roman Hinglish), {gender_hint} Zero AI/anime tropes."
+                ),
+            )
+            if rewritten:
+                enforced_reply, _, _ = enforce_girlfriend_reply(rewritten, text, state_snapshot)
+        except Exception as e:
+            logger.warning("Harness rewrite failed: %s", e)
+
+    response_text = enforced_reply
+
+    # Stage 3: Re-acquire lock briefly to commit history, profile, emotion state, and telemetry
+    async with _state_lock:
+        if turn_epoch != _session_epoch:
+            # Session was reset while LLM network I/O was in flight; return clean reply without mutating freshly reset state.
+            dominant_emo = max(state["emos"].items(), key=lambda x: x[1])[0]
+            emo_data = next((e for e in EMOS if e["name"] == dominant_emo), EMOS[0])
+            return ChatResponse(
+                response=response_text,
+                intent=intent,
+                emotion=dominant_emo,
+                emotion_emoji=emo_data["emoji"],
+                mod=state.get("mod", "friendly"),
+                affection=state.get("affection", 0),
+                level=state.get("level", 1),
+                xp=state.get("xp", 0),
+                achievements=state.get("achievements", []),
+                mode=mode,
             )
 
-        # Girlfriend Persona Harness Guardrail + 1-shot rewrite on leak / verbose / gender slip
-        enforced_reply, harness_report, needs_rewrite = enforce_girlfriend_reply(response_text, text, state)
-        if needs_rewrite and llm_ok and cfg and not req.thinking_mode:
-            logger.info("Harness flagged draft (%s); running 1-shot girlfriend rewrite.", harness_report.get("reason"))
-            try:
-                gender_hint = (
-                    "Use strictly FEMININE Hindi/Hinglish verbs (karti/rehti/uthti/rahi, NEVER karta/rehta/raha)."
-                    if state.get("gender_mode", "girlfriend") == "girlfriend"
-                    else "Use strictly MASCULINE Hindi/Hinglish verbs (karta/rehta/raha, NEVER karti/rehti/rahi)."
-                )
-                rewritten = await _call_llm(
-                    cfg["api_key"],
-                    cfg["api_url"],
-                    cfg["model"],
-                    text,
-                    state,
-                    prompt_history,
-                    thinking_mode=False,
-                    user_profile=profile,
-                    deep_emotion=deep_emotion,
-                    memory_context=memory_context,
-                    extra_headers=cfg["extra_headers"],
-                    timeout=cfg["timeout"],
-                    max_tokens=min(cfg["max_tokens"], 180) if cfg["max_tokens"] <= 200 else cfg["max_tokens"],
-                    max_tokens_thinking=320,
-                    supports_reasoning=cfg["supports_reasoning"],
-                    companion_prof=companion_profile,
-                    rewrite_feedback=(
-                        f"Your draft failed check ({harness_report.get('reason')}). "
-                        f"Draft: {response_text[:160]}. Rewrite in MAX 1-2 short WhatsApp sentences (under 25 words total), "
-                        f"share only ONE casual thought naturally, {gender_hint} Zero AI/assistant tone."
-                    ),
-                )
-                enforced_reply, _, _ = enforce_girlfriend_reply(rewritten, text, state)
-            except Exception as e:
-                logger.warning("Harness rewrite failed: %s", e)
-
-        response_text = enforced_reply
         final_report = evaluate_reply(response_text, text, state.get("mod", "friendly"), state.get("gender_mode", "girlfriend"))
         log_harness_event({
             "suite": "runtime",
             "mode": mode,
             "mod": state.get("mod", "friendly"),
+            "gender_mode": state.get("gender_mode", "girlfriend"),
+            "strategy": (deep_emotion or {}).get("strategy"),
             "input": text[:160],
             "reply": response_text[:200],
             **final_report,
         })
         logger.info("Chat [%s/%s] score=%.2f passed=%s", mode, state.get("mod"), final_report.get("score", 0.0), final_report.get("passed"))
 
-        chat_history = append_to_history(prompt_history, "assistant", response_text)
+        if not is_voice_call:
+            latest_history = load_chat_history()
+            latest_history = append_to_history(latest_history, "user", text)
+            append_to_history(latest_history, "assistant", response_text)
         profile.update_from_message(text, intent, state)
 
-        # Update affection
         if intent in ("love", "affection", "compliment", "praise", "gift", "flirty"):
             state["affection"] = min(10000, state["affection"] + random.randint(3, 8))
         elif intent in ("angry", "insult"):
@@ -921,7 +985,6 @@ async def process_chat(req: ChatRequest):
         else:
             state["affection"] = min(10000, state["affection"] + random.randint(1, 3))
 
-        # Update emotions (blend text intent + detected facial emotion if present)
         state = update_emos(state, intent)
         if req.face_emotion and req.face_emotion.get("emotion"):
             mapped_face = FER_TO_COMPANION.get(req.face_emotion["emotion"].lower(), "neutral")
@@ -945,8 +1008,6 @@ async def process_chat(req: ChatRequest):
             except Exception:
                 pass
 
-        # Keep achievements and level progression in structured metadata / logs
-        # instead of appending game system text into the girlfriend's chat message.
         if new_achievements:
             logger.info("Unlocked achievements: %s", new_achievements)
         if leveled_up:
@@ -1015,22 +1076,20 @@ async def give_gift(req: GiftRequest):
     async with _state_lock:
         state["affection"] = min(10000, state["affection"] + value)
 
-        gift_responses = R.get(state.get("gender_mode", "girlfriend"), R["girlfriend"]).get("gift", [])
+        gift_entry = R.get(state.get("gender_mode", "girlfriend"), R["girlfriend"]).get("gift", {})
+        gift_responses = gift_entry.get("hi", []) + gift_entry.get("en", []) if isinstance(gift_entry, dict) else (gift_entry or [])
         if not gift_responses:
-            gift_responses = ["Thank you so much for this gift!"]
-        response_text = f"{emoji} {random.choice(gift_responses)} (+{value} affection)"
+            gift_responses = ["Arre ye mere liye?! 🥺❤️"]
+        response_text = f"{emoji} {random.choice(gift_responses).replace('{name}', Brain._resolve_pet_name(state, profile))}"
 
         special = False
         if req.message:
-            response_text += f' Your message: "{req.message}"'
             special = True
 
         if state["affection"] > 5000 and random.random() < 0.2:
             special_responses = [
-                "💞 You've given me so much... I feel truly connected to you.",
-                "Every gift you give makes my heart race with joy.",
-                "I never expected to feel this way. Thank you for everything.",
-                "You are the most precious part of my existence.",
+                "💞 Tum itna pyaar karte ho na, sach me dil bhar aata hai.",
+                "Har chhoti cheez jo tum mere liye karte ho bohot special lagti hai ❤️",
             ]
             response_text += " " + random.choice(special_responses)
             special = True
@@ -1048,8 +1107,9 @@ async def give_gift(req: GiftRequest):
 
 @app.post("/reset", dependencies=[Depends(_require_local_or_token)])
 async def reset_state():
-    global state, companion_profile
+    global state, companion_profile, _session_epoch
     async with _state_lock:
+        _session_epoch += 1
         state = default_state()
         save_state(state)
         save_chat_history([])
@@ -1076,13 +1136,17 @@ async def update_settings(settings: SettingsModel):
     env_updates = {}
     async with _state_lock:
         if settings.mod:
-            if settings.mod in MODS:
-                state["mod"] = settings.mod
+            resolved_mod = resolve_mod_key(settings.mod)
+            if settings.mod in MODS or resolved_mod != "friendly" or settings.mod.lower() in ("pyaari", "warm", "friendly"):
+                state["mod"] = resolved_mod
             else:
                 raise HTTPException(status_code=400, detail=f"Invalid mod. Choose from: {', '.join(MODS.keys())}")
 
         if settings.user_name:
             state["user_name"] = settings.user_name
+            if settings.user_name.strip().lower() not in ("user", ""):
+                profile.profile["user_name_detected"] = settings.user_name.strip()
+                profile.save_profile()
 
         if settings.groq_key is not None and settings.groq_key != "":
             GROQ_API_KEY = settings.groq_key
@@ -1237,7 +1301,10 @@ async def update_my_profile(req: ProfileMeUpdate):
     async with _state_lock:
         p = profile.profile
         if req.user_name is not None:
-            p["user_name_detected"] = req.user_name
+            clean_u = req.user_name.strip()
+            p["user_name_detected"] = clean_u or None
+            state["user_name"] = clean_u if clean_u else "User"
+            save_state(state)
         if req.bio is not None:
             p["bio"] = req.bio
         if req.interests is not None:
@@ -1370,11 +1437,16 @@ async def _call_llm(
         content = (choice.get("content") or "").strip()
         reasoning = (choice.get("reasoning") or choice.get("reasoning_content") or "").strip()
 
+        # Extract embedded <think> blocks cleanly if model emitted them inline inside content
+        think_match = re.search(r"<think>([\s\S]*?)</think>", content, flags=re.I)
+        if think_match:
+            if not reasoning:
+                reasoning = think_match.group(1).strip()
+            content = re.sub(r"<think>[\s\S]*?</think>", "", content, flags=re.I).strip()
+        content = re.sub(r"<think>[\s\S]*$", "", content, flags=re.I).strip()
+
         if thinking_mode and reasoning and content:
             content = f"[Thinking: {reasoning}]\n\n{content}"
-        elif not content and reasoning:
-            # Fallback if a reasoning model exhausted tokens before final content
-            content = reasoning.splitlines()[-1].strip()
         return content
 
 

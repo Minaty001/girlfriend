@@ -50,7 +50,7 @@ class LightweightMemory:
     def _load(self) -> list:
         if os.path.exists(self.path):
             try:
-                with open(self.path, "r") as f:
+                with open(self.path, "r", encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, list):
                         return data[-self.max_items:]
@@ -68,7 +68,8 @@ class LightweightMemory:
         emotion_tag: str = "neutral",
         importance: float = 0.5,
     ) -> str:
-        doc = f"User: {user_text}\nAI: {ai_response}"
+        snippet = (ai_response or "").strip().splitlines()[0][:80]
+        doc = f"Partner shared ({emotion_tag}): {user_text} — remembered context: {snippet}"
         mem_id = str(uuid.uuid4())
         tokens = _tokenize(doc)
         self._items.append({

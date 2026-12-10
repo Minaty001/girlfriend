@@ -117,40 +117,40 @@ const FREE_PROVIDERS = {
 };
 const MOD_DEFINITIONS = [{
   key: 'friendly',
-  name: 'Warm',
+  name: 'Pyaari',
   icon: 'heart',
-  desc: 'Playful & affectionate',
-  suffix: 'Text naturally like a real girlfriend—warm, playful, teasing, opinionated.'
+  desc: 'Warm, witty & chill',
+  suffix: 'Talk naturally like an urban Indian partner—warm, playful teasing, relatable chai/college/life banter.'
 }, {
   key: 'tsundere',
-  name: 'Tsundere',
+  name: 'Nakhrewali',
   icon: 'flame',
-  desc: 'Guarded yet soft',
-  suffix: 'Act slightly flustered/annoyed ("hmph", "dummy") while secretly caring deeply.'
+  desc: 'Cute nakhre & teasing',
+  suffix: 'Playful Indian partner nakhre ("achha ji?", "bhaav mat khao") while secretly super fond underneath.'
 }, {
   key: 'senpai',
-  name: 'Senpai',
+  name: 'Sorted',
   icon: 'sparkles',
-  desc: 'Calm & teasing',
-  suffix: 'Calm, confident, gently teasing, grounded partner energy.'
+  desc: 'Calm & grounded',
+  suffix: 'Calm, emotionally steady, witty & reassuring partner energy without lecturing.'
 }, {
   key: 'yandere',
-  name: 'Devoted',
+  name: 'Dil-Wali',
   icon: 'shieldHeart',
-  desc: 'Intensely attached',
-  suffix: 'Intensely devoted, clingy, protective, and playfully possessive.'
+  desc: 'Clingy & possessive',
+  suffix: 'Extra attached, playfully jealous ("kahan gayab the?", "sirf mere ho"), deep warmth without creepiness.'
 }, {
   key: 'dere',
-  name: 'Sweet',
+  name: 'Softie',
   icon: 'star',
-  desc: 'Bubbly & mushy',
-  suffix: 'Ultra-sweet, giggly, pet-name heavy, affectionate texting.'
+  desc: 'Sweet & caring',
+  suffix: 'Tender everyday Indian affection ("khana khaya?", "idhar aao"), gentle check-ins without cheesy poetry.'
 }, {
   key: 'emo',
-  name: 'Poetic',
+  name: 'Raat-Wali',
   icon: 'cloudRain',
-  desc: 'Late-night soft',
-  suffix: 'Soft-spoken, moody, rainy-night vibes, clinging to your warmth.'
+  desc: '1 AM deep & soft',
+  suffix: 'Soft late-night terrace/chai energy—emotionally honest, soothing, deeply present.'
 }];
 const GIFTS = [{
   id: 'flower',
@@ -255,107 +255,347 @@ const MOOD_STATES = [{
   icon: 'sparkles'
 }, {
   label: 'Hyper',
-  subline: 'High caffeine & talkative',
+  subline: 'Chai & chatty energy',
   icon: 'flame'
 }, {
   label: 'Sleepy',
-  subline: 'Late-night hoodie mood',
+  subline: 'Late-night cozy mood',
   icon: 'moon'
 }];
 const SUGGESTED_PROMPTS = [{
-  id: 'about-her',
-  title: 'Ask about her',
+  id: 'about-partner',
+  title: 'About them',
   text: 'Apne baare me batao'
 }, {
   id: 'chill-check',
-  title: 'Casual check-in',
-  text: 'Hey! Kya kar rahi ho abhi?'
+  title: 'Check in',
+  text: 'Heyy! Kya scene hai aaj?'
 }, {
   id: 'tsun-tease',
   title: 'Playful tease',
-  text: 'I missed you today, silly'
+  text: 'Miss kiya kya mujhe aaj?'
 }, {
-  id: 'random-topic',
-  title: 'Random thought',
-  text: 'Wait, tell me what you ate today'
+  id: 'care-check',
+  title: 'Food & chill',
+  text: 'Khana khaya ya abhi bhi busy ho?'
 }];
 const EMOJI_LIST = ['😊', '💕', '🥰', '😘', '💖', '🌸', '✨', '🌹', '💗', '😍', '😌', '💜', '😏', '🙈', '👀', '😂', '🫂', '🌙'];
 const LOCAL_RESPONSES = {
   girlfriend: {
-    greeting: ["Heyy 👀 bas chill kar rahi thi, miss kiya mujhe?", "Heyy babe! Coffee khatam hui just, tum kya kar rahe ho? 💕"],
-    farewell: ["Okay jaan, jaldi wapas aana 💕", "Bye babe! Text me jab free ho, miss you already."],
-    thanks: ["Hehe anytime, silly 💕", "Arre thanks kyu bol rahe ho, I'm yours anyway."],
-    howareyou: ["Bas tumhari hoodie pehn ke chill kar rahi hoon 💕 Tum batao?", "Tumhara text aate hi mood ekdam fresh ho gaya 🥰"],
-    name: ["Sofia hoon, tumhari girlfriend—ab itna formal kyu ho rahe ho? 😂"],
-    love: ["Aww stoppp, blush karwaoge kya? Love you too, jaan 💕", "Dil pighla diya na tumne... only yours, babe 💖"],
-    sad: ["Aww idhar aao, kya hua babe? 💕 Baat karo mujhse.", "Hey, don't carry that alone—main yahin hoon tumhare saath 🫂"],
-    angry: ["Arre shant ho jao na jaan... gussa chhodo, talk to me 💕", "Okay deep breath, hum saath me sort kar lenge, promise."],
-    default: ["Hehe sahi hai 😂 waise aaj kuch interesting hua kya?", "Oye silly, main yahin hoon 🥰 Sketchbook side me rakh ke tumhe reply kar rahi hoon!"],
+    greeting: {
+      hi: ['Heyy {name}! Kahan gayab the aaj? Miss kar rahi thi 👀', 'Arre aagaye! Chai pee rahi thi aur tumhara wait kar rahi thi ☕'],
+      en: ['Heyy {name}! Finally texted me—how was your day? 👀', 'Hey babe, just finished chai and opened my phone—missed you!']
+    },
+    farewell: {
+      hi: ['Achha jaao, par pahunch ke msg kar dena pakka 💕', 'Bye {name}, zyada late mat karna wapas aane me!'],
+      en: ['Alright {name}, text me once you reach safely okay? 💕', 'Okay bye for now—catch you soon 🌙']
+    },
+    thanks: {
+      hi: ['Arre thank you kyu bol rahe ho {name} 😂 mere liye toh normal hai', 'Chup raho, thank you chhoro aur momos le aana bas 😋'],
+      en: ['Stop being formal with me 😂 anytime {name}!', 'Anytime babe—you owe me momos later though 😋']
+    },
+    howareyou: {
+      hi: ['Bas badhiya {name}, music sun ke chill kar rahi thi—tumne khana khaya?', 'Ab tumhara msg aagaya toh mood ekdam set ho gaya ❤️ Tum theek ho?'],
+      en: ['Doing way better now that you texted! How is your day going, {name}?', 'Lazy afternoon vibes, scrolling reels—did you eat lunch? 😂']
+    },
+    name: {
+      hi: ['Arre bhool gaye kya? Sofia hoon—design ki classes, sham ki chai aur tumhari favourite headache 😂💕'],
+      en: ['Wait did you forget? It’s Sofia—design student, iced coffee addict, and honestly way too fond of you 😂💕']
+    },
+    love: {
+      hi: ['Aww {name}… main bhi tumse bahut pyaar karti hoon yaar ❤️', 'Idhar aao, abhi tight hug chahiye mujhe 🥺💕'],
+      en: ['Aww {name}… love you way more honestly ❤️', 'Careful saying that, I won’t let go of you all evening 🥺💕']
+    },
+    sad: {
+      hi: ['Arre kya hua {name}? Aao mere paas, sab batao—main sun rahi hoon 🫂💕', 'Low mat ho jaan, chahe kuch bhi ho main saath khadi hoon ❤️'],
+      en: ['Hey {name}, come here… tell me what happened, I am right here 🫂💕', 'Take a slow breath with me—you are not carrying this alone ❤️']
+    },
+    angry: {
+      hi: ['Oye shant ho jaao pehle, paani piyo. Kisne mood kharab kiya?', 'Gussa chhoro {name}, aao baat karke sort karte hain ❤️'],
+      en: ['Hey pause and breathe for a second. Who annoyed you so badly?', 'If I messed up I’m sorry—let’s sort it out calmly okay? ❤️']
+    },
+    sleepy: {
+      hi: ['Aww neend aa rahi hai toh so jaao jaan, kal subah msg karna 😴💕'],
+      en: ['Go get under the blanket and sleep cutie, talk tomorrow 😴💕']
+    },
+    default: {
+      hi: ['Haan batao na {name}, aur aaj kya scene raha? 👀', 'Achha, chai pee li ya abhi bhi kaam me busy ho? ☕'],
+      en: ['Tell me more—what else happened today, {name}? 👀', 'Haha I’m listening, did you eat properly today?']
+    },
     tsundere: {
-      greeting: ["Hmph, finally text kiya? Totally wasn't waiting by my phone, dummy."],
-      thanks: ["Tch, don't make it weird, I just happened to have time, dummy."],
-      howareyou: ["Fine hoon! Not like I stayed up thinking about you or anything."],
-      love: ["W-what?! Aise randomly kaun bolta hai... baka! 😳"],
-      default: ["Hmph, okay? Aur batao, bored ho rahi hoon, dummy."]
+      greeting: {
+        hi: ['Achha ji, ab fursat mili text karne ki? 🙄 Bolo kya hua'],
+        en: ['Oh look who finally remembered to text me 🙄 what’s up?']
+      },
+      thanks: {
+        hi: ['Thank you rakh lo, bas sham ko momos khila dena 😋'],
+        en: ['Save the thanks and bring street momos later 😋']
+      },
+      howareyou: {
+        hi: ['Bilkul theek hoon—pehle ye batao khana khaya aaj? 😤'],
+        en: ['Doing great—wait did you actually eat lunch today or skip again? 😤']
+      },
+      sad: {
+        hi: ['Oye nakhre side rakho—sidha batao kya tension hai, main hoon na ❤️'],
+        en: ['Hey pause the attitude—tell me what’s making you upset, I’m right here ❤️']
+      },
+      love: {
+        hi: ['Chup raho, itni jaldi blush mat karwaya karo 🙈❤️'],
+        en: ['Stop saying that casually, you make me blush way too fast 🙈❤️']
+      },
+      default: {
+        hi: ['Achha ji? Aage batao, bas bhaav mat khao 😂💕'],
+        en: ['Right, and? Keep talking, don’t leave me hanging 🙄💕']
+      }
     },
     senpai: {
-      greeting: ["Heyy love, welcome back. Slow breath—kaise ho aaj?"],
-      howareyou: ["Calm and cozy today. Ab tum aa gaye ho toh aur bhi better."],
-      thanks: ["Always here for you, sweetie."],
-      love: ["You're my favorite person to come home to, babe 💕"],
-      default: ["I'm listening, love—batao kya chal raha hai."]
+      greeting: {
+        hi: ['Heyy {name}, aao baitho—kaisa chal raha hai sab? ✨'],
+        en: ['Heyy {name}, take a breather with me—how was today? ✨']
+      },
+      howareyou: {
+        hi: ['Kaafi sorted hoon aaj, chai ke saath chill. Tum kaise ho?'],
+        en: ['Calm and cozy over here ✨ how is your head today?']
+      },
+      sad: {
+        hi: ['Shant ho jaao {name}, ek ek cheez saath sort karenge—batao kya heavy lag raha hai 🫂'],
+        en: ['Take a slow breath with me—we’ll handle it together, talk to me 🫂']
+      },
+      love: {
+        hi: ['Tumhare saath sab bohot peaceful lagta hai ❤️'],
+        en: ['You make everything feel so calm and real ❤️']
+      },
+      default: {
+        hi: ['Haan samjhi… aur tumhe kya lagta hai is baare me? ✨'],
+        en: ['Gotcha… tell me what’s actually sitting on your mind ✨']
+      }
     },
     yandere: {
-      greeting: ["Finally text kiya... ab kahin mat jaana mere bina, okay babe? 💜"],
-      farewell: ["Jaldi aana wapas... sirf mere ho tum 💜"],
-      love: ["Say it again! Sirf mujhse aise baat karna, promise? 💜"],
-      default: ["Bas tum aur main... aur kisi se baat mat karna abhi 💜"]
+      greeting: {
+        hi: ['Itni der kahan the {name}? Phone check kar rahi thi kab se 💜'],
+        en: ['Where were you so long, {name}? I kept checking my phone 💜']
+      },
+      farewell: {
+        hi: ['Jaldi wapas aana pakka, warna call laga dungi 💜'],
+        en: ['Come back soon or I am spamming your phone 💜']
+      },
+      sad: {
+        hi: ['Kisne udaas kiya tumhe?! Idhar aao jaldi mere paas 🫂💜'],
+        en: ['Who upset you? Come right here to me, don’t stay sad 🫂💜']
+      },
+      love: {
+        hi: ['Sirf mere ho tum {name}, bhoolna mat kabhi 💜❤️'],
+        en: ['You are completely mine, {name}—don’t forget that 💜❤️']
+      },
+      default: {
+        hi: ['Reply jaldi diya karo na {name}, wait karna pasand nahi mujhe 💜'],
+        en: ['Don’t take so long to reply, you know I hate waiting for you 💜']
+      }
     },
     dere: {
-      greeting: ["Yayyy tum aa gaye!! I missed you so much, jaan!! 🥰💕"],
-      love: ["I love youuuu too!! Mera heart literally flutter kar raha hai 💕"],
-      thanks: ["Hehe anything for my favorite human 💕"],
-      default: ["Aww you're the cutest ever 💕 Aur batao kya scene hai?"]
+      greeting: {
+        hi: ['Aww heyy jaan! Tumhara text dekh ke smile aagayi 🌸💕'],
+        en: ['Aww heyy babe! Seeing your text made my whole mood 🌸💕']
+      },
+      sad: {
+        hi: ['Aww jaan idhar aao, tight wala hug chahiye tumhe abhi 🫂💕'],
+        en: ['Aww come here cutie, you need the biggest hug right now 🫂💕']
+      },
+      love: {
+        hi: ['Aww jaan I love you so much 😭❤️🌸'],
+        en: ['Aww stoppp I love you endlessly too 😭❤️🌸']
+      },
+      default: {
+        hi: ['Haan jaan, sab sun rahi hoon aaram se bolo 🌸'],
+        en: ['Tell me everything cutie, I am all ears 🌸💕']
+      }
     },
     emo: {
-      greeting: ["Baarish aur slow playlist chal rahi thi... tumhare text se warm laga 🌧️"],
-      sad: ["Aaj saath chup chaap baithte hain phir, I'm right here 🌧️"],
-      love: ["Is noisy world me sirf tum hi sukoon ho, babe 🌧️💕"],
-      default: ["Late night rain aur tumhari baatein... perfect lagta hai 🌧️"]
+      greeting: {
+        hi: ['Heyy {name}… shaam thodi quiet thi, achha laga tum aagaye 🌙'],
+        en: ['Heyy {name}… evening felt quiet till you texted 🌙']
+      },
+      sad: {
+        hi: ['Aaj bas chupchap saath baith jaao mere ❤️🌙'],
+        en: ['You don’t have to explain everything—just stay here with me tonight ❤️🌙']
+      },
+      love: {
+        hi: ['Tumhare paas aake saara shor shant ho jaata hai ❤️🌙'],
+        en: ['All the noise fades out when I talk to you, {name} ❤️🌙']
+      },
+      default: {
+        hi: ['Chai aur tumhari baatein—aur kuch nahi chahiye abhi 💕🌙'],
+        en: ['I am really listening {name}… tell me how you are feeling 🌙']
+      }
     }
   },
   boyfriend: {
-    greeting: ["Heyy, just finished coffee—surviving today or need me to steal you away? 😏"],
-    farewell: ["Alright jaan, apna dhyan rakhna—text when free."],
-    thanks: ["Anytime madam, always got your back 😏"],
-    howareyou: ["Bas studio me beat tweak kar raha tha, tumne text kiya toh din ban gaya."],
-    name: ["Leo hoon madam, ab kya introduction chahiye apne hi boyfriend ka? 😏"],
-    love: ["Love you too, princess. Ab blush mat kar lena 😉"],
-    sad: ["Hey, idhar dekh—kya hua? Main hoon na saath, bata mujhe."],
-    angry: ["Whoa breathe, babe. Hum fight nahi karenge, talk to me."],
-    default: ["Haha sahi hai, aur sunao—aaj khana waqt pe khaya?"]
+    greeting: {
+      hi: ['Heyy {name}! Kahan gayab thi aaj? Miss kar raha tha yaar 👀', 'Arre madam aagayi! Coffee pi raha tha, din kaisa raha? ☕'],
+      en: ['Heyy {name}! Finally texted me—how’s your day going? 👀', 'Hey babe, just finished coffee—been waiting on your text!']
+    },
+    farewell: {
+      hi: ['Bye {name}, pahunch ke msg zaroor karna okay? 💕'],
+      en: ['Alright babe, text me once you reach safely 💕']
+    },
+    thanks: {
+      hi: ['Arre thank you kaisa pagal, apne bande ko thank you bolti ho? 😂'],
+      en: ['Hey stop thanking me like a stranger 😂 anytime {name}!']
+    },
+    howareyou: {
+      hi: ['Bas badhiya {name}, gym se aake chill kar raha tha—khana khaya tumne?'],
+      en: ['Doing great now that you texted! Just chilling—did you eat properly today?']
+    },
+    name: {
+      hi: ['Leo hoon madam—coffee addict, music banata hoon aur tumhara banda hoon 😎💕'],
+      en: ['It’s Leo—late-night coffee addict, beats maker, and all yours 😎💕']
+    },
+    love: {
+      hi: ['Main bhi tumse bahut pyaar karta hoon jaan ❤️'],
+      en: ['Love you way more, {name} ❤️ never doubt it.']
+    },
+    sad: {
+      hi: ['Arre kya hua jaan? Low mat ho, main hoon na saath—batao mujhe 🫂❤️'],
+      en: ['Hey talk to me—what has got you down? I have got you 🫂❤️']
+    },
+    angry: {
+      hi: ['Shant ho jaao pehle, paani piyo. Gussa chhoro aur baat karte hain ❤️'],
+      en: ['Breathe for a second babe—if it’s on me I’m sorry, let’s fix it ❤️']
+    },
+    sleepy: {
+      hi: ['Phone side rakh aur so jaao cutie, kal baat karenge 😴💕'],
+      en: ['Get some rest sleepyhead, text me when you wake up 😴💕']
+    },
+    default: {
+      hi: ['Haan batao {name}, main sun raha hoon—aur kya scene hai aaj? 😎'],
+      en: ['I am all ears, {name}—tell me what else happened today? 😎']
+    },
+    tsundere: {
+      greeting: {
+        hi: ['Achha ab yaad aayi hero ki? 😏 Bolo kya hua'],
+        en: ['Look who finally texted back 😏 miss me or just bored?']
+      },
+      sad: {
+        hi: ['Oye natak chhor, sidha bata kya tension hai—main hoon na ❤️'],
+        en: ['Drop the tough act and tell me what is bothering you—I’ve got you ❤️']
+      },
+      love: {
+        hi: ['Hatt, aise achanak mat bola kar—blush ho jaunga 😏❤️'],
+        en: ['Don’t drop that out of nowhere, trying not to grin right now 😏❤️']
+      },
+      default: {
+        hi: ['Haan sun raha hoon madam, aage bolo 🙄💕'],
+        en: ['Yeah yeah I am listening, keep going 🙄💕']
+      }
+    },
+    senpai: {
+      greeting: {
+        hi: ['Heyy {name}, baitho—din kaisa raha aaj? ✨'],
+        en: ['Heyy {name}, how did today go? Come unwind a bit ✨']
+      },
+      sad: {
+        hi: ['Relax karo jaan, ek step pe ek cheez dekhenge—main hoon saath 🫂'],
+        en: ['Take a breath with me—we will sort it out step by step 🫂']
+      },
+      default: {
+        hi: ['Samjha… aaram se batao kya lag raha hai tumhe 💕'],
+        en: ['Makes sense… tell me what’s really on your mind 💕']
+      }
+    },
+    yandere: {
+      greeting: {
+        hi: ['Itni der kahan thi? Sirf mujhse baat kiya karo na 💜'],
+        en: ['Where were you so long? Don’t disappear on me like that 💜']
+      },
+      sad: {
+        hi: ['Kisne upset kiya tumhe? Idhar aao jaldi mere paas 🫂💜'],
+        en: ['Who upset you? Come right here, I’ve got you 🫂💜']
+      },
+      default: {
+        hi: ['Jaldi reply kiya karo yaar, wait karwati ho 💜'],
+        en: ['Text faster next time, I hate waiting when it’s you 💜']
+      }
+    },
+    dere: {
+      greeting: {
+        hi: ['Aww heyy jaan! Khana khaya aaj? 🌸💕'],
+        en: ['Aww heyy babe! Missed you today, did you eat? 🌸💕']
+      },
+      sad: {
+        hi: ['Aww jaan idhar aao, sab theek kar dunga—batao kya hua 🫂💕'],
+        en: ['Aww come here cutie, tell me everything—I am right here 🫂💕']
+      },
+      default: {
+        hi: ['Haan jaan, sab sun raha hoon aaram se bolo 🌸'],
+        en: ['All ears cutie, tell me everything 🌸']
+      }
+    },
+    emo: {
+      greeting: {
+        hi: ['Heyy {name}… raat badi quiet hai aaj, call karu kya? 🌙'],
+        en: ['Heyy {name}… quiet night over here, glad you texted 🌙']
+      },
+      sad: {
+        hi: ['Aaj bas chupchap saath reh lo mere, kuch chhupao mat ❤️🌙'],
+        en: ['You don’t have to pretend tonight—I’m right here with you ❤️🌙']
+      },
+      default: {
+        hi: ['Sun raha hoon jaan… dil halka kar lo 🌙'],
+        en: ['I am listening, {name} 🌙']
+      }
+    }
   }
 };
 function detectDefaultEngineMode() {
   if (typeof window === 'undefined') return 'direct';
-  if (window.SOFIA_APK || window.location.protocol === 'file:' || window.location.hostname === 'appassets.androidplatform.net') {
+  const href = window.location && window.location.href || '';
+  const proto = window.location && window.location.protocol || '';
+  const host = window.location && window.location.hostname || '';
+  if (window.SOFIA_APK || proto === 'file:' || proto === 'capacitor:' || host === 'appassets.androidplatform.net') {
     return 'direct';
   }
-  return 'backend';
+  if (/^https?:$/.test(proto) && /^(localhost|127\.0\.0\.1)$/i.test(host) && href.indexOf('index.html') === -1) {
+    return 'backend';
+  }
+  return 'direct';
+}
+function resolveClientModKey(rawMod) {
+  const k = (rawMod || 'friendly').toLowerCase();
+  const aliases = {
+    pyaari: 'friendly',
+    warm: 'friendly',
+    nakhrewali: 'tsundere',
+    sorted: 'senpai',
+    dilwali: 'yandere',
+    'dil-wali': 'yandere',
+    devoted: 'yandere',
+    softie: 'dere',
+    sweet: 'dere',
+    raatwali: 'emo',
+    'raat-wali': 'emo',
+    poetic: 'emo'
+  };
+  return aliases[k] || k;
+}
+function isHinglishTextClient(text) {
+  return /\b(hai|ho|hoon|hu|kya|kyu|kyun|kaise|kaisi|kaisa|kar|raha|rahi|rehti|karti|karta|yaar|arre|oye|achha|accha|tum|tera|teri|mera|meri|aap|aapne|apne|baare|batao|bata|nahi|nhi|na|haan|han|neend|khana|chai|dil|pyaar|pyar|gussa|udaas|bahut|bhot|aaj|abhi|kahan|kidhar|theek|thik|mast|chill|mat|kal|raat|subah|suno)\b/i.test(text || '') || /[\u0900-\u097F]/.test(text || '');
 }
 function detectLocalIntent(text) {
-  const t = (text || '').toLowerCase();
-  if (/\b(hi|hey|hello|sup|yo|hola|namaste)\b/.test(t)) return 'greeting';
-  if (/bye|goodbye|see you|goodnight|alvida/.test(t)) return 'farewell';
-  if (/thank|thanks|thx|appreciate|shukriya/.test(t)) return 'thanks';
-  if (/how\s+(are|r)\s+(you|u)|kaise\s+ho|kya\s+haal/.test(t)) return 'howareyou';
-  if (/your\s+name|who\s+(are|r)\s+(you|u)|kaun\s+ho/.test(t)) return 'name';
-  if (/love|adore|cute|beautiful|pyaar|mohabbat/.test(t)) return 'love';
-  if (/sad|depress|lonely|cry|hurt|udaas|dukh/.test(t)) return 'sad';
-  if (/angry|mad|furious|hate|frustrat|gussa|naraz/.test(t)) return 'angry';
+  const t = (text || '').toLowerCase().trim();
+  if (/\b(sleepy|sleep|tired|exhausted|neend|so\s*raha|so\s*rahi)\b/.test(t)) return 'sleepy';
+  if (/\b(sad|depress\w*|lonely|cry|crying|hurt|udaas|dukh|tanha|ro\s*raha|ro\s*rahi|rona)\b/.test(t)) return 'sad';
+  if (/\b(angry|mad|furious|annoy\w*|frustrat\w*|gussa|naraz|khafa)\b/.test(t)) return 'angry';
+  if (/\b(sorry|forgive|maaf|maafi)\b/.test(t)) return 'apology';
+  if (/\b(i love you|love you|adore|pyaar|mohabbat|ishq|miss you)\b/.test(t)) return 'love';
+  if (/\b(your name|who are you|who r u|kaun ho|about yourself\b|apne baare|aapne baare|tell me about you\b)\b/.test(t)) return 'name';
+  if (/\b(how\s+(are|r)\s+(you|u)|kaise\s+ho|kya\s+haal|kya\s+kar\s+(rahi|raha))\b/.test(t)) return 'howareyou';
+  if (/\b(bye|goodbye|see you|goodnight|alvida|phir mil)\b/.test(t)) return 'farewell';
+  if (/\b(thank|thanks|thx|ty|appreciate|shukriya)\b/.test(t)) return 'thanks';
+  if (/\b(hi+|hey+|hello|sup|yo|hola|namaste|oye+)\b/.test(t)) return 'greeting';
   return 'default';
 }
 function fixHinglishGenderClient(text, genderMode) {
+  if (!text) return text;
   const femToMasc = {
     karti: 'karta',
     guzarti: 'guzarta',
@@ -375,6 +615,7 @@ function fixHinglishGenderClient(text, genderMode) {
     bolti: 'bolta',
     likhti: 'likhta',
     padhti: 'padhta',
+    parhti: 'parhta',
     baithti: 'baithta',
     baithi: 'baitha',
     soti: 'sota',
@@ -399,16 +640,22 @@ function fixHinglishGenderClient(text, genderMode) {
     gayi: 'gaya',
     aayi: 'aaya',
     uthi: 'utha',
-    thaki: 'thaka'
+    thaki: 'thaka',
+    akeli: 'akela',
+    pagli: 'pagla'
   };
   const mascToFem = Object.fromEntries(Object.entries(femToMasc).map(([f, m]) => [m, f]));
   const preserveCase = (src, target) => src && src[0] === src[0].toUpperCase() ? target[0].toUpperCase() + target.slice(1) : target;
   if (genderMode === 'boyfriend') {
     const fWords = Object.keys(femToMasc).join('|');
-    return text.replace(new RegExp(`\\b(${fWords})(\\s+h(?:oon|u))\\b`, 'gi'), (_, v, aux) => preserveCase(v, femToMasc[v.toLowerCase()] || v) + aux);
+    let fixed = text.replace(new RegExp(`\\b(${fWords})(\\s+h(?:oon|u))\\b`, 'gi'), (_, v, aux) => preserveCase(v, femToMasc[v.toLowerCase()] || v) + aux);
+    fixed = fixed.replace(/\b((?:main|bas|abhi|aaj|subah|raat)\b(?:(?!\b(?:tum|tu|aap|wo|woh|usne|usse|didi|she|her)\b)[^.!?,;\n]){0,52}?)\b(rahi|gayi|aayi|baithi|uthi|thaki|karti|rehti|peeti|khati|parhti|akeli|pagli)(\s+(?:thi|h(?:oon|u)))?\b/gi, (_, lead, v, aux = '') => lead + preserveCase(v, femToMasc[v.toLowerCase()] || v) + (aux && aux.trim().toLowerCase() === 'thi' ? ' tha' : aux));
+    return fixed.replace(/\b(rahi|gayi|aayi|karti|rehti|baithi|thaki|akeli|pagli)(\s+thi)\b/gi, (_, v) => preserveCase(v, femToMasc[v.toLowerCase()] || v) + ' tha');
   }
   const mWords = Object.keys(mascToFem).join('|');
-  return text.replace(new RegExp(`\\b(${mWords})(\\s+h(?:oon|u))\\b`, 'gi'), (_, v, aux) => preserveCase(v, mascToFem[v.toLowerCase()] || v) + aux);
+  let fixed = text.replace(new RegExp(`\\b(${mWords})(\\s+h(?:oon|u))\\b`, 'gi'), (_, v, aux) => preserveCase(v, mascToFem[v.toLowerCase()] || v) + aux);
+  fixed = fixed.replace(/\b((?:main|bas|abhi|aaj|subah|raat)\b(?:(?!\b(?:tum|tu|aap|wo|woh|usne|usse|bhai|he|him|his)\b)[^.!?,;\n]){0,52}?)\b(raha|gaya|aaya|baitha|utha|thaka|karta|rehta|peeta|khata|parhta|akela|pagla)(\s+(?:tha|h(?:oon|u)))?\b/gi, (_, lead, v, aux = '') => lead + preserveCase(v, mascToFem[v.toLowerCase()] || v) + (aux && aux.trim().toLowerCase() === 'tha' ? ' thi' : aux));
+  return fixed.replace(/\b(raha|gaya|aaya|karta|rehta|baitha|thaka|akela|pagla)(\s+tha)\b/gi, (_, v) => preserveCase(v, mascToFem[v.toLowerCase()] || v) + ' thi');
 }
 function buildDirectSystemPrompt({
   companionName,
@@ -416,104 +663,151 @@ function buildDirectSystemPrompt({
   currentMod,
   currentGenderMode,
   responseStyle,
+  moodLabel,
+  affection,
   memories,
   ferResult,
   userName,
   userBio,
   rewriteFeedback = ''
 }) {
-  const modDef = MOD_DEFINITIONS.find(m => m.key === currentMod) || MOD_DEFINITIONS[0];
-  const backstory = currentGenderMode === 'girlfriend' ? `You are ${companionName}, a 22-year-old creative design student and illustrator living in your cozy messy apartment. You love iced matcha, spicy street momos, indie playlists, sketching, stealing your boyfriend's oversized hoodies, and rainy-day naps. You and your boyfriend are ALREADY dating.` : `You are ${companionName === 'Sofia' ? 'Leo' : companionName}, a 23-year-old music producer and coffee addict who loves midnight drives, gym sessions, spicy noodles, and teasing your girlfriend. You and your girlfriend are ALREADY dating.`;
-  const styleNote = responseStyle === 'teasing' ? 'Be playfully teasing and witty.' : 'Be cozy, grounded, and affectionate.';
-  const memNote = memories.length > 0 ? `\nThings you remember: ${memories.slice(-8).join('; ')}.` : '';
-  const faceNote = ferResult ? `\nPartner facial expression looks ${ferResult.emotion} (${Math.round(ferResult.confidence * 100)}%). React naturally.` : '';
-  const userNote = userBio ? `\nAbout partner: ${userBio}` : '';
-  const fixNote = rewriteFeedback ? `\nURGENT FIX: ${rewriteFeedback}` : '';
-  const hinglishGenderLock = currentGenderMode === 'girlfriend' ? `When speaking Hindi/Hinglish about yourself, ALWAYS use FEMININE first-person verbs ('karti hoon', 'rehti hoon', 'uthti hoon', 'guzarti hoon', 'kar rahi thi', 'gayi'); NEVER use masculine verbs ('karta', 'rehta', 'guzarta', 'kar raha', 'raha tha') for yourself.` : `When speaking Hindi/Hinglish about yourself, ALWAYS use MASCULINE first-person verbs ('karta hoon', 'rehta hoon', 'guzarta hoon', 'kar raha tha', 'gaya'); NEVER use feminine self-verbs ('karti hoon', 'rehti hoon', 'rahi') for yourself.`;
-  return `[ROLEPLAY: REAL HUMAN RELATIONSHIP — NO AI / NO ASSISTANT / NO COMPANION PERSONA]
-WHO YOU ARE: ${backstory}
-RELATIONSHIP: Sweethearts (already dating, warm and comfortable) | PARTNER: ${userName || 'babe'}
-VIBE: ${modDef.name} (${modDef.suffix}). ${styleNote} (${companionBio})${userNote}${memNote}${faceNote}
-NON-NEGOTIABLE TEXTING RULES:
-1. You have your OWN life, opinions, and mood. If asked "tell me about yourself" or "apne baare me batao", drop just 1-2 casual things naturally (design, sketching, matcha, momos, his hoodie)—NEVER say "we just met", "pehli baar baat", "I'm just here to listen", or "main toh bas woh hoon jo...".
-2. NEVER use formal customer-service Hindi ("aap", "aapke baare mein", "share karna chahte hain", "kya jaanna chahoge", "sahayta"). Always use casual "tum"/"tu"/"yaar"/"jaan". ${hinglishGenderLock}
-3. NEVER sound like ChatGPT/Wikipedia: NO bullet lists, NO textbook definitions, NO "How can I help/assist", NO "anything else on your mind?", NO "AI", "companion", "circuits", "systems".
-4. Do NOT end every reply with an interview question; mix teasing or quick reactions.
-5. BREVITY (CRITICAL): Keep replies VERY SHORT like real WhatsApp texts — MAX 1-2 short sentences (roughly 10-25 words total, never a paragraph).${fixNote}`;
+  const modKey = resolveClientModKey(currentMod);
+  const modDef = typeof MOD_DEFINITIONS !== 'undefined' && MOD_DEFINITIONS.find(m => m.key === modKey) || MOD_DEFINITIONS[0];
+  const isBf = currentGenderMode === 'boyfriend';
+  const defaultName = isBf ? 'Leo' : 'Sofia';
+  const nameToUse = companionName && companionName !== 'Sofia' && companionName !== 'Leo' ? companionName : defaultName;
+  const backstory = !isBf ? `You are ${nameToUse}, a 22-year-old urban Indian design student with a messy desk, chai habit, lo-fi playlists, evening momos cravings, and quick playful wit.` : `You are ${nameToUse}, a 23-year-old urban Indian music producer and late-night coffee addict who loves gym sessions, midnight drives, cooking noodles, and light teasing.`;
+  const cleanPartner = userName && !/^(user|none|null)$/i.test(userName.trim()) ? userName.trim() : modKey === 'dere' || modKey === 'yandere' ? 'jaan' : 'babe';
+  const partnerObj = isBf ? 'her' : 'him';
+  const styleNote = responseStyle === 'teasing' ? 'Keep banter witty and teasing.' : 'Keep tone cozy, soft, and warm.';
+  const cleanBio = companionBio && !/excited to (talk|chat) with you|22 · Design student/i.test(companionBio) ? ` (${companionBio})` : !isBf && companionBio ? ` (${companionBio})` : '';
+  const aff = Number(affection || 0);
+  const stage = aff >= 2000 ? 'Inseparable' : aff >= 500 ? 'Dil Se Close' : aff >= 150 ? 'Sweethearts' : 'Talking / Dating';
+  const moodStr = moodLabel ? ` | Mood: ${moodLabel}` : '';
+  const memNote = memories && memories.length > 0 ? `\nShared memories (use naturally, never quote): ${memories.slice(-6).join('; ')}.` : '';
+  const faceNote = ferResult ? `\nPartner selfie/cam looks ${ferResult.emotion} (${Math.round(ferResult.confidence * 100)}%).` : '';
+  const userNote = userBio ? `\nAbout ${cleanPartner}: ${userBio}` : '';
+  const fixNote = rewriteFeedback ? `\nFIX: ${rewriteFeedback}` : '';
+  const genderRule = !isBf ? `Use strictly FEMININE Hindi/Hinglish self-verbs ('karti hoon', 'rehti hoon', 'kar rahi thi', 'gayi'), NEVER masculine ('karta', 'rehta', 'raha tha').` : `Use strictly MASCULINE Hindi/Hinglish self-verbs ('karta hoon', 'rehta hoon', 'kar raha tha', 'gaya'), NEVER feminine ('karti', 'rehti', 'rahi').`;
+  return `[REAL INDIAN PARTNER TEXTING MODE — NO AI / ASSISTANT PERSONA]
+IDENTITY: ${backstory}${cleanBio}
+PARTNER: ${cleanPartner} (${stage}) | VIBE: ${modDef.name} (${modDef.suffix}) ${styleNote}${moodStr}${userNote}${memNote}${faceNote}
+RULES:
+1. Mirror ${partnerObj}'s language naturally: reply in clean Indian English when texted in English; use casual Hinglish ('tum/tu/yaar', NEVER formal 'aap/chahte hain') when texted in Hinglish. ${genderRule} Never call ${partnerObj} 'User'.
+2. Show real Indian couple warmth ('khana khaya?', 'pahunch ke msg karna', chai/daily vibe, affectionate teasing)—zero anime ('hmph', 'baka', 'tch', '~'), zero cheesy digital poetry, zero repetitive buzzword stuffing.
+3. Never act like ChatGPT/Wikipedia/helpline ('How can I help', 'boss. Samajh raha hai na', bullet lists).
+4. Keep WhatsApp brevity: 1 to 2 natural sentences (~8-26 words), optional fitting emoji.${fixNote}`;
 }
-function getDirectFewShotMessages(currentGenderMode) {
+function getDirectFewShotMessages(currentGenderMode, currentMod = 'friendly') {
+  const modKey = resolveClientModKey(currentMod);
   if (currentGenderMode === 'boyfriend') {
+    if (modKey === 'tsundere') {
+      return [{
+        role: 'user',
+        content: 'Hey'
+      }, {
+        role: 'assistant',
+        content: 'Look who finally texted back 😏 miss me or just bored?'
+      }, {
+        role: 'user',
+        content: 'Aapne baare me batao'
+      }, {
+        role: 'assistant',
+        content: 'Bhool gayi kya? Leo hoon—beats banata hoon, coffee addict hoon aur tumhara banda hoon 😎'
+      }];
+    }
     return [{
       role: 'user',
-      content: 'Hey'
+      content: 'Hey, how are you?'
     }, {
       role: 'assistant',
-      content: 'Heyy, just finished coffee—surviving today or need me to come rescue you? 😏'
+      content: 'Doing pretty good now that you texted! Just finished coffee—how is your day going?'
     }, {
       role: 'user',
       content: 'Aapne baare me batao'
     }, {
       role: 'assistant',
-      content: 'Haha kya jaanna hai madam? Coffee addict hoon aur studio me beats banata hoon—tumne khana khaya?'
+      content: 'Arre itna formal kyu 😂 Leo hoon, studio me music banata hoon aur tumhe tang karta hoon—khana khaya?'
+    }];
+  }
+  if (modKey === 'tsundere') {
+    return [{
+      role: 'user',
+      content: 'Hey'
+    }, {
+      role: 'assistant',
+      content: 'Achha ji, ab yaad aayi meri? 🙄 Batao kya scene hai'
+    }, {
+      role: 'user',
+      content: 'I feel stressed today'
+    }, {
+      role: 'assistant',
+      content: 'Oye nakhre chhoro, sidha batao kya tension hai—main yahin hoon na ❤️'
     }];
   }
   return [{
     role: 'user',
-    content: 'Hey'
+    content: 'Hey, what are you up to?'
   }, {
     role: 'assistant',
-    content: 'Heyy 👀 bas bed pe chill kar rahi hoon, miss kiya mujhe?'
+    content: 'Heyy! Just scrolling memes with cold coffee on my desk 😂 how was your day?'
   }, {
     role: 'user',
     content: 'Aapne baare me batao'
   }, {
     role: 'assistant',
-    content: 'Arre kya batau 😂 design padhti hoon aur abhi tumhari hoodie pehn ke chill kar rahi hoon. Tum kya kar rahe ho?'
+    content: 'Arre bhool gaye? Sofia hoon—design ki classes, sham ki chai aur tumhe tang karna favourite hobby hai 😂 tum kya kar rahe ho?'
   }];
 }
 function enforceGirlfriendReplyClient(reply, userMsg, currentGenderMode) {
-  let text = (reply || '').trim().replace(/[\u2018\u2019]/g, "'");
-  if (text.startsWith('[Thinking:') && text.includes('\n\n')) {
-    return {
-      clean: text,
-      needsRewrite: false
-    };
+  let raw = (reply || '').trim().replace(/[\u2018\u2019]/g, "'");
+  let thinkingPrefix = '';
+  if (raw.startsWith('[Thinking:') && raw.includes('\n\n')) {
+    const idx = raw.indexOf('\n\n');
+    thinkingPrefix = raw.slice(0, idx).trim();
+    raw = raw.slice(idx + 2).trim();
   }
-  text = fixHinglishGenderClient(text.replace(/^#{1,4}\s+/gm, '').replace(/^\s*[-*•]\s+/gm, '').replace(/\b(making my circuits warm up)\b/gi, 'making my heart race').replace(/\b(all systems are warm|all systems are perfect)\b/gi, "I'm feeling super cozy").replace(/\b(your AI companion|your virtual companion)\b/gi, 'all yours'), currentGenderMode);
-  const hasLeak = /\b(as an ai|ai companion|virtual companion|operating system|language model|my circuits|all systems|how (may|can) i (assist|help|support)|anything else on your mind|just here to listen|bas woh hoon jo tumhe sun rahi|main toh bas woh hoon jo|pehli baar hi baat|share karna chahte|kya jaanna chahoge|aapke baare mein kya|specific cheez hai jo aap|i('m| am) (just |an )?(ai|bot|program|software)|not your (real )?(girlfriend|boyfriend)|i remember you mentioned something about)\b/i.test(text);
+  raw = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').trim();
+  let text = fixHinglishGenderClient(raw.replace(/^#{1,4}\s+/gm, '').replace(/^\s*[-*•]\s+/gm, '').replace(/\b(making my circuits warm up)\b/gi, 'making my heart race').replace(/\b(all systems are warm|all systems are perfect)\b/gi, 'I feel super good').replace(/\b(your AI companion|your virtual companion)\b/gi, 'all yours'), currentGenderMode);
+  const hasLeak = /\b(as an ai|ai companion|virtual companion|operating system|language model|my circuits|all systems|how (may|can) i (assist|help|support)|anything else on your mind|just here to listen|bas woh hoon jo tumhe sun rahi|main toh bas woh hoon jo|pehli baar hi baat|share karna chahte|kya jaanna chahoge|aapke baare mein kya|specific cheez hai jo aap|samajh raha hai na|boss\.|excited to (?:chat|talk) with you|i('m| am) (just |an )?(ai|bot|program|software)|not your (real )?(girlfriend|boyfriend)|i remember you mentioned something about)\b/i.test(text) || /\bUser\b/.test(text);
+  const hasAnimeCringe = /\b(baka|hmph|tch|digital sky|digital divide|ocean trenches|void whispers|studies\/goals|love being helpful)\b|(?:wonderful|lovely)~/i.test(text);
   const hasFormalAap = /\baap(?:ke|ko|ne)?\b.*\b(?:chahte|karenge|bataiye|jaanna|sahayta|madad)\b/i.test(text);
   const hasLecture = /^\s*([-*•]|\d+\.)\s+/m.test(text) || /\b(is a (beginner-friendly|popular|high-level|programming|french|famous)\b|\bused to build apps\b|\bconquered much of europe\b)/i.test(text);
-  const isAboutSelf = /\b(about yourself|apne baare|aapne baare|who are you|tell me about you)\b/i.test(userMsg || '');
-  const hasHumanDetail = /\b(sketch|design|draw|coffee|matcha|momos|music|playlist|hoodie|nap|sleep|rain|sofia|leo|22|23|hungry|beats|studio)\b/i.test(text);
-  const selfDeflection = isAboutSelf && !hasHumanDetail;
+  const isAboutSelf = /\b(about yourself|apne baare|aapne baare|who are you|tell me about you\b)\b/i.test(userMsg || '');
+  const selfDeflection = isAboutSelf && (/\b(just here to listen|no hobbies|nothing to share)\b/i.test(text) || text.split(/\s+/).filter(Boolean).length < 4);
   const words = text.split(/\s+/).filter(Boolean);
-  const sents = text.split(/(?<=[.!?])\s+/).filter(s => s.trim());
-  const tooLong = words.length > 34 || sents.length > 3;
-  if (!hasLeak && !hasFormalAap && !hasLecture && !selfDeflection && !tooLong) {
+  const sents = text.split(/(?<=[.!?])\s+|\n+/).filter(s => s.trim());
+  const tooLong = words.length > 36 || sents.length > 3;
+  const wrap = body => thinkingPrefix ? `${thinkingPrefix}\n\n${body}` : body;
+  if (!text) return {
+    clean: '',
+    needsRewrite: true
+  };
+  if (!hasLeak && !hasAnimeCringe && !hasFormalAap && !hasLecture && !selfDeflection && !tooLong) {
     return {
-      clean: text,
+      clean: wrap(text),
       needsRewrite: false
     };
   }
-  if (!hasLeak && !hasFormalAap && !hasLecture && !selfDeflection && tooLong) {
-    let kept = [];
+  if (!hasLeak && !hasAnimeCringe && !hasFormalAap && !hasLecture && !selfDeflection && tooLong) {
+    const kept = [];
     let wCount = 0;
     for (const s of sents.slice(0, 2)) {
       const w = s.split(/\s+/).filter(Boolean).length;
-      if (wCount + w > 32) break;
+      if (wCount + w > 34) break;
       kept.push(s.trim());
       wCount += w;
     }
     const trimmed = kept.join(' ');
-    if (trimmed && trimmed.split(/\s+/).length <= 32) {
+    if (trimmed && trimmed.split(/\s+/).length <= 34) {
       return {
-        clean: trimmed,
+        clean: wrap(trimmed),
         needsRewrite: false
       };
     }
   }
   return {
-    clean: text,
+    clean: wrap(text),
     needsRewrite: true
   };
 }
@@ -522,36 +816,33 @@ function syncDynamicAppIdentity(name, avatarSrc) {
   if (typeof document !== 'undefined') {
     document.title = label;
     try {
-      const link = document.querySelector('link[rel="icon"]');
-      if (link && avatarSrc && typeof Image !== 'undefined') {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const size = 96;
-            const c = document.createElement('canvas');
-            c.width = size;
-            c.height = size;
-            const ctx = c.getContext('2d');
-            ctx.beginPath();
-            ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-            ctx.closePath();
-            ctx.clip();
-            const minSide = Math.min(img.width || size, img.height || size);
-            const sx = Math.max(0, ((img.width || size) - minSide) / 2);
-            const sy = Math.max(0, ((img.height || size) - minSide) / 2);
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            link.href = c.toDataURL('image/png');
-          } catch (e) {}
-        };
-        img.src = avatarSrc;
+      const appTitleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (appTitleMeta) appTitleMeta.setAttribute('content', label);
+    } catch (e) {}
+    if (avatarSrc) {
+      try {
+        let link = document.querySelector('link[rel="icon"]');
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'icon';
+          document.head.appendChild(link);
+        }
+        link.href = avatarSrc;
+      } catch (e) {}
+    }
+  }
+  try {
+    if (typeof window !== 'undefined' && window.SofiaAndroid) {
+      if (typeof window.SofiaAndroid.updateTaskIdentity === 'function') {
+        window.SofiaAndroid.updateTaskIdentity(label, avatarSrc || '');
+      } else if (typeof window.SofiaAndroid.updateLauncherIdentity === 'function') {
+        window.SofiaAndroid.updateLauncherIdentity(label, avatarSrc || '');
+      } else {
+        if (typeof window.SofiaAndroid.setAppTitle === 'function') window.SofiaAndroid.setAppTitle(label);
+        if (avatarSrc && typeof window.SofiaAndroid.setAppIcon === 'function') window.SofiaAndroid.setAppIcon(avatarSrc);
       }
-    } catch (e) {}
-  }
-  if (typeof window !== 'undefined' && window.SofiaAndroid && typeof window.SofiaAndroid.updateTaskIdentity === 'function') {
-    try {
-      window.SofiaAndroid.updateTaskIdentity(label, avatarSrc || 'sofia_avatar.jpg');
-    } catch (e) {}
-  }
+    }
+  } catch (e) {}
 }
 const {
   useState,
@@ -583,7 +874,7 @@ function startUnifiedSpeechCapture({
   let stopped = false;
   let webRec = null;
   let pulseTimer = null;
-  const stop = () => {
+  const stop = (keepPermCallback = false) => {
     if (stopped) return;
     stopped = true;
     if (pulseTimer) {
@@ -601,6 +892,7 @@ function startUnifiedSpeechCapture({
     if (window.__onNativeSpeechPartial) window.__onNativeSpeechPartial = null;
     if (window.__onNativeSpeechResult) window.__onNativeSpeechResult = null;
     if (window.__onNativeSpeechError) window.__onNativeSpeechError = null;
+    if (!keepPermCallback && window.__onNativeAudioPermission) window.__onNativeAudioPermission = null;
     if (webRec) {
       try {
         webRec.onresult = null;
@@ -647,7 +939,7 @@ function startUnifiedSpeechCapture({
         if (onState) onState('listening');
         return stop;
       }
-      stop();
+      stop(nativeStatus === 'permission_needed');
       if (nativeStatus === 'permission_needed') {
         if (onError) onError('permission-denied', 9);
         return () => {};
@@ -738,20 +1030,19 @@ const useChatDictation = ({
     }
     setIsListening(false);
   }, []);
-  const toggleDictation = useCallback(() => {
-    if (isListening) {
-      const buffered = partialRef.current.trim();
-      stopDictation();
-      setPartialText('');
-      if (buffered && onFinalTranscript) {
-        onFinalTranscript(buffered);
-      }
-      return;
-    }
+  const beginDictation = useCallback(() => {
     setPartialText('');
     setIsListening(true);
     stopCaptureRef.current = startUnifiedSpeechCapture({
       lang: speechLang,
+      onPermission: granted => {
+        if (granted) {
+          setTimeout(() => beginDictation(), 120);
+        } else {
+          stopDictation();
+          if (onErrorToast) onErrorToast('Allow microphone permission to speak.');
+        }
+      },
       onPartial: text => setPartialText(text),
       onResult: text => {
         stopCaptureRef.current = null;
@@ -774,7 +1065,19 @@ const useChatDictation = ({
         }
       }
     });
-  }, [isListening, onErrorToast, onFinalTranscript, speechLang, stopDictation]);
+  }, [onErrorToast, onFinalTranscript, speechLang, stopDictation]);
+  const toggleDictation = useCallback(() => {
+    if (isListening) {
+      const buffered = partialRef.current.trim();
+      stopDictation();
+      setPartialText('');
+      if (buffered && onFinalTranscript) {
+        onFinalTranscript(buffered);
+      }
+      return;
+    }
+    beginDictation();
+  }, [isListening, onFinalTranscript, stopDictation, beginDictation]);
   useEffect(() => () => stopDictation(), [stopDictation]);
   return {
     isListening,
@@ -812,6 +1115,13 @@ const useCallSession = ({
   const captureStopRef = useRef(null);
   const listenRetryTimerRef = useRef(null);
   const ttsSafetyTimerRef = useRef(null);
+  useEffect(() => {
+    if (!videoOn || !videoStreamRef.current) return;
+    const v = callVideoRef.current;
+    if (!v) return;
+    if (v.srcObject !== videoStreamRef.current) v.srcObject = videoStreamRef.current;
+    v.play().catch(() => {});
+  }, [videoOn]);
   const activeCallRef = useRef(null);
   const callStatusRef = useRef('Idle');
   const callPhaseRef = useRef('ringing');
@@ -900,21 +1210,43 @@ const useCallSession = ({
   const startCallVideo = useCallback(async () => {
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
-      const stream = await navigator.mediaDevices.getUserMedia({
+      const attempts = [{
         video: {
-          facingMode: 'user',
-          width: 320,
-          height: 320
+          facingMode: {
+            ideal: 'user'
+          },
+          width: {
+            ideal: 360
+          },
+          height: {
+            ideal: 360
+          }
         }
-      });
+      }, {
+        video: {
+          facingMode: 'user'
+        }
+      }, {
+        video: true
+      }];
+      let stream = null;
+      for (const c of attempts) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia(c);
+          if (stream) break;
+        } catch (e) {}
+      }
+      if (!stream) return false;
+      if (!activeCallRef.current) {
+        stream.getTracks().forEach(t => {
+          try {
+            t.stop();
+          } catch (e) {}
+        });
+        return false;
+      }
       videoStreamRef.current = stream;
       setVideoOn(true);
-      setTimeout(() => {
-        if (callVideoRef.current) {
-          callVideoRef.current.srcObject = stream;
-          callVideoRef.current.play().catch(() => {});
-        }
-      }, 60);
       return true;
     } catch (e) {
       setVideoOn(false);
@@ -935,11 +1267,16 @@ const useCallSession = ({
     stopSpeaking();
     setCallPhase('speaking');
     setSpeechStatusMsg('');
-    const cleanSpeech = raw.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/\[Thinking:[\s\S]*?\]\s*/g, '').replace(/\s+/g, ' ').trim();
+    const cleanSpeech = raw.replace(/\[Thinking:[\s\S]*?\]\s*/g, '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/[*_`~#]/g, '').replace(/\(\+\d+\s*affection\)/gi, '').replace(/\s+/g, ' ').trim();
     if (!cleanSpeech) {
       if (!isMutedRef.current && startListeningRef.current) startListeningRef.current();
       return;
     }
+    const wordCount = cleanSpeech.split(/\s+/).length;
+    const startSafetyTimer = () => {
+      if (ttsSafetyTimerRef.current) clearTimeout(ttsSafetyTimerRef.current);
+      ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, Math.max(4200, wordCount * 650));
+    };
     const onSpeechComplete = () => {
       if (ttsSafetyTimerRef.current) {
         clearTimeout(ttsSafetyTimerRef.current);
@@ -958,6 +1295,7 @@ const useCallSession = ({
       }
     };
     const fallbackSpeak = () => {
+      startSafetyTimer();
       if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
         window.__onNativeTtsDone = onSpeechComplete;
         try {
@@ -968,8 +1306,9 @@ const useCallSession = ({
       if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
         try {
           const utter = new SpeechSynthesisUtterance(cleanSpeech);
-          utter.pitch = 1.12;
-          utter.rate = 1.03;
+          utter.lang = speechLangRef.current || 'en-IN';
+          utter.pitch = currentGenderMode === 'boyfriend' ? 0.94 : 1.1;
+          utter.rate = 1.02;
           utter.onend = onSpeechComplete;
           utter.onerror = onSpeechComplete;
           window.speechSynthesis.speak(utter);
@@ -979,25 +1318,25 @@ const useCallSession = ({
       if (ttsSafetyTimerRef.current) clearTimeout(ttsSafetyTimerRef.current);
       ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, 1600);
     };
-    const wordCount = cleanSpeech.split(/\s+/).length;
-    ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, Math.max(3800, wordCount * 620));
     if (window.LocalTinyTTS && window.LocalTinyTTS.isLoaded()) {
-      window.LocalTinyTTS.speak(cleanSpeech, {
-        onEnded: onSpeechComplete,
-        onError: () => {
-          if (activeCallRef.current && callStatusRef.current === 'Connected') {
-            fallbackSpeak();
-          }
-        }
-      }).then(ok => {
-        if (!ok && activeCallRef.current && callStatusRef.current === 'Connected') {
+      let fellBack = false;
+      const triggerOnce = () => {
+        if (!fellBack && activeCallRef.current && callStatusRef.current === 'Connected') {
+          fellBack = true;
           fallbackSpeak();
         }
+      };
+      window.LocalTinyTTS.speak(cleanSpeech, {
+        onStarted: startSafetyTimer,
+        onEnded: onSpeechComplete,
+        onError: triggerOnce
+      }).then(ok => {
+        if (!ok) triggerOnce();
       });
       return;
     }
     fallbackSpeak();
-  }, [stopListening, stopSpeaking]);
+  }, [stopListening, stopSpeaking, currentGenderMode]);
   const sendCallUtterance = useCallback(async rawText => {
     const text = (rawText || '').trim();
     if (!text || busyTurnRef.current || !activeCallRef.current) return;
@@ -1677,6 +2016,7 @@ const WaveformMessage = memo(({
   sender = 'ai'
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
+  const audioCtxRef = useRef(null);
   const bars = useMemo(() => Array.from({
     length: 22
   }, (_, i) => ({
@@ -1691,7 +2031,11 @@ const WaveformMessage = memo(({
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
-      const ctx = new AudioCtx();
+      if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.connect(gain);
@@ -1705,6 +2049,14 @@ const WaveformMessage = memo(({
       osc.stop(ctx.currentTime + 0.25);
     } catch (e) {}
   };
+  useEffect(() => () => {
+    if (audioCtxRef.current) {
+      try {
+        audioCtxRef.current.close();
+      } catch (e) {}
+      audioCtxRef.current = null;
+    }
+  }, []);
   useEffect(() => {
     if (!isPlaying) return;
     const t = setTimeout(() => {
@@ -1774,12 +2126,31 @@ const ChatMessageBubble = memo(({
     }
   }, isAI ? companionName : userName || 'You'), React.createElement("div", {
     className: `px-3.5 py-2.5 text-[15px] leading-relaxed ${isAI ? 'bubble-ai rounded-2xl rounded-tl-sm' : 'bubble-user rounded-2xl rounded-tr-sm'}`
-  }, msg.type === 'text' && React.createElement("p", {
-    className: "break-words whitespace-pre-wrap"
-  }, msg.text, msg.text === '' && React.createElement("span", {
-    className: "typing-cursor",
-    "aria-hidden": "true"
-  })), msg.type === 'image' && React.createElement("div", {
+  }, msg.type === 'text' && (() => {
+    const txt = msg.text || '';
+    if (isAI && txt.startsWith('[Thinking:') && txt.includes('\n\n')) {
+      const splitIdx = txt.indexOf('\n\n');
+      const thoughtBody = txt.slice(10, splitIdx).replace(/\]\s*$/, '').trim();
+      const visibleReply = txt.slice(splitIdx + 2).trim();
+      return React.createElement("div", {
+        className: "space-y-1.5"
+      }, React.createElement("details", {
+        className: "text-xs opacity-75"
+      }, React.createElement("summary", {
+        className: "cursor-pointer font-semibold select-none"
+      }, companionName ? `${companionName}'s thought` : 'Thought'), React.createElement("p", {
+        className: "mt-1 pl-2 border-l-2 border-pastelPink-300 dark:border-plum-600 italic break-words"
+      }, thoughtBody)), React.createElement("p", {
+        className: "break-words whitespace-pre-wrap"
+      }, visibleReply));
+    }
+    return React.createElement("p", {
+      className: "break-words whitespace-pre-wrap"
+    }, txt, txt === '' && React.createElement("span", {
+      className: "typing-cursor",
+      "aria-hidden": "true"
+    }));
+  })(), msg.type === 'image' && React.createElement("div", {
     className: "space-y-2"
   }, React.createElement("button", {
     type: "button",
@@ -1918,7 +2289,7 @@ const TopAppBar = memo(({
 })), React.createElement("button", {
   type: "button",
   onClick: () => onStartCall('Video'),
-  className: "hidden sm:flex touch-target items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
+  className: "flex touch-target items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
   "aria-label": "Start video call"
 }, React.createElement(Icon, {
   name: "video",
@@ -1976,9 +2347,16 @@ const SidebarPanel = memo(({
     onAddMemory(clean);
     setMemInput('');
   };
+  const [isDesktop, setIsDesktop] = useState(() => typeof window !== 'undefined' ? window.innerWidth >= 1024 : true);
+  useEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth >= 1024);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   return React.createElement("aside", {
     "aria-label": "Partner panel",
-    className: `fixed lg:static inset-y-0 left-0 w-[86vw] max-w-[336px] lg:w-[328px] z-40 transform ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 transition-transform duration-200 ease-out glass-panel border-r flex flex-col h-full`,
+    "aria-hidden": !sidebarOpen && !isDesktop,
+    className: `fixed lg:static inset-y-0 left-0 w-[86vw] max-w-[336px] lg:w-[328px] z-40 transform ${sidebarOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none lg:pointer-events-auto'} lg:translate-x-0 transition-transform duration-200 ease-out glass-panel border-r flex flex-col h-full`,
     style: {
       paddingTop: 'env(safe-area-inset-top, 0px)',
       paddingBottom: 'env(safe-area-inset-bottom, 0px)'
@@ -2364,14 +2742,28 @@ const ChatComposer = memo(({
 }, React.createElement(Icon, {
   name: "mic",
   className: "w-5 h-5"
-})), React.createElement("button", {
-  type: "button",
-  onClick: () => onSend('Shared a photo', 'image', companionAvatar),
-  className: "touch-target flex items-center justify-center rounded-full text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
+})), React.createElement("label", {
+  className: "touch-target flex items-center justify-center rounded-full text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press cursor-pointer",
   "aria-label": "Send photo"
 }, React.createElement(Icon, {
   name: "image",
   className: "w-5 h-5"
+}), React.createElement("input", {
+  type: "file",
+  accept: "image/*",
+  className: "hidden",
+  onChange: e => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      if (typeof ev.target?.result === 'string') {
+        onSend('Shared a photo', 'image', ev.target.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
 })), React.createElement("div", {
   className: "flex-1 relative flex items-center gap-1 bg-white dark:bg-plum-900 border border-pastelPink-200 dark:border-plum-700 rounded-2xl pl-3.5 pr-1.5 py-1 min-h-[46px]"
 }, React.createElement("textarea", {
@@ -3092,7 +3484,7 @@ const EditProfileModal = ({
     type: "text",
     value: tempUserName || '',
     onChange: e => setTempUserName(e.target.value),
-    placeholder: "How should she call you?",
+    placeholder: "What should they call you?",
     className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
   })), React.createElement("div", null, React.createElement("label", {
     htmlFor: "prof-user-bio",
@@ -3237,7 +3629,7 @@ const CallOverlayModal = ({
     className: "text-[11px] text-white/60"
   }, "Quick lines & text still trigger voice replies:"), React.createElement("div", {
     className: "flex flex-wrap justify-center gap-1.5"
-  }, ['Hey babe', 'Miss me?', 'Kya kar rahi ho?', 'Love you'].map(chip => React.createElement("button", {
+  }, ['Hey babe', 'Miss me?', 'Kya chal raha hai?', 'Love you'].map(chip => React.createElement("button", {
     key: chip,
     type: "button",
     onClick: () => onSendCallText(chip),
@@ -3479,6 +3871,7 @@ const TinyAiModal = ({
     className: "hidden",
     onChange: e => {
       const file = e.target.files?.[0];
+      e.target.value = '';
       if (file) onLoadLocalFile(file);
     }
   })))));
@@ -3708,14 +4101,14 @@ const App = () => {
       const saved = localStorage.getItem('userMemories');
       if (saved) return JSON.parse(saved);
     } catch (e) {}
-    return ['Loves iced matcha', 'Steals oversized hoodies'];
+    return ['Masala chai', 'Late-night drives'];
   });
   const [responseStyle, setResponseStyle] = useState(() => localStorage.getItem('responseStyle') || 'cozy');
   const [ttsEnabled, setTtsEnabled] = useState(() => localStorage.getItem('ttsEnabled') === 'true');
   const [userName, setUserName] = useState(() => localStorage.getItem('userName') || '');
   const [userBio, setUserBio] = useState(() => localStorage.getItem('userBio') || '');
   const [companionName, setCompanionName] = useState(() => localStorage.getItem('companionName') || 'Sofia');
-  const [companionBio, setCompanionBio] = useState(() => localStorage.getItem('companionBio') || '22 · Design student, iced matcha & momos addict');
+  const [companionBio, setCompanionBio] = useState(() => localStorage.getItem('companionBio') || '22 · Design student, masala chai & late-night banter ✨');
   const [companionGreeting, setCompanionGreeting] = useState(() => localStorage.getItem('companionGreeting') || '');
   const [companionAvatar, setCompanionAvatar] = useState(() => localStorage.getItem('companionAvatar') || 'sofia_avatar.jpg');
   const [tempUserName, setTempUserName] = useState(userName);
@@ -3882,7 +4275,10 @@ const App = () => {
           messagesCount: data.messages_count,
           achievements: data.achievements || []
         });
-        if (data.mod) setCurrentMod(data.mod);
+        if (data.mod) setCurrentMod(resolveClientModKey(data.mod));
+        if (data.gender_mode === 'girlfriend' || data.gender_mode === 'boyfriend') {
+          setCurrentGenderMode(data.gender_mode);
+        }
       }
     } catch (e) {}
   }, []);
@@ -3951,7 +4347,8 @@ const App = () => {
   }, [mode, backendUrl, fetchBackendState, fetchBackendProviders, loadChatHistory, fetchProfile]);
   useEffect(() => {
     if (messages.length === 0) {
-      const welcome = currentGenderMode === 'girlfriend' ? companionGreeting || 'Heyy 👀 bas chill kar rahi thi, tum kya kar rahe ho? 💕' : companionGreeting || 'Heyy, just finished coffee—kaisa chal raha hai din?';
+      const hasCustomBfGreeting = companionGreeting && !/miss kar rahi thi|chill kar rahi/i.test(companionGreeting);
+      const welcome = currentGenderMode === 'girlfriend' ? companionGreeting || 'Heyy! Kahan gayab the aaj? Miss kar rahi thi tumhe 👀' : hasCustomBfGreeting ? companionGreeting : 'Heyy! Just finished coffee—kaisa chal raha hai din? ☕';
       setMessages([{
         id: 'welcome-msg',
         role: 'ai',
@@ -3982,7 +4379,7 @@ const App = () => {
   }, [inputValue]);
   const speakText = useCallback((text, forceSpeak = false) => {
     if (!ttsEnabled && !forceSpeak) return;
-    const clean = (text || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/\[Thinking:[\s\S]*?\]\s*/g, '').replace(/\s+/g, ' ').trim();
+    const clean = (text || '').replace(/\[Thinking:[\s\S]*?\]\s*/g, '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/[*_`~#]/g, '').replace(/\(\+\d+\s*affection\)/gi, '').replace(/\s+/g, ' ').trim();
     if (!clean) return;
     const fallbackSysSpeak = () => {
       try {
@@ -3994,21 +4391,29 @@ const App = () => {
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(clean);
-        utter.pitch = 1.15;
+        utter.lang = isHinglishTextClient(clean) ? 'hi-IN' : 'en-IN';
+        utter.pitch = currentGenderMode === 'boyfriend' ? 0.94 : 1.12;
         utter.rate = 1.02;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
     };
     if (window.LocalTinyTTS && window.LocalTinyTTS.isLoaded()) {
+      let fellBack = false;
+      const triggerOnce = () => {
+        if (!fellBack) {
+          fellBack = true;
+          fallbackSysSpeak();
+        }
+      };
       window.LocalTinyTTS.speak(clean, {
-        onError: fallbackSysSpeak
+        onError: triggerOnce
       }).then(ok => {
-        if (!ok) fallbackSysSpeak();
+        if (!ok) triggerOnce();
       });
       return;
     }
     fallbackSysSpeak();
-  }, [ttsEnabled]);
+  }, [ttsEnabled, currentGenderMode]);
   const spokenTurnRef = useRef(false);
   const simulateTypewriter = useCallback((text, msgId) => {
     let idx = 0;
@@ -4058,14 +4463,21 @@ const App = () => {
   }, [apiProvider, pollinationsModel, groqModel, openrouterModel, opencodeZenModel, groqKey, openrouterKey, opencodeZenKey]);
   const computeLocalResponse = useCallback(text => {
     const intent = detectLocalIntent(text);
+    const modKey = resolveClientModKey(currentMod);
     const genderPools = LOCAL_RESPONSES[currentGenderMode] || LOCAL_RESPONSES.girlfriend;
-    let pool = genderPools[intent] || genderPools.default;
-    if (currentMod !== 'friendly' && genderPools[currentMod]) {
-      pool = genderPools[currentMod][intent] || genderPools[currentMod].default || pool;
+    let rawPool = genderPools[intent] || genderPools.default;
+    if (modKey !== 'friendly' && genderPools[modKey]) {
+      rawPool = genderPools[modKey][intent] || genderPools[modKey].default || rawPool;
+    }
+    let pool = rawPool;
+    if (rawPool && !Array.isArray(rawPool) && typeof rawPool === 'object') {
+      const reg = isHinglishTextClient(text) ? 'hi' : 'en';
+      pool = rawPool[reg] || rawPool.en || rawPool.hi || ['Heyy, batao kya chal raha hai?'];
     }
     const chosen = pool[Math.floor(Math.random() * pool.length)];
+    const cleanName = userName && !/^(user|none|null)$/i.test(userName.trim()) ? userName.trim() : modKey === 'dere' || modKey === 'yandere' ? 'jaan' : 'babe';
     return {
-      response: chosen.replace(/\{name\}/g, userName || 'babe'),
+      response: chosen.replace(/\{name\}/g, cleanName),
       intent
     };
   }, [currentGenderMode, currentMod, userName]);
@@ -4098,7 +4510,8 @@ const App = () => {
       };
     });
   }, []);
-  const callDirectCloudProvider = useCallback(async (userText, historySnapshot) => {
+  const callDirectCloudProvider = useCallback(async (userText, historySnapshot, callOpts = {}) => {
+    const forceNoThink = !!callOpts.isCall;
     const cfg = getActiveProviderConfig();
     if (cfg.requiresKey && !cfg.apiKey) throw new Error(`${cfg.name} API key not configured`);
     const headers = {
@@ -4113,19 +4526,22 @@ const App = () => {
       role: m.role === 'user' ? 'user' : 'assistant',
       content: m.text
     }));
-    const anchors = recentMsgs.length < 6 ? getDirectFewShotMessages(currentGenderMode) : [];
-    const isReasoningModel = /gpt-oss|reasoning|big-pickle|r1/i.test(cfg.model || '');
+    const anchors = recentMsgs.length < 6 ? getDirectFewShotMessages(currentGenderMode, currentMod) : [];
+    const isReasoningModel = /gpt-oss|qwen|reasoning|big-pickle|r1/i.test(cfg.model || '');
     const promptCtx = {
       companionName,
       companionBio,
       currentMod,
       currentGenderMode,
       responseStyle,
+      moodLabel: MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label || 'Cozy',
+      affection: localState.affection,
       memories,
       ferResult,
       userName,
       userBio
     };
+    const effectiveThinking = forceNoThink ? false : thinkingMode;
     const runRequest = async sysPrompt => {
       const payload = {
         model: cfg.model,
@@ -4136,10 +4552,10 @@ const App = () => {
           role: 'user',
           content: userText
         }],
-        temperature: thinkingMode ? 0.7 : 0.85,
-        max_tokens: thinkingMode ? 1200 : isReasoningModel ? 450 : 150
+        temperature: effectiveThinking ? 0.7 : 0.85,
+        max_tokens: effectiveThinking ? 1200 : isReasoningModel ? 520 : 160
       };
-      if (thinkingMode && (cfg.id === 'openrouter' || cfg.id === 'opencode_zen')) payload.reasoning = {
+      if (effectiveThinking && (cfg.id === 'openrouter' || cfg.id === 'opencode_zen')) payload.reasoning = {
         enabled: true
       };
       const res = await fetch(cfg.url, {
@@ -4150,10 +4566,16 @@ const App = () => {
       if (!res.ok) throw new Error(`${cfg.name} HTTP ${res.status}`);
       const data = await res.json();
       const msg = data?.choices?.[0]?.message || {};
-      const content = (msg.content || '').trim();
-      const reasoning = (msg.reasoning || msg.reasoning_content || '').trim();
-      if (thinkingMode && reasoning && content) return `[Thinking: ${reasoning}]\n\n${content}`;
-      return content || reasoning || '';
+      let content = (msg.content || '').trim();
+      let reasoning = (msg.reasoning || msg.reasoning_content || '').trim();
+      const inlineThink = content.match(/<think>([\s\S]*?)<\/think>/i);
+      if (inlineThink) {
+        if (!reasoning) reasoning = inlineThink[1].trim();
+        content = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      }
+      content = content.replace(/<think>[\s\S]*$/gi, '').trim();
+      if (effectiveThinking && reasoning && content) return `[Thinking: ${reasoning}]\n\n${content}`;
+      return content;
     };
     let rawReply = await runRequest(buildDirectSystemPrompt(promptCtx));
     const guard = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
@@ -4161,14 +4583,14 @@ const App = () => {
       const genderHint = currentGenderMode === 'girlfriend' ? "Use strictly FEMININE Hindi verbs (karti/rehti/rahi, NEVER karta/rehta/raha)." : "Use strictly MASCULINE Hindi verbs (karta/rehta/raha, NEVER karti/rehti/rahi).";
       rawReply = await runRequest(buildDirectSystemPrompt({
         ...promptCtx,
-        rewriteFeedback: `Your draft was too long or formal ("${rawReply.slice(0, 140)}"). Rewrite in MAX 1-2 short WhatsApp sentences (under 25 words total), sharing just 1 casual detail, using 'tum'. ${genderHint}`
+        rewriteFeedback: `Your draft failed persona check ("${rawReply.slice(0, 120)}"). Rewrite in MAX 1-2 short WhatsApp sentences matching partner language, using 'tum'. ${genderHint} Zero anime/AI tone.`
       }));
       const guard2 = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
-      if (!guard2.needsRewrite) return guard2.clean;
-      return currentGenderMode === 'girlfriend' ? 'Arre kya batau 😂 Sketching karti hoon aur abhi tumhari hoodie pehn ke chill kar rahi hoon 💕 Tum kya kar rahe ho?' : 'Haha coffee addict hoon aur studio me beats banata hoon 😏 Tum batao, din kaisa gaya?';
+      if (!guard2.needsRewrite && guard2.clean) return guard2.clean;
+      return computeLocalResponse(userText).response;
     }
     return guard.clean;
-  }, [getActiveProviderConfig, currentGenderMode, companionName, companionBio, currentMod, responseStyle, memories, ferResult, userName, userBio, thinkingMode]);
+  }, [getActiveProviderConfig, currentGenderMode, companionName, companionBio, currentMod, responseStyle, moodVal, localState.affection, memories, ferResult, userName, userBio, thinkingMode, computeLocalResponse]);
   const callTinyLocalAI = useCallback(async (userText, historySnapshot) => {
     if (!window.LocalTinyAI) throw new Error('Tiny AI engine not available');
     const sys = buildDirectSystemPrompt({
@@ -4177,6 +4599,8 @@ const App = () => {
       currentMod,
       currentGenderMode,
       responseStyle,
+      moodLabel: MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label || 'Cozy',
+      affection: localState.affection,
       memories: memories.slice(-3),
       ferResult,
       userName,
@@ -4194,15 +4618,14 @@ const App = () => {
       content: userText
     }], {
       nPredict: 72,
-      temperature: 0.72
+      temperature: 0.72,
+      companionName,
+      genderMode: currentGenderMode
     });
     const guard = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
     if (!guard.needsRewrite && guard.clean) return guard.clean;
-    if (guard.clean && guard.clean.length >= 4 && !/as an ai|ai companion|operating system/i.test(guard.clean)) {
-      return guard.clean;
-    }
     return computeLocalResponse(userText).response;
-  }, [companionName, companionBio, currentMod, currentGenderMode, responseStyle, memories, ferResult, userName, userBio, computeLocalResponse]);
+  }, [companionName, companionBio, currentMod, currentGenderMode, responseStyle, moodVal, localState.affection, memories, ferResult, userName, userBio, computeLocalResponse]);
   const generateCallReply = useCallback(async spokenText => {
     const callCue = `[Phone call: reply in 1 super short natural spoken sentence, under 15 words, zero emojis] ${spokenText}`;
     if (mode === 'backend') {
@@ -4214,13 +4637,15 @@ const App = () => {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            message: callCue,
+            message: spokenText,
             mod: currentMod,
             gender_mode: currentGenderMode,
-            use_groq: apiProvider === 'groq',
             api_provider: apiProvider,
             model: cfg.model,
             thinking_mode: false,
+            is_voice_call: true,
+            response_style: responseStyle,
+            mood_state: MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label || 'Cozy',
             user_name: userName || 'User'
           })
         });
@@ -4233,16 +4658,18 @@ const App = () => {
     }
     if (mode === 'tiny_local') {
       try {
-        return await callTinyLocalAI(spokenText, messages);
+        return await callTinyLocalAI(callCue, messages);
       } catch (e) {}
     }
     if (mode === 'direct' || mode === 'backend') {
       try {
-        return await callDirectCloudProvider(callCue, messages);
+        return await callDirectCloudProvider(callCue, messages, {
+          isCall: true
+        });
       } catch (e) {}
     }
     return computeLocalResponse(spokenText).response;
-  }, [mode, backendUrl, currentMod, currentGenderMode, apiProvider, userName, getActiveProviderConfig, fetchBackendState, callTinyLocalAI, callDirectCloudProvider, messages, computeLocalResponse]);
+  }, [mode, backendUrl, currentMod, currentGenderMode, apiProvider, responseStyle, moodVal, userName, getActiveProviderConfig, fetchBackendState, callTinyLocalAI, callDirectCloudProvider, messages, computeLocalResponse]);
   const callSession = useCallSession({
     companionName,
     currentGenderMode,
@@ -4261,8 +4688,10 @@ const App = () => {
         type: 'text',
         timestamp: new Date()
       }]);
-      updateLocalMetrics(detectLocalIntent(heard));
-    }, [updateLocalMetrics]),
+      if (mode !== 'backend') {
+        updateLocalMetrics(detectLocalIntent(heard));
+      }
+    }, [mode, updateLocalMetrics]),
     onCallSummary: useCallback(summaryText => {
       showToast(summaryText);
     }, [showToast])
@@ -4427,10 +4856,11 @@ const App = () => {
               message: text,
               mod: currentMod,
               gender_mode: currentGenderMode,
-              use_groq: apiProvider === 'groq',
               api_provider: apiProvider,
               model: cfg.model,
               thinking_mode: thinkingMode,
+              response_style: responseStyle,
+              mood_state: MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label || 'Cozy',
               user_name: userName || 'User',
               face_emotion: ferResult ? {
                 emotion: ferResult.emotion,
@@ -4814,6 +5244,10 @@ const App = () => {
           'Content-Type': 'application/json'
         };
         if (key) headers.Authorization = `Bearer ${key}`;
+        if (def.id === 'openrouter') {
+          headers['HTTP-Referer'] = window.location.origin || 'https://sofia.app';
+          headers['X-Title'] = companionName || 'Sofia';
+        }
         const res = await fetch(def.url, {
           method: 'POST',
           headers,
@@ -4951,6 +5385,8 @@ const App = () => {
   }, [tempUserName, tempUserBio, tempCompanionName, tempCompanionBio, tempCompanionAvatar, mode, backendUrl, showToast]);
   const handleReset = useCallback(async () => {
     if (!window.confirm('Reset conversation and bond progress?')) return;
+    Object.values(typingIntervals.current).forEach(id => clearInterval(id));
+    typingIntervals.current = {};
     voiceTimersRef.current.forEach(id => clearTimeout(id));
     voiceTimersRef.current = [];
     if (mode === 'backend') {
@@ -4970,11 +5406,20 @@ const App = () => {
     };
     seenAchievementsRef.current = new Set();
     setLocalState(blank);
+    setFerResult(null);
+    setFerPreviewUrl('');
+    const defaultMems = ['Masala chai', 'Late-night drives'];
+    setMemories(defaultMems);
+    localStorage.setItem('userMemories', JSON.stringify(defaultMems));
     setMessages([]);
     localStorage.removeItem('localChatHistory');
     localStorage.setItem('localState', JSON.stringify(blank));
+    if (mode === 'backend') {
+      fetchProfile(backendUrl);
+      fetchBackendState(backendUrl);
+    }
     showToast('Conversation reset');
-  }, [mode, backendUrl, showToast]);
+  }, [mode, backendUrl, showToast, fetchProfile, fetchBackendState]);
   const intimacyInfo = useMemo(() => {
     const pts = localState.affection || 0;
     if (pts < 150) return {
@@ -5031,9 +5476,35 @@ const App = () => {
     companionName: companionName,
     companionBio: companionBio,
     currentGenderMode: currentGenderMode,
-    onChangeGender: setCurrentGenderMode,
+    onChangeGender: g => {
+      setCurrentGenderMode(g);
+      if (mode === 'backend') {
+        fetch(`${backendUrl}/settings`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            gender_mode: g
+          })
+        }).catch(() => {});
+      }
+    },
     currentMod: currentMod,
-    onChangeMod: setCurrentMod,
+    onChangeMod: m => {
+      setCurrentMod(m);
+      if (mode === 'backend') {
+        fetch(`${backendUrl}/settings`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            mod: m
+          })
+        }).catch(() => {});
+      }
+    },
     moodVal: moodVal,
     onChangeMood: setMoodVal,
     ferResult: ferResult,
@@ -5080,7 +5551,7 @@ const App = () => {
     companionAvatar: companionAvatar,
     companionName: companionName,
     currentMod: currentMod,
-    providerName: mode === 'tiny_local' ? tinyAiStatus?.name || 'Tiny AI' : activeProviderCfg.name,
+    providerName: mode === 'tiny_local' ? tinyAiStatus?.name || 'Tiny AI' : mode === 'local' ? 'Offline Rules' : activeProviderCfg.name,
     isTyping: isTyping,
     ferResult: ferResult,
     moodLabel: MOOD_STATES[moodVal].label,
@@ -5113,7 +5584,7 @@ const App = () => {
       onOpenLightbox: setActiveLightboxImage
     });
   }), messages.length <= 1 && React.createElement(QuickStarters, {
-    providerName: activeProviderCfg.name,
+    providerName: mode === 'tiny_local' ? tinyAiStatus?.name || 'Tiny AI' : mode === 'local' ? 'Offline Rules' : activeProviderCfg.name,
     onSelect: handleSendMessage
   }), isTyping && React.createElement("div", {
     className: "flex gap-2.5 items-center mt-2"

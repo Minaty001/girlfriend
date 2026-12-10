@@ -298,7 +298,8 @@
     } catch (chatErr) {
       // Base tiny models without a chat template (e.g. stories15M) fall back cleanly
       const lastUser = [...chatMessages].reverse().find((m) => m.role === 'user')?.content || 'Hey!';
-      const rawPrompt = `${lastUser}\nSofia: `;
+      const speakerLabel = options.companionName || (options.genderMode === 'boyfriend' ? 'Leo' : 'Sofia');
+      const rawPrompt = `${lastUser}\n${speakerLabel}: `;
       const text = await _wllama.createCompletion(rawPrompt, {
         nPredict: 48,
         sampling,

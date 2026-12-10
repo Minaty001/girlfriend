@@ -84,16 +84,16 @@ const App = () => {
       const saved = localStorage.getItem('userMemories');
       if (saved) return JSON.parse(saved);
     } catch (e) {}
-    return ['Loves iced matcha', 'Steals oversized hoodies'];
+    return ['Masala chai', 'Late-night drives'];
   });
   const [responseStyle, setResponseStyle] = useState(() => localStorage.getItem('responseStyle') || 'cozy');
   const [ttsEnabled, setTtsEnabled] = useState(() => localStorage.getItem('ttsEnabled') === 'true');
 
-  // Profile State (Sofia default + one-time migration from legacy default)
+  // Profile State
   const [userName, setUserName] = useState(() => localStorage.getItem('userName') || '');
   const [userBio, setUserBio] = useState(() => localStorage.getItem('userBio') || '');
   const [companionName, setCompanionName] = useState(() => localStorage.getItem('companionName') || 'Sofia');
-  const [companionBio, setCompanionBio] = useState(() => localStorage.getItem('companionBio') || '22 · Design student, iced matcha & momos addict');
+  const [companionBio, setCompanionBio] = useState(() => localStorage.getItem('companionBio') || '22 · Design student, masala chai & late-night banter ✨');
   const [companionGreeting, setCompanionGreeting] = useState(() => localStorage.getItem('companionGreeting') || '');
   const [companionAvatar, setCompanionAvatar] = useState(() => localStorage.getItem('companionAvatar') || 'sofia_avatar.jpg');
 
@@ -271,7 +271,10 @@ const App = () => {
           messagesCount: data.messages_count,
           achievements: data.achievements || [],
         });
-        if (data.mod) setCurrentMod(data.mod);
+        if (data.mod) setCurrentMod(resolveClientModKey(data.mod));
+        if (data.gender_mode === 'girlfriend' || data.gender_mode === 'boyfriend') {
+          setCurrentGenderMode(data.gender_mode);
+        }
       }
     } catch (e) {}
   }, []);
@@ -347,9 +350,10 @@ const App = () => {
 
   useEffect(() => {
     if (messages.length === 0) {
+      const hasCustomBfGreeting = companionGreeting && !/miss kar rahi thi|chill kar rahi/i.test(companionGreeting);
       const welcome = currentGenderMode === 'girlfriend'
-        ? (companionGreeting || 'Heyy 👀 bas chill kar rahi thi, tum kya kar rahe ho? 💕')
-        : (companionGreeting || 'Heyy, just finished coffee—kaisa chal raha hai din?');
+        ? (companionGreeting || 'Heyy! Kahan gayab the aaj? Miss kar rahi thi tumhe 👀')
+        : (hasCustomBfGreeting ? companionGreeting : 'Heyy! Just finished coffee—kaisa chal raha hai din? ☕');
       setMessages([{ id: 'welcome-msg', role: 'ai', text: welcome, type: 'text', timestamp: new Date() }]);
     }
   }, [currentGenderMode, messages.length, companionGreeting]);
@@ -377,8 +381,12 @@ const App = () => {
   const speakText = useCallback((text, forceSpeak = false) => {
     if (!ttsEnabled && !forceSpeak) return;
     const clean = (text || '')
-      .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
       .replace(/\[Thinking:[\s\S]*?\]\s*/g, '')
+      .replace(/<think>[\s\S]*?<\/think>/gi, '')
+      .replace(/<think>[\s\S]*$/gi, '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+      .replace(/[*_`~#]/g, '')
+      .replace(/\(\+\d+\s*affection\)/gi, '')
       .replace(/\s+/g, ' ')
       .trim();
     if (!clean) return;
@@ -392,19 +400,22 @@ const App = () => {
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(clean);
-        utter.pitch = 1.15;
+        utter.lang = isHinglishTextClient(clean) ? 'hi-IN' : 'en-IN';
+        utter.pitch = currentGenderMode === 'boyfriend' ? 0.94 : 1.12;
         utter.rate = 1.02;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
     };
     if (window.LocalTinyTTS && window.LocalTinyTTS.isLoaded()) {
-      window.LocalTinyTTS.speak(clean, { onError: fallbackSysSpeak }).then((ok) => {
-        if (!ok) fallbackSysSpeak();
+      let fellBack = false;
+      const triggerOnce = () => { if (!fellBack) { fellBack = true; fallbackSysSpeak(); } };
+      window.LocalTinyTTS.speak(clean, { onError: triggerOnce }).then((ok) => {
+        if (!ok) triggerOnce();
       });
       return;
     }
     fallbackSysSpeak();
-  }, [ttsEnabled]);
+  }, [ttsEnabled, currentGenderMode]);
 
   const spokenTurnRef = useRef(false);
 
@@ -446,13 +457,22 @@ const App = () => {
 
   const computeLocalResponse = useCallback((text) => {
     const intent = detectLocalIntent(text);
+    const modKey = resolveClientModKey(currentMod);
     const genderPools = LOCAL_RESPONSES[currentGenderMode] || LOCAL_RESPONSES.girlfriend;
-    let pool = genderPools[intent] || genderPools.default;
-    if (currentMod !== 'friendly' && genderPools[currentMod]) {
-      pool = genderPools[currentMod][intent] || genderPools[currentMod].default || pool;
+    let rawPool = genderPools[intent] || genderPools.default;
+    if (modKey !== 'friendly' && genderPools[modKey]) {
+      rawPool = genderPools[modKey][intent] || genderPools[modKey].default || rawPool;
+    }
+    let pool = rawPool;
+    if (rawPool && !Array.isArray(rawPool) && typeof rawPool === 'object') {
+      const reg = isHinglishTextClient(text) ? 'hi' : 'en';
+      pool = rawPool[reg] || rawPool.en || rawPool.hi || ['Heyy, batao kya chal raha hai?'];
     }
     const chosen = pool[Math.floor(Math.random() * pool.length)];
-    return { response: chosen.replace(/\{name\}/g, userName || 'babe'), intent };
+    const cleanName = userName && !/^(user|none|null)$/i.test(userName.trim())
+      ? userName.trim()
+      : (modKey === 'dere' || modKey === 'yandere' ? 'jaan' : 'babe');
+    return { response: chosen.replace(/\{name\}/g, cleanName), intent };
   }, [currentGenderMode, currentMod, userName]);
 
   const updateLocalMetrics = useCallback((intent, bonusAff = 0) => {
@@ -481,7 +501,8 @@ const App = () => {
     });
   }, []);
 
-  const callDirectCloudProvider = useCallback(async (userText, historySnapshot) => {
+  const callDirectCloudProvider = useCallback(async (userText, historySnapshot, callOpts = {}) => {
+    const forceNoThink = !!callOpts.isCall;
     const cfg = getActiveProviderConfig();
     if (cfg.requiresKey && !cfg.apiKey) throw new Error(`${cfg.name} API key not configured`);
 
@@ -496,27 +517,46 @@ const App = () => {
       .filter((m) => m.type === 'text' && m.text)
       .slice(-16)
       .map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }));
-    const anchors = recentMsgs.length < 6 ? getDirectFewShotMessages(currentGenderMode) : [];
-    const isReasoningModel = /gpt-oss|reasoning|big-pickle|r1/i.test(cfg.model || '');
+    const anchors = recentMsgs.length < 6 ? getDirectFewShotMessages(currentGenderMode, currentMod) : [];
+    const isReasoningModel = /gpt-oss|qwen|reasoning|big-pickle|r1/i.test(cfg.model || '');
 
-    const promptCtx = { companionName, companionBio, currentMod, currentGenderMode, responseStyle, memories, ferResult, userName, userBio };
+    const promptCtx = {
+      companionName,
+      companionBio,
+      currentMod,
+      currentGenderMode,
+      responseStyle,
+      moodLabel: (MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label) || 'Cozy',
+      affection: localState.affection,
+      memories,
+      ferResult,
+      userName,
+      userBio,
+    };
 
+    const effectiveThinking = forceNoThink ? false : thinkingMode;
     const runRequest = async (sysPrompt) => {
       const payload = {
         model: cfg.model,
         messages: [{ role: 'system', content: sysPrompt }, ...anchors, ...recentMsgs, { role: 'user', content: userText }],
-        temperature: thinkingMode ? 0.7 : 0.85,
-        max_tokens: thinkingMode ? 1200 : (isReasoningModel ? 450 : 150),
+        temperature: effectiveThinking ? 0.7 : 0.85,
+        max_tokens: effectiveThinking ? 1200 : (isReasoningModel ? 520 : 160),
       };
-      if (thinkingMode && (cfg.id === 'openrouter' || cfg.id === 'opencode_zen')) payload.reasoning = { enabled: true };
+      if (effectiveThinking && (cfg.id === 'openrouter' || cfg.id === 'opencode_zen')) payload.reasoning = { enabled: true };
       const res = await fetch(cfg.url, { method: 'POST', headers, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error(`${cfg.name} HTTP ${res.status}`);
       const data = await res.json();
       const msg = data?.choices?.[0]?.message || {};
-      const content = (msg.content || '').trim();
-      const reasoning = (msg.reasoning || msg.reasoning_content || '').trim();
-      if (thinkingMode && reasoning && content) return `[Thinking: ${reasoning}]\n\n${content}`;
-      return content || reasoning || '';
+      let content = (msg.content || '').trim();
+      let reasoning = (msg.reasoning || msg.reasoning_content || '').trim();
+      const inlineThink = content.match(/<think>([\s\S]*?)<\/think>/i);
+      if (inlineThink) {
+        if (!reasoning) reasoning = inlineThink[1].trim();
+        content = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      }
+      content = content.replace(/<think>[\s\S]*$/gi, '').trim();
+      if (effectiveThinking && reasoning && content) return `[Thinking: ${reasoning}]\n\n${content}`;
+      return content;
     };
 
     let rawReply = await runRequest(buildDirectSystemPrompt(promptCtx));
@@ -528,17 +568,15 @@ const App = () => {
       rawReply = await runRequest(
         buildDirectSystemPrompt({
           ...promptCtx,
-          rewriteFeedback: `Your draft was too long or formal ("${rawReply.slice(0, 140)}"). Rewrite in MAX 1-2 short WhatsApp sentences (under 25 words total), sharing just 1 casual detail, using 'tum'. ${genderHint}`,
+          rewriteFeedback: `Your draft failed persona check ("${rawReply.slice(0, 120)}"). Rewrite in MAX 1-2 short WhatsApp sentences matching partner language, using 'tum'. ${genderHint} Zero anime/AI tone.`,
         })
       );
       const guard2 = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
-      if (!guard2.needsRewrite) return guard2.clean;
-      return currentGenderMode === 'girlfriend'
-        ? 'Arre kya batau 😂 Sketching karti hoon aur abhi tumhari hoodie pehn ke chill kar rahi hoon 💕 Tum kya kar rahe ho?'
-        : 'Haha coffee addict hoon aur studio me beats banata hoon 😏 Tum batao, din kaisa gaya?';
+      if (!guard2.needsRewrite && guard2.clean) return guard2.clean;
+      return computeLocalResponse(userText).response;
     }
     return guard.clean;
-  }, [getActiveProviderConfig, currentGenderMode, companionName, companionBio, currentMod, responseStyle, memories, ferResult, userName, userBio, thinkingMode]);
+  }, [getActiveProviderConfig, currentGenderMode, companionName, companionBio, currentMod, responseStyle, moodVal, localState.affection, memories, ferResult, userName, userBio, thinkingMode, computeLocalResponse]);
 
   const callTinyLocalAI = useCallback(async (userText, historySnapshot) => {
     if (!window.LocalTinyAI) throw new Error('Tiny AI engine not available');
@@ -548,6 +586,8 @@ const App = () => {
       currentMod,
       currentGenderMode,
       responseStyle,
+      moodLabel: (MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label) || 'Cozy',
+      affection: localState.affection,
       memories: memories.slice(-3),
       ferResult,
       userName,
@@ -559,15 +599,12 @@ const App = () => {
       .map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }));
     const rawReply = await window.LocalTinyAI.generateReply(
       [{ role: 'system', content: sys }, ...recentMsgs, { role: 'user', content: userText }],
-      { nPredict: 72, temperature: 0.72 }
+      { nPredict: 72, temperature: 0.72, companionName, genderMode: currentGenderMode }
     );
     const guard = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
     if (!guard.needsRewrite && guard.clean) return guard.clean;
-    if (guard.clean && guard.clean.length >= 4 && !/as an ai|ai companion|operating system/i.test(guard.clean)) {
-      return guard.clean;
-    }
     return computeLocalResponse(userText).response;
-  }, [companionName, companionBio, currentMod, currentGenderMode, responseStyle, memories, ferResult, userName, userBio, computeLocalResponse]);
+  }, [companionName, companionBio, currentMod, currentGenderMode, responseStyle, moodVal, localState.affection, memories, ferResult, userName, userBio, computeLocalResponse]);
 
   const generateCallReply = useCallback(async (spokenText) => {
     const callCue = `[Phone call: reply in 1 super short natural spoken sentence, under 15 words, zero emojis] ${spokenText}`;
@@ -578,13 +615,15 @@ const App = () => {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            message: callCue,
+            message: spokenText,
             mod: currentMod,
             gender_mode: currentGenderMode,
-            use_groq: apiProvider === 'groq',
             api_provider: apiProvider,
             model: cfg.model,
             thinking_mode: false,
+            is_voice_call: true,
+            response_style: responseStyle,
+            mood_state: (MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label) || 'Cozy',
             user_name: userName || 'User',
           }),
         });
@@ -597,16 +636,16 @@ const App = () => {
     }
     if (mode === 'tiny_local') {
       try {
-        return await callTinyLocalAI(spokenText, messages);
+        return await callTinyLocalAI(callCue, messages);
       } catch (e) {}
     }
     if (mode === 'direct' || mode === 'backend') {
       try {
-        return await callDirectCloudProvider(callCue, messages);
+        return await callDirectCloudProvider(callCue, messages, { isCall: true });
       } catch (e) {}
     }
     return computeLocalResponse(spokenText).response;
-  }, [mode, backendUrl, currentMod, currentGenderMode, apiProvider, userName, getActiveProviderConfig, fetchBackendState, callTinyLocalAI, callDirectCloudProvider, messages, computeLocalResponse]);
+  }, [mode, backendUrl, currentMod, currentGenderMode, apiProvider, responseStyle, moodVal, userName, getActiveProviderConfig, fetchBackendState, callTinyLocalAI, callDirectCloudProvider, messages, computeLocalResponse]);
 
   const callSession = useCallSession({
     companionName,
@@ -618,8 +657,10 @@ const App = () => {
         { id: `cu-${Date.now()}`, role: 'user', text: heard, type: 'text', timestamp: new Date() },
         { id: `ca-${Date.now() + 1}`, role: 'ai', text: reply, type: 'text', timestamp: new Date() },
       ]);
-      updateLocalMetrics(detectLocalIntent(heard));
-    }, [updateLocalMetrics]),
+      if (mode !== 'backend') {
+        updateLocalMetrics(detectLocalIntent(heard));
+      }
+    }, [mode, updateLocalMetrics]),
     onCallSummary: useCallback((summaryText) => {
       showToast(summaryText);
     }, [showToast]),
@@ -776,10 +817,11 @@ const App = () => {
               message: text,
               mod: currentMod,
               gender_mode: currentGenderMode,
-              use_groq: apiProvider === 'groq',
               api_provider: apiProvider,
               model: cfg.model,
               thinking_mode: thinkingMode,
+              response_style: responseStyle,
+              mood_state: (MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label) || 'Cozy',
               user_name: userName || 'User',
               face_emotion: ferResult ? { emotion: ferResult.emotion, confidence: ferResult.confidence } : null,
             }),
@@ -1096,6 +1138,10 @@ const App = () => {
       } else {
         const headers = { 'Content-Type': 'application/json' };
         if (key) headers.Authorization = `Bearer ${key}`;
+        if (def.id === 'openrouter') {
+          headers['HTTP-Referer'] = window.location.origin || 'https://sofia.app';
+          headers['X-Title'] = companionName || 'Sofia';
+        }
         const res = await fetch(def.url, {
           method: 'POST',
           headers,
@@ -1215,6 +1261,8 @@ const App = () => {
 
   const handleReset = useCallback(async () => {
     if (!window.confirm('Reset conversation and bond progress?')) return;
+    Object.values(typingIntervals.current).forEach((id) => clearInterval(id));
+    typingIntervals.current = {};
     voiceTimersRef.current.forEach((id) => clearTimeout(id));
     voiceTimersRef.current = [];
     if (mode === 'backend') {
@@ -1223,11 +1271,20 @@ const App = () => {
     const blank = { affection: 0, level: 1, xp: 0, streak: 1, messagesCount: 0, achievements: [] };
     seenAchievementsRef.current = new Set();
     setLocalState(blank);
+    setFerResult(null);
+    setFerPreviewUrl('');
+    const defaultMems = ['Masala chai', 'Late-night drives'];
+    setMemories(defaultMems);
+    localStorage.setItem('userMemories', JSON.stringify(defaultMems));
     setMessages([]);
     localStorage.removeItem('localChatHistory');
     localStorage.setItem('localState', JSON.stringify(blank));
+    if (mode === 'backend') {
+      fetchProfile(backendUrl);
+      fetchBackendState(backendUrl);
+    }
     showToast('Conversation reset');
-  }, [mode, backendUrl, showToast]);
+  }, [mode, backendUrl, showToast, fetchProfile, fetchBackendState]);
 
   const intimacyInfo = useMemo(() => {
     const pts = localState.affection || 0;
@@ -1269,9 +1326,27 @@ const App = () => {
         companionName={companionName}
         companionBio={companionBio}
         currentGenderMode={currentGenderMode}
-        onChangeGender={setCurrentGenderMode}
+        onChangeGender={(g) => {
+          setCurrentGenderMode(g);
+          if (mode === 'backend') {
+            fetch(`${backendUrl}/settings`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ gender_mode: g }),
+            }).catch(() => {});
+          }
+        }}
         currentMod={currentMod}
-        onChangeMod={setCurrentMod}
+        onChangeMod={(m) => {
+          setCurrentMod(m);
+          if (mode === 'backend') {
+            fetch(`${backendUrl}/settings`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ mod: m }),
+            }).catch(() => {});
+          }
+        }}
         moodVal={moodVal}
         onChangeMood={setMoodVal}
         ferResult={ferResult}
@@ -1304,7 +1379,7 @@ const App = () => {
           companionAvatar={companionAvatar}
           companionName={companionName}
           currentMod={currentMod}
-          providerName={mode === 'tiny_local' ? (tinyAiStatus?.name || 'Tiny AI') : activeProviderCfg.name}
+          providerName={mode === 'tiny_local' ? (tinyAiStatus?.name || 'Tiny AI') : mode === 'local' ? 'Offline Rules' : activeProviderCfg.name}
           isTyping={isTyping}
           ferResult={ferResult}
           moodLabel={MOOD_STATES[moodVal].label}
@@ -1342,7 +1417,7 @@ const App = () => {
               );
             })}
 
-            {messages.length <= 1 && <QuickStarters providerName={activeProviderCfg.name} onSelect={handleSendMessage} />}
+            {messages.length <= 1 && <QuickStarters providerName={mode === 'tiny_local' ? (tinyAiStatus?.name || 'Tiny AI') : mode === 'local' ? 'Offline Rules' : activeProviderCfg.name} onSelect={handleSendMessage} />}
 
             {isTyping && (
               <div className="flex gap-2.5 items-center mt-2">

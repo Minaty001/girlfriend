@@ -123,9 +123,11 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (url != null && !url.startsWith(APP_ORIGIN)) {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                    startActivity(intent);
+                if (url != null && !url.equals(APP_ORIGIN) && !url.startsWith(APP_ORIGIN + "/")) {
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                        startActivity(intent);
+                    } catch (Exception ignored) {}
                     return true;
                 }
                 return false;

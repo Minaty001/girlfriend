@@ -26,7 +26,7 @@ function startUnifiedSpeechCapture({
   let webRec = null;
   let pulseTimer = null;
 
-  const stop = () => {
+  const stop = (keepPermCallback = false) => {
     if (stopped) return;
     stopped = true;
     if (pulseTimer) {
@@ -44,6 +44,7 @@ function startUnifiedSpeechCapture({
     if (window.__onNativeSpeechPartial) window.__onNativeSpeechPartial = null;
     if (window.__onNativeSpeechResult) window.__onNativeSpeechResult = null;
     if (window.__onNativeSpeechError) window.__onNativeSpeechError = null;
+    if (!keepPermCallback && window.__onNativeAudioPermission) window.__onNativeAudioPermission = null;
     if (webRec) {
       try {
         webRec.onresult = null;
@@ -97,7 +98,7 @@ function startUnifiedSpeechCapture({
         if (onState) onState('listening');
         return stop;
       }
-      stop();
+      stop(nativeStatus === 'permission_needed');
       if (nativeStatus === 'permission_needed') {
         if (onError) onError('permission-denied', 9);
         return () => {};
@@ -190,21 +191,19 @@ const useChatDictation = ({ speechLang = 'en-IN', onFinalTranscript, onErrorToas
     setIsListening(false);
   }, []);
 
-  const toggleDictation = useCallback(() => {
-    if (isListening) {
-      const buffered = partialRef.current.trim();
-      stopDictation();
-      setPartialText('');
-      if (buffered && onFinalTranscript) {
-        onFinalTranscript(buffered);
-      }
-      return;
-    }
-
+  const beginDictation = useCallback(() => {
     setPartialText('');
     setIsListening(true);
     stopCaptureRef.current = startUnifiedSpeechCapture({
       lang: speechLang,
+      onPermission: (granted) => {
+        if (granted) {
+          setTimeout(() => beginDictation(), 120);
+        } else {
+          stopDictation();
+          if (onErrorToast) onErrorToast('Allow microphone permission to speak.');
+        }
+      },
       onPartial: (text) => setPartialText(text),
       onResult: (text) => {
         stopCaptureRef.current = null;
@@ -227,7 +226,20 @@ const useChatDictation = ({ speechLang = 'en-IN', onFinalTranscript, onErrorToas
         }
       },
     });
-  }, [isListening, onErrorToast, onFinalTranscript, speechLang, stopDictation]);
+  }, [onErrorToast, onFinalTranscript, speechLang, stopDictation]);
+
+  const toggleDictation = useCallback(() => {
+    if (isListening) {
+      const buffered = partialRef.current.trim();
+      stopDictation();
+      setPartialText('');
+      if (buffered && onFinalTranscript) {
+        onFinalTranscript(buffered);
+      }
+      return;
+    }
+    beginDictation();
+  }, [isListening, onFinalTranscript, stopDictation, beginDictation]);
 
   useEffect(() => () => stopDictation(), [stopDictation]);
 
@@ -264,6 +276,14 @@ const useCallSession = ({
   const captureStopRef = useRef(null);
   const listenRetryTimerRef = useRef(null);
   const ttsSafetyTimerRef = useRef(null);
+  useEffect(() => {
+    if (!videoOn || !videoStreamRef.current) return;
+    const v = callVideoRef.current;
+    if (!v) return;
+    if (v.srcObject !== videoStreamRef.current) v.srcObject = videoStreamRef.current;
+    v.play().catch(() => {});
+  }, [videoOn]);
+
   const activeCallRef = useRef(null);
   const callStatusRef = useRef('Idle');
   const callPhaseRef = useRef('ringing');
@@ -349,17 +369,22 @@ const useCallSession = ({
   const startCallVideo = useCallback(async () => {
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: 320, height: 320 },
-      });
+      const attempts = [
+        { video: { facingMode: { ideal: 'user' }, width: { ideal: 360 }, height: { ideal: 360 } } },
+        { video: { facingMode: 'user' } },
+        { video: true },
+      ];
+      let stream = null;
+      for (const c of attempts) {
+        try { stream = await navigator.mediaDevices.getUserMedia(c); if (stream) break; } catch (e) {}
+      }
+      if (!stream) return false;
+      if (!activeCallRef.current) {
+        stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+        return false;
+      }
       videoStreamRef.current = stream;
       setVideoOn(true);
-      setTimeout(() => {
-        if (callVideoRef.current) {
-          callVideoRef.current.srcObject = stream;
-          callVideoRef.current.play().catch(() => {});
-        }
-      }, 60);
       return true;
     } catch (e) {
       setVideoOn(false);
@@ -385,8 +410,12 @@ const useCallSession = ({
     setSpeechStatusMsg('');
 
     const cleanSpeech = raw
-      .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
       .replace(/\[Thinking:[\s\S]*?\]\s*/g, '')
+      .replace(/<think>[\s\S]*?<\/think>/gi, '')
+      .replace(/<think>[\s\S]*$/gi, '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+      .replace(/[*_`~#]/g, '')
+      .replace(/\(\+\d+\s*affection\)/gi, '')
       .replace(/\s+/g, ' ')
       .trim();
 
@@ -394,6 +423,12 @@ const useCallSession = ({
       if (!isMutedRef.current && startListeningRef.current) startListeningRef.current();
       return;
     }
+
+    const wordCount = cleanSpeech.split(/\s+/).length;
+    const startSafetyTimer = () => {
+      if (ttsSafetyTimerRef.current) clearTimeout(ttsSafetyTimerRef.current);
+      ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, Math.max(4200, wordCount * 650));
+    };
 
     const onSpeechComplete = () => {
       if (ttsSafetyTimerRef.current) {
@@ -403,7 +438,6 @@ const useCallSession = ({
       window.__onNativeTtsDone = null;
       if (!activeCallRef.current || callStatusRef.current !== 'Connected') return;
       if (!isMutedRef.current && startListeningRef.current) {
-        // Delay briefly so Android speaker output fades before opening the mic
         listenRetryTimerRef.current = setTimeout(() => {
           if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
             startListeningRef.current && startListeningRef.current();
@@ -415,7 +449,7 @@ const useCallSession = ({
     };
 
     const fallbackSpeak = () => {
-      // Prefer native Android TTS when running inside the APK
+      startSafetyTimer();
       if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
         window.__onNativeTtsDone = onSpeechComplete;
         try {
@@ -427,8 +461,9 @@ const useCallSession = ({
       if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
         try {
           const utter = new SpeechSynthesisUtterance(cleanSpeech);
-          utter.pitch = 1.12;
-          utter.rate = 1.03;
+          utter.lang = speechLangRef.current || 'en-IN';
+          utter.pitch = currentGenderMode === 'boyfriend' ? 0.94 : 1.1;
+          utter.rate = 1.02;
           utter.onend = onSpeechComplete;
           utter.onerror = onSpeechComplete;
           window.speechSynthesis.speak(utter);
@@ -436,33 +471,31 @@ const useCallSession = ({
         } catch (e) {}
       }
 
-      // Visual subtitle fallback if no TTS engine on device
       if (ttsSafetyTimerRef.current) clearTimeout(ttsSafetyTimerRef.current);
       ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, 1600);
     };
 
-    const wordCount = cleanSpeech.split(/\s+/).length;
-    ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, Math.max(3800, wordCount * 620));
-
-    // Prefer downloaded Offline Tiny Neural TTS (Hindi / Hinglish / English) when loaded
+    // Start safety timer only once Tiny TTS finishes synthesizing or falls back
     if (window.LocalTinyTTS && window.LocalTinyTTS.isLoaded()) {
-      window.LocalTinyTTS.speak(cleanSpeech, {
-        onEnded: onSpeechComplete,
-        onError: () => {
-          if (activeCallRef.current && callStatusRef.current === 'Connected') {
-            fallbackSpeak();
-          }
-        },
-      }).then((ok) => {
-        if (!ok && activeCallRef.current && callStatusRef.current === 'Connected') {
+      let fellBack = false;
+      const triggerOnce = () => {
+        if (!fellBack && activeCallRef.current && callStatusRef.current === 'Connected') {
+          fellBack = true;
           fallbackSpeak();
         }
+      };
+      window.LocalTinyTTS.speak(cleanSpeech, {
+        onStarted: startSafetyTimer,
+        onEnded: onSpeechComplete,
+        onError: triggerOnce,
+      }).then((ok) => {
+        if (!ok) triggerOnce();
       });
       return;
     }
 
     fallbackSpeak();
-  }, [stopListening, stopSpeaking]);
+  }, [stopListening, stopSpeaking, currentGenderMode]);
 
   const sendCallUtterance = useCallback(async (rawText) => {
     const text = (rawText || '').trim();

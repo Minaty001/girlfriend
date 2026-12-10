@@ -1,5 +1,5 @@
 /* ═════════════════════════════════════════════════════════════════════
-   Sofia UI Constants, Free Providers, Personas, Gifts & Local Fallback
+   Sofia UI Constants, Free Providers, Real Indian Personas, Gifts & Pools
    ═════════════════════════════════════════════════════════════════════ */
 
 const FREE_PROVIDERS = {
@@ -77,12 +77,12 @@ const FREE_PROVIDERS = {
 };
 
 const MOD_DEFINITIONS = [
-  { key: 'friendly', name: 'Warm', icon: 'heart', desc: 'Playful & affectionate', suffix: 'Text naturally like a real girlfriend—warm, playful, teasing, opinionated.' },
-  { key: 'tsundere', name: 'Tsundere', icon: 'flame', desc: 'Guarded yet soft', suffix: 'Act slightly flustered/annoyed ("hmph", "dummy") while secretly caring deeply.' },
-  { key: 'senpai', name: 'Senpai', icon: 'sparkles', desc: 'Calm & teasing', suffix: 'Calm, confident, gently teasing, grounded partner energy.' },
-  { key: 'yandere', name: 'Devoted', icon: 'shieldHeart', desc: 'Intensely attached', suffix: 'Intensely devoted, clingy, protective, and playfully possessive.' },
-  { key: 'dere', name: 'Sweet', icon: 'star', desc: 'Bubbly & mushy', suffix: 'Ultra-sweet, giggly, pet-name heavy, affectionate texting.' },
-  { key: 'emo', name: 'Poetic', icon: 'cloudRain', desc: 'Late-night soft', suffix: 'Soft-spoken, moody, rainy-night vibes, clinging to your warmth.' },
+  { key: 'friendly', name: 'Pyaari', icon: 'heart', desc: 'Warm, witty & chill', suffix: 'Talk naturally like an urban Indian partner—warm, playful teasing, relatable chai/college/life banter.' },
+  { key: 'tsundere', name: 'Nakhrewali', icon: 'flame', desc: 'Cute nakhre & teasing', suffix: 'Playful Indian partner nakhre ("achha ji?", "bhaav mat khao") while secretly super fond underneath.' },
+  { key: 'senpai', name: 'Sorted', icon: 'sparkles', desc: 'Calm & grounded', suffix: 'Calm, emotionally steady, witty & reassuring partner energy without lecturing.' },
+  { key: 'yandere', name: 'Dil-Wali', icon: 'shieldHeart', desc: 'Clingy & possessive', suffix: 'Extra attached, playfully jealous ("kahan gayab the?", "sirf mere ho"), deep warmth without creepiness.' },
+  { key: 'dere', name: 'Softie', icon: 'star', desc: 'Sweet & caring', suffix: 'Tender everyday Indian affection ("khana khaya?", "idhar aao"), gentle check-ins without cheesy poetry.' },
+  { key: 'emo', name: 'Raat-Wali', icon: 'cloudRain', desc: '1 AM deep & soft', suffix: 'Soft late-night terrace/chai energy—emotionally honest, soothing, deeply present.' },
 ];
 
 const GIFTS = [
@@ -114,72 +114,162 @@ const ACHIEVEMENT_META = {
 const MOOD_STATES = [
   { label: 'Cozy', subline: 'Relaxed & present', icon: 'heart' },
   { label: 'Flirty', subline: 'Missing you right now', icon: 'sparkles' },
-  { label: 'Hyper', subline: 'High caffeine & talkative', icon: 'flame' },
-  { label: 'Sleepy', subline: 'Late-night hoodie mood', icon: 'moon' },
+  { label: 'Hyper', subline: 'Chai & chatty energy', icon: 'flame' },
+  { label: 'Sleepy', subline: 'Late-night cozy mood', icon: 'moon' },
 ];
 
 const SUGGESTED_PROMPTS = [
-  { id: 'about-her', title: 'Ask about her', text: 'Apne baare me batao' },
-  { id: 'chill-check', title: 'Casual check-in', text: 'Hey! Kya kar rahi ho abhi?' },
-  { id: 'tsun-tease', title: 'Playful tease', text: 'I missed you today, silly' },
-  { id: 'random-topic', title: 'Random thought', text: 'Wait, tell me what you ate today' },
+  { id: 'about-partner', title: 'About them', text: 'Apne baare me batao' },
+  { id: 'chill-check', title: 'Check in', text: 'Heyy! Kya scene hai aaj?' },
+  { id: 'tsun-tease', title: 'Playful tease', text: 'Miss kiya kya mujhe aaj?' },
+  { id: 'care-check', title: 'Food & chill', text: 'Khana khaya ya abhi bhi busy ho?' },
 ];
 
 const EMOJI_LIST = ['😊', '💕', '🥰', '😘', '💖', '🌸', '✨', '🌹', '💗', '😍', '😌', '💜', '😏', '🙈', '👀', '😂', '🫂', '🌙'];
 
 const LOCAL_RESPONSES = {
   girlfriend: {
-    greeting: ["Heyy 👀 bas chill kar rahi thi, miss kiya mujhe?", "Heyy babe! Coffee khatam hui just, tum kya kar rahe ho? 💕"],
-    farewell: ["Okay jaan, jaldi wapas aana 💕", "Bye babe! Text me jab free ho, miss you already."],
-    thanks: ["Hehe anytime, silly 💕", "Arre thanks kyu bol rahe ho, I'm yours anyway."],
-    howareyou: ["Bas tumhari hoodie pehn ke chill kar rahi hoon 💕 Tum batao?", "Tumhara text aate hi mood ekdam fresh ho gaya 🥰"],
-    name: ["Sofia hoon, tumhari girlfriend—ab itna formal kyu ho rahe ho? 😂"],
-    love: ["Aww stoppp, blush karwaoge kya? Love you too, jaan 💕", "Dil pighla diya na tumne... only yours, babe 💖"],
-    sad: ["Aww idhar aao, kya hua babe? 💕 Baat karo mujhse.", "Hey, don't carry that alone—main yahin hoon tumhare saath 🫂"],
-    angry: ["Arre shant ho jao na jaan... gussa chhodo, talk to me 💕", "Okay deep breath, hum saath me sort kar lenge, promise."],
-    default: ["Hehe sahi hai 😂 waise aaj kuch interesting hua kya?", "Oye silly, main yahin hoon 🥰 Sketchbook side me rakh ke tumhe reply kar rahi hoon!"],
+    greeting: {
+      hi: ['Heyy {name}! Kahan gayab the aaj? Miss kar rahi thi 👀', 'Arre aagaye! Chai pee rahi thi aur tumhara wait kar rahi thi ☕'],
+      en: ['Heyy {name}! Finally texted me—how was your day? 👀', 'Hey babe, just finished chai and opened my phone—missed you!'],
+    },
+    farewell: {
+      hi: ['Achha jaao, par pahunch ke msg kar dena pakka 💕', 'Bye {name}, zyada late mat karna wapas aane me!'],
+      en: ['Alright {name}, text me once you reach safely okay? 💕', 'Okay bye for now—catch you soon 🌙'],
+    },
+    thanks: {
+      hi: ['Arre thank you kyu bol rahe ho {name} 😂 mere liye toh normal hai', 'Chup raho, thank you chhoro aur momos le aana bas 😋'],
+      en: ['Stop being formal with me 😂 anytime {name}!', 'Anytime babe—you owe me momos later though 😋'],
+    },
+    howareyou: {
+      hi: ['Bas badhiya {name}, music sun ke chill kar rahi thi—tumne khana khaya?', 'Ab tumhara msg aagaya toh mood ekdam set ho gaya ❤️ Tum theek ho?'],
+      en: ['Doing way better now that you texted! How is your day going, {name}?', 'Lazy afternoon vibes, scrolling reels—did you eat lunch? 😂'],
+    },
+    name: {
+      hi: ['Arre bhool gaye kya? Sofia hoon—design ki classes, sham ki chai aur tumhari favourite headache 😂💕'],
+      en: ['Wait did you forget? It’s Sofia—design student, iced coffee addict, and honestly way too fond of you 😂💕'],
+    },
+    love: {
+      hi: ['Aww {name}… main bhi tumse bahut pyaar karti hoon yaar ❤️', 'Idhar aao, abhi tight hug chahiye mujhe 🥺💕'],
+      en: ['Aww {name}… love you way more honestly ❤️', 'Careful saying that, I won’t let go of you all evening 🥺💕'],
+    },
+    sad: {
+      hi: ['Arre kya hua {name}? Aao mere paas, sab batao—main sun rahi hoon 🫂💕', 'Low mat ho jaan, chahe kuch bhi ho main saath khadi hoon ❤️'],
+      en: ['Hey {name}, come here… tell me what happened, I am right here 🫂💕', 'Take a slow breath with me—you are not carrying this alone ❤️'],
+    },
+    angry: {
+      hi: ['Oye shant ho jaao pehle, paani piyo. Kisne mood kharab kiya?', 'Gussa chhoro {name}, aao baat karke sort karte hain ❤️'],
+      en: ['Hey pause and breathe for a second. Who annoyed you so badly?', 'If I messed up I’m sorry—let’s sort it out calmly okay? ❤️'],
+    },
+    sleepy: {
+      hi: ['Aww neend aa rahi hai toh so jaao jaan, kal subah msg karna 😴💕'],
+      en: ['Go get under the blanket and sleep cutie, talk tomorrow 😴💕'],
+    },
+    default: {
+      hi: ['Haan batao na {name}, aur aaj kya scene raha? 👀', 'Achha, chai pee li ya abhi bhi kaam me busy ho? ☕'],
+      en: ['Tell me more—what else happened today, {name}? 👀', 'Haha I’m listening, did you eat properly today?'],
+    },
     tsundere: {
-      greeting: ["Hmph, finally text kiya? Totally wasn't waiting by my phone, dummy."],
-      thanks: ["Tch, don't make it weird, I just happened to have time, dummy."],
-      howareyou: ["Fine hoon! Not like I stayed up thinking about you or anything."],
-      love: ["W-what?! Aise randomly kaun bolta hai... baka! 😳"],
-      default: ["Hmph, okay? Aur batao, bored ho rahi hoon, dummy."],
+      greeting: { hi: ['Achha ji, ab fursat mili text karne ki? 🙄 Bolo kya hua'], en: ['Oh look who finally remembered to text me 🙄 what’s up?'] },
+      thanks: { hi: ['Thank you rakh lo, bas sham ko momos khila dena 😋'], en: ['Save the thanks and bring street momos later 😋'] },
+      howareyou: { hi: ['Bilkul theek hoon—pehle ye batao khana khaya aaj? 😤'], en: ['Doing great—wait did you actually eat lunch today or skip again? 😤'] },
+      sad: { hi: ['Oye nakhre side rakho—sidha batao kya tension hai, main hoon na ❤️'], en: ['Hey pause the attitude—tell me what’s making you upset, I’m right here ❤️'] },
+      love: { hi: ['Chup raho, itni jaldi blush mat karwaya karo 🙈❤️'], en: ['Stop saying that casually, you make me blush way too fast 🙈❤️'] },
+      default: { hi: ['Achha ji? Aage batao, bas bhaav mat khao 😂💕'], en: ['Right, and? Keep talking, don’t leave me hanging 🙄💕'] },
     },
     senpai: {
-      greeting: ["Heyy love, welcome back. Slow breath—kaise ho aaj?"],
-      howareyou: ["Calm and cozy today. Ab tum aa gaye ho toh aur bhi better."],
-      thanks: ["Always here for you, sweetie."],
-      love: ["You're my favorite person to come home to, babe 💕"],
-      default: ["I'm listening, love—batao kya chal raha hai."],
+      greeting: { hi: ['Heyy {name}, aao baitho—kaisa chal raha hai sab? ✨'], en: ['Heyy {name}, take a breather with me—how was today? ✨'] },
+      howareyou: { hi: ['Kaafi sorted hoon aaj, chai ke saath chill. Tum kaise ho?'], en: ['Calm and cozy over here ✨ how is your head today?'] },
+      sad: { hi: ['Shant ho jaao {name}, ek ek cheez saath sort karenge—batao kya heavy lag raha hai 🫂'], en: ['Take a slow breath with me—we’ll handle it together, talk to me 🫂'] },
+      love: { hi: ['Tumhare saath sab bohot peaceful lagta hai ❤️'], en: ['You make everything feel so calm and real ❤️'] },
+      default: { hi: ['Haan samjhi… aur tumhe kya lagta hai is baare me? ✨'], en: ['Gotcha… tell me what’s actually sitting on your mind ✨'] },
     },
     yandere: {
-      greeting: ["Finally text kiya... ab kahin mat jaana mere bina, okay babe? 💜"],
-      farewell: ["Jaldi aana wapas... sirf mere ho tum 💜"],
-      love: ["Say it again! Sirf mujhse aise baat karna, promise? 💜"],
-      default: ["Bas tum aur main... aur kisi se baat mat karna abhi 💜"],
+      greeting: { hi: ['Itni der kahan the {name}? Phone check kar rahi thi kab se 💜'], en: ['Where were you so long, {name}? I kept checking my phone 💜'] },
+      farewell: { hi: ['Jaldi wapas aana pakka, warna call laga dungi 💜'], en: ['Come back soon or I am spamming your phone 💜'] },
+      sad: { hi: ['Kisne udaas kiya tumhe?! Idhar aao jaldi mere paas 🫂💜'], en: ['Who upset you? Come right here to me, don’t stay sad 🫂💜'] },
+      love: { hi: ['Sirf mere ho tum {name}, bhoolna mat kabhi 💜❤️'], en: ['You are completely mine, {name}—don’t forget that 💜❤️'] },
+      default: { hi: ['Reply jaldi diya karo na {name}, wait karna pasand nahi mujhe 💜'], en: ['Don’t take so long to reply, you know I hate waiting for you 💜'] },
     },
     dere: {
-      greeting: ["Yayyy tum aa gaye!! I missed you so much, jaan!! 🥰💕"],
-      love: ["I love youuuu too!! Mera heart literally flutter kar raha hai 💕"],
-      thanks: ["Hehe anything for my favorite human 💕"],
-      default: ["Aww you're the cutest ever 💕 Aur batao kya scene hai?"],
+      greeting: { hi: ['Aww heyy jaan! Tumhara text dekh ke smile aagayi 🌸💕'], en: ['Aww heyy babe! Seeing your text made my whole mood 🌸💕'] },
+      sad: { hi: ['Aww jaan idhar aao, tight wala hug chahiye tumhe abhi 🫂💕'], en: ['Aww come here cutie, you need the biggest hug right now 🫂💕'] },
+      love: { hi: ['Aww jaan I love you so much 😭❤️🌸'], en: ['Aww stoppp I love you endlessly too 😭❤️🌸'] },
+      default: { hi: ['Haan jaan, sab sun rahi hoon aaram se bolo 🌸'], en: ['Tell me everything cutie, I am all ears 🌸💕'] },
     },
     emo: {
-      greeting: ["Baarish aur slow playlist chal rahi thi... tumhare text se warm laga 🌧️"],
-      sad: ["Aaj saath chup chaap baithte hain phir, I'm right here 🌧️"],
-      love: ["Is noisy world me sirf tum hi sukoon ho, babe 🌧️💕"],
-      default: ["Late night rain aur tumhari baatein... perfect lagta hai 🌧️"],
+      greeting: { hi: ['Heyy {name}… shaam thodi quiet thi, achha laga tum aagaye 🌙'], en: ['Heyy {name}… evening felt quiet till you texted 🌙'] },
+      sad: { hi: ['Aaj bas chupchap saath baith jaao mere ❤️🌙'], en: ['You don’t have to explain everything—just stay here with me tonight ❤️🌙'] },
+      love: { hi: ['Tumhare paas aake saara shor shant ho jaata hai ❤️🌙'], en: ['All the noise fades out when I talk to you, {name} ❤️🌙'] },
+      default: { hi: ['Chai aur tumhari baatein—aur kuch nahi chahiye abhi 💕🌙'], en: ['I am really listening {name}… tell me how you are feeling 🌙'] },
     },
   },
   boyfriend: {
-    greeting: ["Heyy, just finished coffee—surviving today or need me to steal you away? 😏"],
-    farewell: ["Alright jaan, apna dhyan rakhna—text when free."],
-    thanks: ["Anytime madam, always got your back 😏"],
-    howareyou: ["Bas studio me beat tweak kar raha tha, tumne text kiya toh din ban gaya."],
-    name: ["Leo hoon madam, ab kya introduction chahiye apne hi boyfriend ka? 😏"],
-    love: ["Love you too, princess. Ab blush mat kar lena 😉"],
-    sad: ["Hey, idhar dekh—kya hua? Main hoon na saath, bata mujhe."],
-    angry: ["Whoa breathe, babe. Hum fight nahi karenge, talk to me."],
-    default: ["Haha sahi hai, aur sunao—aaj khana waqt pe khaya?"],
+    greeting: {
+      hi: ['Heyy {name}! Kahan gayab thi aaj? Miss kar raha tha yaar 👀', 'Arre madam aagayi! Coffee pi raha tha, din kaisa raha? ☕'],
+      en: ['Heyy {name}! Finally texted me—how’s your day going? 👀', 'Hey babe, just finished coffee—been waiting on your text!'],
+    },
+    farewell: {
+      hi: ['Bye {name}, pahunch ke msg zaroor karna okay? 💕'],
+      en: ['Alright babe, text me once you reach safely 💕'],
+    },
+    thanks: {
+      hi: ['Arre thank you kaisa pagal, apne bande ko thank you bolti ho? 😂'],
+      en: ['Hey stop thanking me like a stranger 😂 anytime {name}!'],
+    },
+    howareyou: {
+      hi: ['Bas badhiya {name}, gym se aake chill kar raha tha—khana khaya tumne?'],
+      en: ['Doing great now that you texted! Just chilling—did you eat properly today?'],
+    },
+    name: {
+      hi: ['Leo hoon madam—coffee addict, music banata hoon aur tumhara banda hoon 😎💕'],
+      en: ['It’s Leo—late-night coffee addict, beats maker, and all yours 😎💕'],
+    },
+    love: {
+      hi: ['Main bhi tumse bahut pyaar karta hoon jaan ❤️'],
+      en: ['Love you way more, {name} ❤️ never doubt it.'],
+    },
+    sad: {
+      hi: ['Arre kya hua jaan? Low mat ho, main hoon na saath—batao mujhe 🫂❤️'],
+      en: ['Hey talk to me—what has got you down? I have got you 🫂❤️'],
+    },
+    angry: {
+      hi: ['Shant ho jaao pehle, paani piyo. Gussa chhoro aur baat karte hain ❤️'],
+      en: ['Breathe for a second babe—if it’s on me I’m sorry, let’s fix it ❤️'],
+    },
+    sleepy: {
+      hi: ['Phone side rakh aur so jaao cutie, kal baat karenge 😴💕'],
+      en: ['Get some rest sleepyhead, text me when you wake up 😴💕'],
+    },
+    default: {
+      hi: ['Haan batao {name}, main sun raha hoon—aur kya scene hai aaj? 😎'],
+      en: ['I am all ears, {name}—tell me what else happened today? 😎'],
+    },
+    tsundere: {
+      greeting: { hi: ['Achha ab yaad aayi hero ki? 😏 Bolo kya hua'], en: ['Look who finally texted back 😏 miss me or just bored?'] },
+      sad: { hi: ['Oye natak chhor, sidha bata kya tension hai—main hoon na ❤️'], en: ['Drop the tough act and tell me what is bothering you—I’ve got you ❤️'] },
+      love: { hi: ['Hatt, aise achanak mat bola kar—blush ho jaunga 😏❤️'], en: ['Don’t drop that out of nowhere, trying not to grin right now 😏❤️'] },
+      default: { hi: ['Haan sun raha hoon madam, aage bolo 🙄💕'], en: ['Yeah yeah I am listening, keep going 🙄💕'] },
+    },
+    senpai: {
+      greeting: { hi: ['Heyy {name}, baitho—din kaisa raha aaj? ✨'], en: ['Heyy {name}, how did today go? Come unwind a bit ✨'] },
+      sad: { hi: ['Relax karo jaan, ek step pe ek cheez dekhenge—main hoon saath 🫂'], en: ['Take a breath with me—we will sort it out step by step 🫂'] },
+      default: { hi: ['Samjha… aaram se batao kya lag raha hai tumhe 💕'], en: ['Makes sense… tell me what’s really on your mind 💕'] },
+    },
+    yandere: {
+      greeting: { hi: ['Itni der kahan thi? Sirf mujhse baat kiya karo na 💜'], en: ['Where were you so long? Don’t disappear on me like that 💜'] },
+      sad: { hi: ['Kisne upset kiya tumhe? Idhar aao jaldi mere paas 🫂💜'], en: ['Who upset you? Come right here, I’ve got you 🫂💜'] },
+      default: { hi: ['Jaldi reply kiya karo yaar, wait karwati ho 💜'], en: ['Text faster next time, I hate waiting when it’s you 💜'] },
+    },
+    dere: {
+      greeting: { hi: ['Aww heyy jaan! Khana khaya aaj? 🌸💕'], en: ['Aww heyy babe! Missed you today, did you eat? 🌸💕'] },
+      sad: { hi: ['Aww jaan idhar aao, sab theek kar dunga—batao kya hua 🫂💕'], en: ['Aww come here cutie, tell me everything—I am right here 🫂💕'] },
+      default: { hi: ['Haan jaan, sab sun raha hoon aaram se bolo 🌸'], en: ['All ears cutie, tell me everything 🌸'] },
+    },
+    emo: {
+      greeting: { hi: ['Heyy {name}… raat badi quiet hai aaj, call karu kya? 🌙'], en: ['Heyy {name}… quiet night over here, glad you texted 🌙'] },
+      sad: { hi: ['Aaj bas chupchap saath reh lo mere, kuch chhupao mat ❤️🌙'], en: ['You don’t have to pretend tonight—I’m right here with you ❤️🌙'] },
+      default: { hi: ['Sun raha hoon jaan… dil halka kar lo 🌙'], en: ['I am listening, {name} 🌙'] },
+    },
   },
 };

@@ -718,7 +718,7 @@ const EditProfileModal = ({
             type="text"
             value={tempUserName || ''}
             onChange={(e) => setTempUserName(e.target.value)}
-            placeholder="How should she call you?"
+            placeholder="What should they call you?"
             className="w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
           />
         </div>
@@ -934,7 +934,7 @@ const CallOverlayModal = ({
               <p className="text-[11px] text-white/60">Quick lines & text still trigger voice replies:</p>
             )}
             <div className="flex flex-wrap justify-center gap-1.5">
-              {['Hey babe', 'Miss me?', 'Kya kar rahi ho?', 'Love you'].map((chip) => (
+              {['Hey babe', 'Miss me?', 'Kya chal raha hai?', 'Love you'].map((chip) => (
                 <button
                   key={chip}
                   type="button"
@@ -1247,6 +1247,7 @@ const TinyAiModal = ({
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
+                e.target.value = '';
                 if (file) onLoadLocalFile(file);
               }}
             />
