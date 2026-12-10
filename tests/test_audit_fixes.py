@@ -69,18 +69,22 @@ class AuditFixesTestCase(unittest.TestCase):
 
     def test_lan_and_token_auth_guards_sensitive_endpoints(self):
         lan_client = TestClient(self.app_mod.app, client=("192.168.1.55", 54321))
-        for path in ("/settings", "/reset"):
-            self.assertEqual(lan_client.post(path, json={}).status_code, 403)
-        self.assertEqual(lan_client.get("/history").status_code, 403)
-        self.assertEqual(lan_client.get("/profile").status_code, 403)
+        for path, body in (("/settings", {}), ("/reset", {}), ("/chat", {"message": "hi"}), ("/gift", {"gift_type": "rose"}), ("/emotion/fer", {"pixels": [0.5] * 2304})):
+            self.assertEqual(lan_client.post(path, json=body).status_code, 403, path)
+        for path in ("/history", "/profile", "/state", "/providers"):
+            self.assertEqual(lan_client.get(path).status_code, 403, path)
 
         os.environ["APP_AUTH_TOKEN"] = "secret-token-42"
         self.assertEqual(lan_client.get("/history").status_code, 401)
+        self.assertEqual(lan_client.post("/chat", json={"message": "hi"}).status_code, 401)
         self.assertEqual(
             lan_client.get("/history", headers={"X-Auth-Token": "wrong"}).status_code, 401
         )
         self.assertEqual(
             lan_client.get("/history", headers={"X-Auth-Token": "secret-token-42"}).status_code, 200
+        )
+        self.assertEqual(
+            lan_client.post("/chat", json={"message": "hi"}, headers={"Authorization": "Bearer secret-token-42"}).status_code, 200
         )
 
     def test_avatar_upload_validation_and_nosniff(self):
@@ -319,6 +323,52 @@ class AuditFixesTestCase(unittest.TestCase):
         self.assertAlmostEqual(res["flipDiff"], 0.0, places=5)
         self.assertIn(res["emotion"], ["angry", "disgusted", "fearful", "happy", "neutral", "sad", "surprised"])
         self.assertGreater(res["confidence"], 0.0)
+
+    def test_settings_clearing_companion_xss_and_android_tts_hygiene(self):
+        import re
+        import subprocess
+        import json
+
+        # 1. API keys can be set, whitespace-trimmed, and cleared cleanly; mood_state syncs
+        r1 = self.client.post("/settings", json={"groq_key": "  gsk_trim_me  ", "mood_state": "Hyper", "response_style": "teasing"})
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(self.app_mod.GROQ_API_KEY, "gsk_trim_me")
+        st = self.client.get("/state").json()
+        self.assertEqual(st["mood_state"], "Hyper")
+        self.assertEqual(st["response_style"], "teasing")
+
+        r2 = self.client.post("/settings", json={"groq_key": ""})
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(self.app_mod.GROQ_API_KEY, "")
+
+        # 2. Companion profile rejects javascript:/http: avatar URIs
+        bad_av = self.client.put("/profile/companion", json={"avatar": "javascript:alert(1)"})
+        self.assertEqual(bad_av.status_code, 400)
+        ok_av = self.client.put("/profile/companion", json={"name": "  Aria  ", "avatar": "/sofia_avatar.jpg"})
+        self.assertEqual(ok_av.status_code, 200)
+
+        # 3. Voice bridge / Android 7 ES2020-free hygiene / Hinglish word map safety
+        root_dir = self._orig_cwd
+        for fname in ("local_ai.js", "local_tts.js", "fer_inference.js"):
+            with open(os.path.join(root_dir, fname), "r", encoding="utf-8") as f:
+                src = f.read()
+            self.assertIsNone(re.search(r"\?\.|\?\?|\b0n\b", src), f"ES2020 syntax in {fname}")
+
+        with open(os.path.join(root_dir, "android", "src", "com", "sofia", "companion", "MainActivity.java"), "r", encoding="utf-8") as f:
+            java_src = f.read()
+        self.assertIn("MIXED_CONTENT_COMPATIBILITY_MODE", java_src)
+        self.assertIn("public String startNativeListen(final String langTag)", java_src)
+
+        node_tts = (
+            "const fs = require('fs'), vm = require('vm');"
+            "const ctx = { window: {}, navigator: { hardwareConcurrency: 4 }, Math, Object, Array };"
+            "ctx.window = ctx; vm.createContext(ctx);"
+            f"vm.runInContext(fs.readFileSync({json.dumps(os.path.join(root_dir, 'local_tts.js'))}, 'utf8'), ctx);"
+            "console.log(JSON.stringify({ en: ctx.LocalTinyTTS.hinglishToDevanagari('Tell me how are you to me'), hi: ctx.LocalTinyTTS.hinglishToDevanagari('Mein arre toh') }));"
+        )
+        tts_res = json.loads(subprocess.check_output(["node", "-e", node_tts], text=True))
+        self.assertEqual(tts_res["en"], "Tell me how are you to me")
+        self.assertNotIn("me", tts_res["hi"])
 
 
 if __name__ == "__main__":

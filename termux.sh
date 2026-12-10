@@ -71,9 +71,12 @@ start_background() {
     echo "✅ Sofia started in background (PID: $!)"
     echo "   Logs: $LOG_FILE"
     echo "   Stop: bash termux.sh stop"
-    IP=$(ifconfig wlan0 2>/dev/null | grep 'inet ' | awk '{print $2}')
-    if [ -n "$IP" ]; then
-        echo "   LAN: http://$IP:$PORT"
+    HOST_VAL="${HOST:-127.0.0.1}"
+    if [ "$HOST_VAL" = "0.0.0.0" ]; then
+        IP=$(ifconfig wlan0 2>/dev/null | grep 'inet ' | awk '{print $2}')
+        if [ -n "$IP" ]; then
+            echo "   LAN: http://$IP:$PORT (set APP_AUTH_TOKEN in .env for LAN auth)"
+        fi
     fi
     echo "   Local: http://localhost:$PORT"
 }

@@ -225,6 +225,10 @@
     if (file.size > 560 * 1024 * 1024) {
       throw new Error('File exceeds ~550 MB limit for 10M–500M quantized tiny models.');
     }
+    const header = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+    if (header.length < 4 || header[0] !== 0x47 || header[1] !== 0x47 || header[2] !== 0x55 || header[3] !== 0x46) {
+      throw new Error('Selected file is not a valid GGUF model (missing GGUF header).');
+    }
 
     await unload();
     const { instance } = await _createWllamaInstance();
@@ -282,7 +286,7 @@
 
     const nPredict = options.nPredict || 72;
     const sampling = {
-      temp: options.temperature ?? 0.72,
+      temp: typeof options.temperature === 'number' ? options.temperature : 0.72,
       top_p: 0.9,
       top_k: 40,
       penalty_repeat: 1.15,
@@ -296,8 +300,19 @@
       });
       return (text || '').trim();
     } catch (chatErr) {
+      // Retry without stale KV cache if context filled up before falling back to raw completion
+      try {
+        const trimmed = chatMessages.filter((m, i) => m.role === 'system' || i >= chatMessages.length - 3);
+        const retryText = await _wllama.createChatCompletion(trimmed, {
+          nPredict,
+          sampling,
+          useCache: false,
+        });
+        if (retryText && retryText.trim()) return retryText.trim();
+      } catch (retryErr) {}
       // Base tiny models without a chat template (e.g. stories15M) fall back cleanly
-      const lastUser = [...chatMessages].reverse().find((m) => m.role === 'user')?.content || 'Hey!';
+      const revUser = [...chatMessages].reverse().find((m) => m.role === 'user');
+      const lastUser = (revUser && revUser.content) || 'Hey!';
       const speakerLabel = options.companionName || (options.genderMode === 'boyfriend' ? 'Leo' : 'Sofia');
       const rawPrompt = `${lastUser}\n${speakerLabel}: `;
       const text = await _wllama.createCompletion(rawPrompt, {

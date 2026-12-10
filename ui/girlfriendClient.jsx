@@ -35,20 +35,20 @@ function resolveClientModKey(rawMod) {
 }
 
 function isHinglishTextClient(text) {
-  return /\b(hai|ho|hoon|hu|kya|kyu|kyun|kaise|kaisi|kaisa|kar|raha|rahi|rehti|karti|karta|yaar|arre|oye|achha|accha|tum|tera|teri|mera|meri|aap|aapne|apne|baare|batao|bata|nahi|nhi|na|haan|han|neend|khana|chai|dil|pyaar|pyar|gussa|udaas|bahut|bhot|aaj|abhi|kahan|kidhar|theek|thik|mast|chill|mat|kal|raat|subah|suno)\b/i.test(text || '')
+  return /\b(hai|ho|hoon|hu|kya|kyu|kyun|kaise|kaisi|kaisa|kar|raha|rahi|rahe|rehti|karti|karta|yaar|arre|oye|achha|accha|tum|tera|teri|mera|meri|aap|aapne|apne|baare|batao|bata|nahi|nhi|na|haan|han|neend|khana|chai|dil|pyaar|pyar|gussa|udaas|bahut|bhot|aaj|abhi|kahan|kidhar|theek|thik|mast|chill|mat|kal|raat|subah|suno|kaam|baat|karu|karun|gayi|gaya|aayi|aaya|bolo|bolna|chahiye|pasand|mujhe|tumhe|khaya|piyo|jaao|chhoro|pagal|pagle|pagli|bhaav|nakhre)\b/i.test(text || '')
     || /[\u0900-\u097F]/.test(text || '');
 }
 
 function detectLocalIntent(text) {
   const t = (text || '').toLowerCase().trim();
-  if (/\b(sleepy|sleep|tired|exhausted|neend|so\s*raha|so\s*rahi)\b/.test(t)) return 'sleepy';
-  if (/\b(sad|depress\w*|lonely|cry|crying|hurt|udaas|dukh|tanha|ro\s*raha|ro\s*rahi|rona)\b/.test(t)) return 'sad';
+  if (/\b(sleepy|sleep|tired|exhausted|neend|so\s*(?:raha|rahi|rahe))\b/.test(t)) return 'sleepy';
+  if (/\b(sad|depress\w*|lonely|cry|crying|hurt|stressed|tension|udaas|dukh|tanha|ro\s*(?:raha|rahi|rahe)|rona)\b/.test(t)) return 'sad';
   if (/\b(angry|mad|furious|annoy\w*|frustrat\w*|gussa|naraz|khafa)\b/.test(t)) return 'angry';
   if (/\b(sorry|forgive|maaf|maafi)\b/.test(t)) return 'apology';
   if (/\b(i love you|love you|adore|pyaar|mohabbat|ishq|miss you)\b/.test(t)) return 'love';
   if (/\b(your name|who are you|who r u|kaun ho|about yourself\b|apne baare|aapne baare|tell me about you\b)\b/.test(t)) return 'name';
-  if (/\b(how\s+(are|r)\s+(you|u)|kaise\s+ho|kya\s+haal|kya\s+kar\s+(rahi|raha))\b/.test(t)) return 'howareyou';
-  if (/\b(bye|goodbye|see you|goodnight|alvida|phir mil)\b/.test(t)) return 'farewell';
+  if (/\b(how\s+(are|r)\s+(you|u)|kaise\s+ho|kya\s+haal|kya\s+kar\s+(?:rahi|raha|rahe))\b/.test(t)) return 'howareyou';
+  if (/\b(bye|goodbye|see you|goodnight|alvida|phir mil)\b|^(?:exit|quit)$/.test(t)) return 'farewell';
   if (/\b(thank|thanks|thx|ty|appreciate|shukriya)\b/.test(t)) return 'thanks';
   if (/\b(hi+|hey+|hello|sup|yo|hola|namaste|oye+)\b/.test(t)) return 'greeting';
   return 'default';
@@ -73,6 +73,11 @@ function fixHinglishGenderClient(text, genderMode) {
     src && src[0] === src[0].toUpperCase() ? target[0].toUpperCase() + target.slice(1) : target
   );
 
+  const notInanimate = (fullStr, offset) => {
+    const before = fullStr.slice(Math.max(0, offset - 24), offset).toLowerCase();
+    return !/\b(?:baarish|barish|hawa|neend|chai|coffee|class|train|bus|gaadi|tabiyat|dhoop|sardi|garmi)\s+(?:ho|aa|chal|lag|ban)\s*$/.test(before);
+  };
+
   if (genderMode === 'boyfriend') {
     const fWords = Object.keys(femToMasc).join('|');
     let fixed = text.replace(
@@ -85,7 +90,7 @@ function fixHinglishGenderClient(text, genderMode) {
     );
     return fixed.replace(
       /\b(rahi|gayi|aayi|karti|rehti|baithi|thaki|akeli|pagli)(\s+thi)\b/gi,
-      (_, v) => preserveCase(v, femToMasc[v.toLowerCase()] || v) + ' tha'
+      (match, v, _aux, offset, fullStr) => (notInanimate(fullStr, offset) ? preserveCase(v, femToMasc[v.toLowerCase()] || v) + ' tha' : match)
     );
   }
   const mWords = Object.keys(mascToFem).join('|');
@@ -99,7 +104,7 @@ function fixHinglishGenderClient(text, genderMode) {
   );
   return fixed.replace(
     /\b(raha|gaya|aaya|karta|rehta|baitha|thaka|akela|pagla)(\s+tha)\b/gi,
-    (_, v) => preserveCase(v, mascToFem[v.toLowerCase()] || v) + ' thi'
+    (match, v, _aux, offset, fullStr) => (notInanimate(fullStr, offset) ? preserveCase(v, mascToFem[v.toLowerCase()] || v) + ' thi' : match)
   );
 }
 
@@ -146,9 +151,10 @@ function buildDirectSystemPrompt({
     ? `Use strictly FEMININE Hindi/Hinglish self-verbs ('karti hoon', 'rehti hoon', 'kar rahi thi', 'gayi'), NEVER masculine ('karta', 'rehta', 'raha tha').`
     : `Use strictly MASCULINE Hindi/Hinglish self-verbs ('karta hoon', 'rehta hoon', 'kar raha tha', 'gaya'), NEVER feminine ('karti', 'rehti', 'rahi').`;
 
+  const modName = isBf && modDef.bfName ? modDef.bfName : modDef.name;
   return `[REAL INDIAN PARTNER TEXTING MODE — NO AI / ASSISTANT PERSONA]
 IDENTITY: ${backstory}${cleanBio}
-PARTNER: ${cleanPartner} (${stage}) | VIBE: ${modDef.name} (${modDef.suffix}) ${styleNote}${moodStr}${userNote}${memNote}${faceNote}
+PARTNER: ${cleanPartner} (${stage}) | VIBE: ${modName} (${modDef.suffix}) ${styleNote}${moodStr}${userNote}${memNote}${faceNote}
 RULES:
 1. Mirror ${partnerObj}'s language naturally: reply in clean Indian English when texted in English; use casual Hinglish ('tum/tu/yaar', NEVER formal 'aap/chahte hain') when texted in Hinglish. ${genderRule} Never call ${partnerObj} 'User'.
 2. Show real Indian couple warmth ('khana khaya?', 'pahunch ke msg karna', chai/daily vibe, affectionate teasing)—zero anime ('hmph', 'baka', 'tch', '~'), zero cheesy digital poetry, zero repetitive buzzword stuffing.

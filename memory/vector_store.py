@@ -12,6 +12,8 @@ The module raises ImportError at first use if deps are missing.
 """
 
 from datetime import datetime
+import os
+import re
 import uuid
 
 
@@ -27,8 +29,10 @@ class VectorMemory:
       - sentence-transformers
     """
 
-    def __init__(self, collection_name="sofia_memories"):
+    def __init__(self, collection_name="sofia_memories", persist_dir=None):
         self.collection_name = collection_name
+        self.persist_dir = persist_dir
+        self._client = None
         self._collection = None
 
     def _ensure_deps(self):
@@ -53,7 +57,11 @@ class VectorMemory:
                     "On Termux these need several hundred MB — skip if not needed."
                 ) from e
 
-            self._client = chromadb.Client()
+            if self.persist_dir and hasattr(chromadb, "PersistentClient"):
+                os.makedirs(self.persist_dir, exist_ok=True)
+                self._client = chromadb.PersistentClient(path=self.persist_dir)
+            else:
+                self._client = chromadb.Client()
             self._ef = embedding_functions.SentenceTransformerEmbeddingFunction(
                 model_name="all-MiniLM-L6-v2"
             )
@@ -81,8 +89,10 @@ class VectorMemory:
         Returns:
             The assigned memory ID.
         """
-        snippet = (ai_response or "").strip().splitlines()[0][:80]
-        doc = f"Partner shared ({emotion_tag}): {user_text} — remembered context: {snippet}"
+        raw_ai = re.sub(r"\[Thinking:[\s\S]*?\]\s*", "", ai_response or "").strip()
+        lines = raw_ai.splitlines()
+        snippet = lines[0][:80] if lines else ""
+        doc = f"Partner shared ({emotion_tag}): {user_text} — remembered context: {snippet}" if snippet else f"Partner shared ({emotion_tag}): {user_text}"
         mem_id = str(uuid.uuid4())
         self.collection.add(
             documents=[doc],

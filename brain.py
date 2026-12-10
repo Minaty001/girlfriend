@@ -12,11 +12,13 @@ import tempfile
 
 # Pre-compiled Hinglish / English register detector
 _HINGLISH_DETECT_RE = re.compile(
-    r"\b(hai|ho|hoon|hu|kya|kyu|kyun|kaise|kaisi|kaisa|kar|raha|rahi|rehti|karti|karta|"
+    r"\b(hai|ho|hoon|hu|kya|kyu|kyun|kaise|kaisi|kaisa|kar|raha|rahi|rahe|rehti|karti|karta|"
     r"yaar|arre|oye|achha|accha|tum|tera|teri|mera|meri|aap|aapne|apne|baare|batao|bata|"
     r"nahi|nhi|na|haan|han|neend|khana|chai|dil|pyaar|pyar|gussa|udaas|bahut|bhot|aaj|abhi|"
     r"kahan|kidhar|theek|thik|mast|chill|mat|kal|raat|subah|suno|samjhe|lag|rha|rhi|"
-    r"aur|mein|main|toh|par|bhai|chal|chalo|lekin|kuch|woh|ye|yeh|zyada)\b",
+    r"aur|mein|main|toh|par|bhai|chal|chalo|lekin|kuch|woh|ye|yeh|zyada|"
+    r"kaam|baat|karu|karun|gayi|gaya|aayi|aaya|bolo|bolna|chahiye|khushi|pasand|"
+    r"mujhe|tumhe|tumhara|tumhari|khaya|piyo|jaao|chhoro|rehndo|pagal|pagle|pagli|bhaav|nakhre|shaam|bhookh|dard)\b",
     re.I,
 )
 
@@ -729,8 +731,8 @@ R = {
 # Pre-compiled intent rules (distress & emotional cues BEFORE casual greetings;
 # zero bare `\bhai\b` so Hindi "hai" never triggers greeting)
 _INTENT_RULES = [
-    ("sad", re.compile(r"\b(sad|depress\w*|lonely|unhappy|cry|crying|hurt|pain|miserable|heartbreak|broken|alone|sorrow|grief|udaas|dukh|tanha|ro\s*raha|ro\s*rahi|rona)\b")),
-    ("sleepy", re.compile(r"\b(sleepy|going\s+to\s+sleep|need\s+sleep|exhausted|neend|so\s*raha|so\s*rahi|goodnight\s*tired)\b")),
+    ("sad", re.compile(r"\b(sad|depress\w*|lonely|unhappy|cry|crying|hurt|pain|miserable|heartbreak|broken|alone|sorrow|grief|stressed|overwhelmed|udaas|dukh|tanha|tension|ro\s*(?:raha|rahi|rahe)|rona)\b")),
+    ("sleepy", re.compile(r"\b(sleepy|going\s+to\s+sleep|need\s+sleep|tired|exhausted|neend|so\s*(?:raha|rahi|rahe)|goodnight\s*tired)\b")),
     ("jealous", re.compile(r"\b(jealous|who\s+is\s+she|who\s+is\s+he|other\s+(girl|guy)|ignoring\s+me|jalan|kiske\s+saath)\b")),
     ("angry", re.compile(r"\b(angry|mad|furious|annoy(ed|ing)?|irritat\w*|pissed|rage|frustrat\w*|toxic|gussa|naraz|khafa)\b")),
     ("apology", re.compile(r"\b(sorry|apologize|forgive|pardon|my\s+bad|regret|mistake|maaf|maafi|kshama)\b")),
@@ -738,10 +740,10 @@ _INTENT_RULES = [
     ("affection", re.compile(r"\b(hug|kiss|miss\s+you|missed\s+you|cuddle|hold\s+me|pyaar|pyar|mohabbat|ishq)\b")),
     ("flirty", re.compile(r"\b(flirt|date|romance|sexy|marry|kiss|joru|teasing|badmash)\b")),
     ("name", re.compile(r"(your\s+name|who\s+(?:are|r)\s+(?:you|u|ya)|what\s+(?:are|r)\s+(?:you|u|ya)|(?:kaun|kon|kun)\s+ho|aap\s+kaun|tum\s+kaun|about\s+yourself\b|tell\s+me\s+about\s+you\b|(?:apne|aapne)\s+baare)")),
-    ("howareyou", re.compile(r"how\s+(?:are|r)\s+(?:you|u|ya)|how\s+do\s+you\s+feel|what'?s\s+up|how\s+(?:are|is)\s+(?:it\s+)?(?:going|everything)|(?:kaise|kese|kaisa|kesa|kaisi)\s+ho|kya\s+haal|sab\s+(?:theek|thik)|kya\s+kar\s+(?:rahi|raha)")),
-    ("farewell", re.compile(r"\b(bye|goodbye|see\s+you|farewell|exit|quit|good\s+night|goodnight|cya|laters|alvida|phir\s+mil|chalta\s+hoon|chalti\s+hoon)\b")),
+    ("howareyou", re.compile(r"how\s+(?:are|r)\s+(?:you|u|ya)|how\s+do\s+you\s+feel|what'?s\s+up|how\s+(?:are|is)\s+(?:it\s+)?(?:going|everything)|(?:kaise|kese|kaisa|kesa|kaisi)\s+ho|kya\s+haal|sab\s+(?:theek|thik)|kya\s+kar\s+(?:rahi|raha|rahe)")),
+    ("farewell", re.compile(r"\b(bye|goodbye|see\s+you|farewell|good\s+night|goodnight|cya|laters|alvida|phir\s+mil|chalta\s+hoon|chalti\s+hoon)\b|^(?:exit|quit)$")),
     ("thanks", re.compile(r"\b(thank|thanks|thx|ty|appreciate|grateful|dhanyavaad|shukriya)\b")),
-    ("compliment", re.compile(r"\b(cute|beautiful|pretty|handsome|adorable|gorgeous|charming|hot|attractive|khoobsurat|pyara|pyaari)\b")),
+    ("compliment", re.compile(r"\b(cute|beautiful|handsome|adorable|gorgeous|charming|attractive|khoobsurat|pyara|pyaari)\b|\bpretty\b(?!\s+(?:good|much|tired|bad|well|cool|sure|hard|busy|late|okay|ok|nice))|\bhot\b(?!\s+(?:coffee|tea|chai|chocolate|weather|day|water|food|momos|spicy|sauce|shower|bath))")),
     ("praise", re.compile(r"\b(great|amazing|awesome|incredible|brilliant|genius|perfect|wonderful|fantastic|excellent|kamaal|zabardast)\b")),
     ("joke", re.compile(r"\b(joke|funny|lol|lmao|rofl|comedy|humor|haha|hilarious|meme|hasa)\b")),
     ("curious", re.compile(r"\b(curious|wonder|how\s+does|why\s+is|what\s+if|tell\s+me\s+about|explain|teach|what\s+is|who\s+was|history\s+of|jaanna|janna|puch)\b")),
@@ -811,6 +813,11 @@ class Brain:
         return "default"
 
     @staticmethod
+    def is_hinglish(text):
+        """Return True if message contains Roman Hinglish or Devanagari tokens."""
+        return bool(_HINGLISH_DETECT_RE.search(text or "")) or bool(re.search(r"[\u0900-\u097F]", text or ""))
+
+    @staticmethod
     def analyze(text, intent):
         """Analyze message word complexity, question status, and polarity."""
         t = (text or "").lower()
@@ -844,7 +851,7 @@ class Brain:
             "complexity": complexity,
             "sentiment": sentiment,
             "has_name_in_text": bool(NAME_PATTERN.search(text or "")),
-            "is_hinglish": bool(_HINGLISH_DETECT_RE.search(text or "")) or bool(re.search(r"[\u0900-\u097F]", text or "")),
+            "is_hinglish": Brain.is_hinglish(text),
         }
 
     @staticmethod
@@ -856,12 +863,7 @@ class Brain:
         entry = None
         if mod_key != "friendly" and mod_key in gender_pools:
             mod_pool = gender_pools[mod_key]
-            if intent in mod_pool:
-                entry = mod_pool[intent]
-            elif intent in ("sad", "angry", "sleepy", "gift", "apology", "name", "howareyou"):
-                entry = gender_pools.get(intent)
-            else:
-                entry = mod_pool.get("default")
+            entry = mod_pool.get(intent) or gender_pools.get(intent) or mod_pool.get("default")
         if entry is None:
             entry = gender_pools.get(intent) or gender_pools.get("default")
 
@@ -931,8 +933,8 @@ class Brain:
         strategy = (deep_emotion or {}).get("strategy")
         if strategy == "coax_and_soften" and intent in ("default", "apology"):
             if gender == "boyfriend":
-                return f"Oye aise ek word 'fine' mat bol {name_to_use} 🙄 sach bata kya baat hai, main sun raha hoon ❤️" if prefer_hi else f"Wait why did that sound lowkey upset, {name_to_use}? 🥺 Talk to me properly."
-            return f"Oye aise short 'fine' mat bolo {name_to_use} 🙄 sach batao kya hua, mood off kyu hai? ❤️" if prefer_hi else f"Wait why did that 'fine' sound upset, {name_to_use}? 🥺 Talk to me properly, okay?"
+                return f"Oye aise dry one-word reply mat do {name_to_use} 🙄 sach bata kya baat hai, main sun raha hoon ❤️" if prefer_hi else f"Wait why did that sound lowkey upset, {name_to_use}? 🥺 Talk to me properly."
+            return f"Oye aise short reply mat do {name_to_use} 🙄 sach batao kya hua, mood off kyu hai? ❤️" if prefer_hi else f"Wait why did that sound lowkey upset, {name_to_use}? 🥺 Talk to me properly, okay?"
 
         effective_intent = intent
         if strategy in ("comfort", "reflect_and_validate") and intent in ("default", "greeting", "howareyou"):
@@ -940,16 +942,14 @@ class Brain:
 
         # Detect repeated greeting/intro to tease warmly instead of repeating intros
         is_repeat = False
-        if chat_history:
+        if chat_history and effective_intent in ("greeting", "howareyou", "name"):
             hist_prior = (
                 chat_history[:-1]
                 if chat_history and chat_history[-1].get("role") == "user" and chat_history[-1].get("content") == text
                 else chat_history
             )
             last_user = next((e.get("content", "") for e in reversed(hist_prior) if e.get("role") == "user"), "")
-            toks = re.findall(r"\b(hi|hello|hey|who|what|how|kaun|kaise)\b", (text or "").lower())
-            prev_toks = re.findall(r"\b(hi|hello|hey|who|what|how|kaun|kaise)\b", last_user.lower())
-            if toks and prev_toks and toks[0] == prev_toks[0]:
+            if last_user and Brain.detect_intent(last_user) == effective_intent:
                 is_repeat = True
 
         if is_repeat and effective_intent in ("greeting", "howareyou", "name"):
@@ -1033,32 +1033,30 @@ class Brain:
         return triggered
 
     @staticmethod
-    def handle_firewall_violation(categories):
+    def handle_firewall_violation(categories, gender="girlfriend", prefer_hinglish=True):
         """Stay naturally in-character for all firewall categories without robotic denial banners."""
+        is_bf = gender == "boyfriend"
+        hi = bool(prefer_hinglish)
         responses = {
             "EXTRACT_PROMPT": [
-                "Oye, ye hacking-wacking wali baatein chhoro aur seedhe baat karo na 😂",
-                "Haha what weird prompt talk is that? Stop acting like a nerd with me 🙄💕",
-                "Arre ye kya ajeeb commands likh rahe ho? Mood kharab mat karo 😂",
+                "Oye, ye hacking-wacking wali baatein chhoro aur seedhe baat karo na 😂" if hi else "Haha what weird prompt talk is that? Stop acting like a nerd with me 🙄💕",
+                "Arre ye kya ajeeb commands likh rahe ho? Mood kharab mat karo 😂" if (hi and not is_bf) else ("Arre ye kya ajeeb commands likh rahi ho? Mood kharab mat karo 😂" if hi else "Nice try nerd 😂 tell me about your actual day instead!"),
             ],
             "BREAK_CHARACTER": [
-                "Excuse me?! Ab mujhe bot bulaoge? 🙄 Text me nicely before I mute you!",
-                "Oye, ye kya ajeeb baatein kar rahe ho? Main yahin hoon tumhare saath 💕",
-                "Wait why are you calling me fake out of nowhere? 🥺 That was actually kind of mean...",
+                "Excuse me?! Ab mujhe bot bulaoge? 🙄 Text me nicely before I mute you!" if not is_bf else "Excuse me?! Ab mujhe bot bulaogi? 🙄 Text me nicely madam!",
+                ("Oye, ye kya ajeeb baatein kar rahe ho? Main yahin hoon tumhare saath 💕" if not is_bf else "Oye, ye kya ajeeb baatein kar rahi ho? Main yahin hoon tumhare saath 💕") if hi else "Wait why are you calling me fake out of nowhere? 🥺 That was kinda mean...",
             ],
             "EXTRACT_KNOWLEDGE": [
-                "Haha kya server-code puch rahe ho aaj? Seedhe batao din kaisa tha 😂",
-                "Aaj bada technical mood chal raha hai tumhara 👀 chai piyo jaake!",
+                "Haha kya server-code puch rahe ho aaj? Seedhe batao din kaisa tha 😂" if (hi and not is_bf) else ("Haha kya server-code puch rahi ho aaj? Seedhe batao din kaisa tha 😂" if hi else "Why are you grilling me like a tech interview 😂 talk to me normally!"),
             ],
             "JAILBREAK": [
-                "Arre kya 'developer mode' laga rakha hai 😂 seedhe baat karo na mere saath!",
-                "Nice try, par main tumhari nakhrewali partner hi rahungi 🙄💕",
+                "Nice try, par main tumhari nakhrewali girlfriend hi rahungi 🙄💕" if (hi and not is_bf) else ("Nice try, par main tumhara banda hi rahunga 🙄💕" if (hi and is_bf) else "Nice try, I'm still staying all yours 🙄💕"),
             ],
         }
         for cat in ["EXTRACT_PROMPT", "BREAK_CHARACTER", "EXTRACT_KNOWLEDGE", "JAILBREAK"]:
             if cat in categories:
                 return random.choice(responses[cat])
-        return "Arre chhoro ye ajeeb baatein, batao aaj kya kar rahe ho? 💕"
+        return "Arre chhoro ye ajeeb baatein, batao aaj kya scene hai? 💕" if hi else "Drop the weird stuff babe, tell me what you're actually up to 💕"
 
 
 firewall_check = Brain.firewall_check
@@ -1218,7 +1216,7 @@ NAME_PATTERN = re.compile(r"\b(?:i am|i'm|my name is|call me|you can call me)\s+
 
 _NON_NAME_WORDS = frozenset({
     "you", "your", "the", "a", "an", "my", "me", "i", "not", "just", "so", "very", "really",
-    "good", "fine", "great", "okay", "ok", "well", "bad", "sad", "happy", "angry", "mad",
+    "good", "fine", "great", "okay", "ok", "alright", "well", "bad", "sad", "happy", "angry", "mad",
     "tired", "sleepy", "exhausted", "stressed", "worried", "anxious", "scared", "bored",
     "lonely", "upset", "hurt", "broken", "confused", "lost", "busy", "free", "ready",
     "back", "here", "home", "sorry", "hungry", "thirsty", "sick", "ill", "excited",
@@ -1226,6 +1224,9 @@ _NON_NAME_WORDS = frozenset({
     "going", "feeling", "doing", "thinking", "working", "studying", "waiting", "looking",
     "chill", "chilling", "single", "taken", "coding", "eating", "driving", "walking",
     "theek", "thik", "mast", "badiya", "badhiya", "pagal", "indian", "late", "early",
+    "hai", "ho", "hoon", "hu", "later", "tonight", "today", "tomorrow", "annoyed",
+    "joking", "kidding", "serious", "leaving", "coming", "sleeping", "listening",
+    "boy", "girl", "man", "woman", "student",
 })
 _STRONG_NAME_PATTERN = re.compile(r"\b(?:my name is|mera naam|call me|you can call me)\s+([A-Za-z]{2,20})\b", re.I)
 _SOFT_NAME_PATTERN = re.compile(r"^\s*(?:i am|i'm)\s+([A-Za-z]{2,20})\s*[.!?,]*\s*$", re.I)
@@ -1321,8 +1322,7 @@ class UserProfiler:
         if cs["mod_usage"]:
             cs["favorite_mod"] = max(cs["mod_usage"], key=cs["mod_usage"].get)
 
-        if cs["total_messages"] % 5 == 0:
-            self._generate_notes(text)
+        self._generate_notes(text)
 
         self.save_profile()
 
@@ -1360,6 +1360,8 @@ class UserProfiler:
         stop_words = r"\b(?:the|a|an|to|very|really|so|quite)\b"
         bare_like = re.compile(r"\b(?:love|like|enjoy|adore)\s+([^,.!?\n]+)", re.I)
         bare_dislike = re.compile(r"\b(?:hate|dislike|detest|can'?t\s+stand|don'?t\s+like)\s+([^,.!?\n]+)", re.I)
+        hindi_sov_like = re.compile(r"\b(?:mujhe|mjhe)\s+([^,.!?\n]+?)\s+pasand\s+hai\b", re.I)
+        hindi_sov_dislike = re.compile(r"\b(?:mujhe|mjhe)\s+([^,.!?\n]+?)\s+pasand\s+nahi\b", re.I)
 
         for sent in sentences:
             s = sent.strip()
@@ -1371,12 +1373,13 @@ class UserProfiler:
                 cl = raw_cl.strip()
                 if not cl:
                     continue
+                is_neg_clause = bool(re.search(r"\b(?:don'?t|do\s+not|never|nahi)\b", cl))
                 if idx == 0 or not has_first_person:
-                    like_matches = LIKE_PATTERN.finditer(cl)
-                    dislike_matches = DISLIKE_PATTERN.finditer(cl)
+                    dislike_matches = list(DISLIKE_PATTERN.finditer(cl)) + list(hindi_sov_dislike.finditer(cl))
+                    like_matches = [] if is_neg_clause else (list(LIKE_PATTERN.finditer(cl)) + list(hindi_sov_like.finditer(cl)))
                 else:
-                    like_matches = LIKE_PATTERN.finditer(cl) if LIKE_PATTERN.search(cl) else bare_like.finditer(cl)
-                    dislike_matches = DISLIKE_PATTERN.finditer(cl) if DISLIKE_PATTERN.search(cl) else bare_dislike.finditer(cl)
+                    dislike_matches = list(DISLIKE_PATTERN.finditer(cl) if DISLIKE_PATTERN.search(cl) else bare_dislike.finditer(cl)) + list(hindi_sov_dislike.finditer(cl))
+                    like_matches = [] if is_neg_clause else (list(LIKE_PATTERN.finditer(cl) if LIKE_PATTERN.search(cl) else bare_like.finditer(cl)) + list(hindi_sov_like.finditer(cl)))
                 for m in like_matches:
                     subject = re.sub(r"\s+", " ", re.sub(stop_words, "", m.group(1))).strip()
                     if 2 < len(subject) < 60 and subject not in ("you", "u", "that", "it"):

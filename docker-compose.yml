@@ -1,4 +1,3 @@
-version: '3.8'
 services:
   neural-core:
     build: .
@@ -8,8 +7,15 @@ services:
       - app-data:/app/data
     environment:
       - DATA_DIR=/app/data
+      - HOST=0.0.0.0
+      - PORT=8000
+      - API_PROVIDER=${API_PROVIDER:-pollinations}
+      - APP_AUTH_TOKEN=${APP_AUTH_TOKEN:-}
+      - ALLOW_UNAUTH_LAN=${ALLOW_UNAUTH_LAN:-0}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENCODE_ZEN_API_KEY=${OPENCODE_ZEN_API_KEY:-}
     restart: unless-stopped
-    env_file: .env
 
 volumes:
   app-data:

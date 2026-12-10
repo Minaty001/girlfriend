@@ -167,7 +167,11 @@ def build_girlfriend_system_prompt(
 
     mood_state = (state.get("mood_state") or "").strip()
     response_style = (state.get("response_style") or "").strip()
-    style_hint = " Playfully teasing banter." if response_style == "teasing" else (" Soft, cozy tone." if response_style == "cozy" else "")
+    strat_active = (deep_emotion or {}).get("strategy", "") if deep_emotion else ""
+    if strat_active in ("comfort", "reflect_and_validate", "coax_and_soften"):
+        style_hint = " Soft, cozy tone."
+    else:
+        style_hint = " Playfully teasing banter." if response_style == "teasing" else (" Soft, cozy tone." if response_style == "cozy" else "")
     mood_badge = f" ({mood_state})" if mood_state else ""
 
     mod_instruction = _MOD_INSTRUCTIONS.get(gender, _MOD_INSTRUCTIONS["girlfriend"]).get(

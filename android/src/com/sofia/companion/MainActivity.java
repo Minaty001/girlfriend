@@ -40,6 +40,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -73,7 +74,7 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
 
@@ -83,7 +84,9 @@ public class MainActivity extends Activity {
             @Override
             public void onInit(int status) {
                 if (status == TextToSpeech.SUCCESS) {
-                    nativeTts.setLanguage(Locale.ENGLISH);
+                    Locale inLocale = Locale.forLanguageTag("en-IN");
+                    int avail = nativeTts.isLanguageAvailable(inLocale);
+                    nativeTts.setLanguage(avail >= TextToSpeech.LANG_AVAILABLE ? inLocale : Locale.ENGLISH);
                     nativeTts.setPitch(1.12f);
                     nativeTts.setSpeechRate(1.03f);
                     nativeTtsReady = true;
@@ -145,7 +148,17 @@ public class MainActivity extends Activity {
                     Intent intent = params != null ? params.createIntent() : new Intent(Intent.ACTION_GET_CONTENT);
                     if (intent.getAction() == null) intent.setAction(Intent.ACTION_GET_CONTENT);
                     intent.addCategory(Intent.CATEGORY_OPENABLE);
-                    if (intent.getType() == null || intent.getType().isEmpty()) {
+                    String[] acceptTypes = params != null ? params.getAcceptTypes() : null;
+                    boolean forceWildcard = intent.getType() == null || intent.getType().isEmpty();
+                    if (!forceWildcard && acceptTypes != null) {
+                        for (String t : acceptTypes) {
+                            if (t != null && (t.contains(".gguf") || t.equals("*") || t.equals("*/*") || t.equals("application/octet-stream"))) {
+                                forceWildcard = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (forceWildcard) {
                         intent.setType("*/*");
                     }
                     startActivityForResult(Intent.createChooser(intent, "Select File"), FILE_CHOOSER_REQ);
@@ -165,16 +178,23 @@ public class MainActivity extends Activity {
                     @Override
                     public void run() {
                         String[] resources = request.getResources();
-                        boolean needsCamera = false;
-                        boolean needsAudio = false;
+                        List<String> toRequest = new ArrayList<>();
                         for (String r : resources) {
-                            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) needsCamera = true;
-                            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) needsAudio = true;
+                            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)
+                                    && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                                toRequest.add(Manifest.permission.CAMERA);
+                            }
+                            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)
+                                    && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                                toRequest.add(Manifest.permission.RECORD_AUDIO);
+                            }
                         }
-                        if ((needsCamera && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) ||
-                            (needsAudio && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)) {
+                        if (!toRequest.isEmpty()) {
+                            if (pendingWebPermission != null) {
+                                try { pendingWebPermission.deny(); } catch (Exception ignored) {}
+                            }
                             pendingWebPermission = request;
-                            requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO}, PERMISSION_REQ);
+                            requestPermissions(toRequest.toArray(new String[0]), PERMISSION_REQ);
                         } else {
                             request.grant(resources);
                         }
@@ -256,8 +276,14 @@ public class MainActivity extends Activity {
             return;
         }
         if (requestCode == PERMISSION_REQ && pendingWebPermission != null) {
-            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-            if (granted) {
+            boolean allGranted = grantResults.length > 0;
+            for (int res : grantResults) {
+                if (res != PackageManager.PERMISSION_GRANTED) {
+                    allGranted = false;
+                    break;
+                }
+            }
+            if (allGranted) {
                 pendingWebPermission.grant(pendingWebPermission.getResources());
             } else {
                 pendingWebPermission.deny();
@@ -376,8 +402,15 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean speakNative(final String text) {
+            return speakNative(text, 1.12f, "en-IN");
+        }
+
+        @JavascriptInterface
+        public boolean speakNative(final String text, final float pitch, final String langTag) {
             if (!nativeTtsReady || nativeTts == null || text == null || text.trim().isEmpty()) return false;
             listenSessionCounter++;
+            final float clampedPitch = Math.max(0.5f, Math.min(1.8f, pitch));
+            final String resolvedTag = (langTag != null && !langTag.trim().isEmpty()) ? langTag.trim() : "en-IN";
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
@@ -385,8 +418,26 @@ public class MainActivity extends Activity {
                         if (speechRecognizer != null) {
                             speechRecognizer.cancel();
                         }
-                        nativeTts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sofia_call_" + System.currentTimeMillis());
-                    } catch (Exception ignored) {}
+                        Locale target = Locale.forLanguageTag(resolvedTag);
+                        int avail = nativeTts.isLanguageAvailable(target);
+                        if (avail >= TextToSpeech.LANG_AVAILABLE) {
+                            nativeTts.setLanguage(target);
+                        } else {
+                            Locale fallback = Locale.forLanguageTag("en-IN");
+                            nativeTts.setLanguage(
+                                nativeTts.isLanguageAvailable(fallback) >= TextToSpeech.LANG_AVAILABLE
+                                    ? fallback
+                                    : Locale.ENGLISH
+                            );
+                        }
+                        nativeTts.setPitch(clampedPitch);
+                        int res = nativeTts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sofia_call_" + System.currentTimeMillis());
+                        if (res == TextToSpeech.ERROR) {
+                            dispatchJs("window.__onNativeTtsDone && window.__onNativeTtsDone();");
+                        }
+                    } catch (Exception e) {
+                        dispatchJs("window.__onNativeTtsDone && window.__onNativeTtsDone();");
+                    }
                 }
             });
             return true;
@@ -405,12 +456,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public boolean startNativeListen() {
+        public String startNativeListen() {
             return startNativeListen("en-IN");
         }
 
         @JavascriptInterface
-        public boolean startNativeListen(final String langTag) {
+        public String startNativeListen(final String langTag) {
             if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 dispatchJs("window.__onNativeSpeechStatus && window.__onNativeSpeechStatus('permission_needed');");
                 runOnUiThread(new Runnable() {
@@ -419,11 +470,11 @@ public class MainActivity extends Activity {
                         requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, AUDIO_PERMISSION_REQ);
                     }
                 });
-                return false;
+                return "permission_needed";
             }
             if (!SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) {
                 dispatchJs("window.__onNativeSpeechStatus && window.__onNativeSpeechStatus('unavailable');");
-                return false;
+                return "unavailable";
             }
             final long mySession = ++listenSessionCounter;
             final String resolvedLang = (langTag != null && !langTag.trim().isEmpty()) ? langTag.trim() : "en-IN";
@@ -497,7 +548,7 @@ public class MainActivity extends Activity {
                     }
                 }
             });
-            return true;
+            return "started";
         }
 
         @JavascriptInterface

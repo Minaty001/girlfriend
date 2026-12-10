@@ -20,7 +20,7 @@ class NeedAssessor:
             needs.append("comfort")
         if emotion == "fearful" or hidden == "needs_reassurance" or sub.get("passive_aggression"):
             needs.append("reassurance")
-        if emotion in ("happy", "surprised") and intensity >= 0.5:
+        if emotion in ("happy", "surprised") and intensity >= 0.65:
             needs.append("celebration")
         if hidden == "needs_advice":
             needs.append("advice")

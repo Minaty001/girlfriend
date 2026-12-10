@@ -14,6 +14,7 @@ from typing import Optional
 
 try:
     from PIL import Image, ImageOps
+    Image.MAX_IMAGE_PIXELS = 16_000_000
     HAS_PIL = True
 except ImportError:
     HAS_PIL = False
@@ -215,11 +216,18 @@ class FEREmotionClassifier:
         """Decode image bytes (PNG/JPEG/WebP), portrait-crop, contrast-normalize, and classify with TTA."""
         if not HAS_PIL:
             raise RuntimeError("Pillow (PIL) is required on the backend to decode uploaded images.")
-        img = Image.open(io.BytesIO(raw_bytes))
-        img = ImageOps.exif_transpose(img).convert("L")
+        try:
+            img = Image.open(io.BytesIO(raw_bytes))
+            img = ImageOps.exif_transpose(img).convert("L")
+            if max(img.size) > 1024:
+                img.thumbnail((1024, 1024), Image.Resampling.BILINEAR)
+        except Exception as exc:
+            raise ValueError(f"Unsupported or oversized image: {exc}") from exc
         w, h = img.size
         min_side = min(w, h)
-        side = max(48, int(round(min_side * 0.72))) if min_side > 72 else min_side
+        if min_side <= 0:
+            raise ValueError("Image has empty dimensions")
+        side = min(min_side, max(min(min_side, 48), int(round(min_side * 0.72)))) if min_side > 72 else min_side
         sx = max(0, min(w - side, (w - side) // 2))
         sy = max(0, min(h - side, int(round((h - side) * 0.36))))
         if side < w or side < h:

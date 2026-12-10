@@ -218,6 +218,55 @@ class IndianPersonaAndSelfImprovementLoopTest(unittest.TestCase):
         ).strip()
         self.assertEqual(boot_check, "direct")
 
+    def test_ponytail_review_regressions(self):
+        from brain import Brain, UserProfiler, default_state
+        from emotion import EmotionEngine
+        from harness.evaluator import fix_hinglish_gender
+        from memory.lightweight_store import LightweightMemory
+
+        # 1. Empty ai_response must not raise IndexError in LightweightMemory
+        with tempfile.TemporaryDirectory() as tmp:
+            mem = LightweightMemory(path=os.path.join(tmp, "m.json"))
+            mem_id = mem.add_memory("Haan coffee pi raha hoon", "")
+            self.assertTrue(mem_id)
+
+        # 2. Weather/inanimate Hinglish subjects ("Baarish ho rahi thi") stay intact in boyfriend mode
+        fixed = fix_hinglish_gender("Baarish ho rahi thi aur main chill kar rahi thi", gender_mode="boyfriend")
+        self.assertIn("Baarish ho rahi thi", fixed)
+        self.assertIn("chill kar raha tha", fixed)
+
+        # 3. "Okay!" must not trigger sulk coax_and_soften, and "Oye pagal miss you" -> loved (not angry)
+        eng = EmotionEngine()
+        ok_res = asyncio.run(eng.analyze("Okay!", {"state": {}}))
+        self.assertNotEqual(ok_res["strategy"], "coax_and_soften")
+        love_res = asyncio.run(eng.analyze("Oye pagal miss you", {"state": {}}))
+        self.assertEqual(love_res["primary"], "loved")
+
+        # 4. Profiler negated second clauses, Hindi SOV pasand hai, and stop-word names
+        with tempfile.TemporaryDirectory() as tmp:
+            p = UserProfiler(profile_path=os.path.join(tmp, "p.json"))
+            likes, dislikes = p._extract_likes_dislikes("I like coffee, don't like tea")
+            self.assertIn("Coffee", likes)
+            self.assertIn("Tea", dislikes)
+            self.assertNotIn("Tea", likes)
+            hi_likes, _ = p._extract_likes_dislikes("Mujhe masala chai pasand hai")
+            self.assertTrue(any("masala chai" in x.lower() for x in hi_likes), hi_likes)
+            self.assertIsNone(p._extract_name("I am joking"))
+            self.assertIsNone(p._extract_name("I'm annoyed"))
+
+        # 5. Mod fallback hits gender intent pool + intent guards for quit/pretty/hot
+        self.assertEqual(Brain.detect_intent("I didn't quit my job today"), "default")
+        self.assertEqual(Brain.detect_intent("Hot coffee pi raha hoon"), "default")
+        pool = Brain._resolve_pool("boyfriend", "tsundere", "apology", prefer_hinglish=True)
+        self.assertTrue(any("maaf" in r.lower() or "gussa" in r.lower() for r in pool), pool)
+        fw_bf = Brain.handle_firewall_violation(["JAILBREAK"], gender="boyfriend", prefer_hinglish=True)
+        self.assertNotIn("rahungi", fw_bf)
+        st = default_state()
+        st["mod"] = "tsundere"
+        st["gender_mode"] = "boyfriend"
+        r = Brain.build_contextual_response("Hello!", Brain.analyze("Hello!", "greeting"), "greeting", st, [])
+        self.assertTrue(r)
+
 
 if __name__ == "__main__":
     unittest.main()

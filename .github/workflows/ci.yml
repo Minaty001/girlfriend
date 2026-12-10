@@ -65,19 +65,28 @@ jobs:
           print('✓ Firewall tests complete')
           "
 
+      - name: Build UI bundle & run JS tests
+        run: |
+          npm run build
+          node --check local_ai.js
+          node --check local_tts.js
+          node --check fer_inference.js
+
       - name: Test brain logic
         run: |
           python -c "
           from brain import Brain, default_state
+          from emotion import EmotionEngine
           state = default_state()
           text = Brain.optimize('I love you baby')
           intent = Brain.detect_intent(text)
           analysis = Brain.analyze(text, intent)
-          plan = Brain.plan(intent, analysis, state)
           resp = Brain.build_local_response(text, analysis, intent)
           mod = Brain.modulate_response(resp, intent, state)
+          emo = EmotionEngine().update(text, state.get('emos', {}))
           assert isinstance(resp, str) and len(resp) > 0
           assert isinstance(mod, str) and len(mod) > 0
+          assert isinstance(emo, dict) and 'valence' in emo
           print(f'  ✓ optimize: {text}')
           print(f'  ✓ intent: {intent}')
           print(f'  ✓ response: {resp[:50]}...')
@@ -86,8 +95,8 @@ jobs:
 
       - name: Test API endpoints (start server)
         run: |
-          python -c "
-          import uvicorn, threading, time, requests, json
+          python - << 'PY'
+          import uvicorn, threading, time, requests
           from app import app
 
           def start():
@@ -95,38 +104,31 @@ jobs:
 
           t = threading.Thread(target=start, daemon=True)
           t.start()
-          time.sleep(2)
+          for _ in range(30):
+              try:
+                  r = requests.get('http://127.0.0.1:8765/health', timeout=1)
+                  if r.status_code == 200:
+                      break
+              except Exception:
+                  pass
+              time.sleep(0.25)
 
-          # Health
           r = requests.get('http://127.0.0.1:8765/health')
           assert r.status_code == 200, f'Health failed: {r.status_code}'
 
-          # Chat
           r = requests.post('http://127.0.0.1:8765/chat', json={'message': 'Hello!'})
           assert r.status_code == 200, f'Chat failed: {r.status_code}'
           data = r.json()
-          assert 'response' in data, 'No response field'
-          assert 'affection' in data, 'No affection field'
-          assert 'level' in data, 'No level field'
+          assert 'response' in data and 'affection' in data and 'level' in data
 
-          # Gift (emoji + rose verification)
           r = requests.post('http://127.0.0.1:8765/gift', json={'gift_type': '🌹', 'message': 'A rose for you'})
           assert r.status_code == 200, f'Gift failed: {r.status_code}'
           assert '🌹' in r.json().get('response', ''), f"Expected rose emoji, got: {r.json()}"
 
-          # State
           r = requests.get('http://127.0.0.1:8765/state')
           assert r.status_code == 200, f'State failed: {r.status_code}'
 
-          # Reset
           r = requests.post('http://127.0.0.1:8765/reset', json={})
           assert r.status_code == 200, f'Reset failed: {r.status_code}'
-
-          print('✓ Health endpoint OK')
-          print('✓ Chat endpoint OK')
-          print('✓ Gift endpoint OK')
-          print('✓ State endpoint OK')
-          print('✓ Reset endpoint OK')
-          print()
           print('✅ All API tests passed')
-          "
+          PY

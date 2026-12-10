@@ -31,7 +31,10 @@ const source = FILES.map((rel) => {
 
 const result = babel.transformSync(source, {
   filename: 'script.jsx',
-  presets: [resolveBabelPkg('@babel/preset-react')],
+  presets: [
+    [resolveBabelPkg('@babel/preset-env'), { targets: { android: '7', chrome: '55' }, modules: false }],
+    resolveBabelPkg('@babel/preset-react'),
+  ],
   comments: false,
   compact: false,
 });

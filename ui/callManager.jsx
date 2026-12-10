@@ -93,17 +93,19 @@ function startUnifiedSpeechCapture({
     };
 
     try {
-      const ok = window.SofiaAndroid.startNativeListen(lang);
-      if (ok) {
+      const res = window.SofiaAndroid.startNativeListen(lang);
+      const started = res === true || res === 'started';
+      const status = (typeof res === 'string' && res !== 'started') ? res : nativeStatus;
+      if (started) {
         if (onState) onState('listening');
         return stop;
       }
-      stop(nativeStatus === 'permission_needed');
-      if (nativeStatus === 'permission_needed') {
+      stop(status === 'permission_needed');
+      if (status === 'permission_needed') {
         if (onError) onError('permission-denied', 9);
         return () => {};
       }
-      if (nativeStatus === 'unavailable') {
+      if (status === 'unavailable') {
         if (onError) onError('unavailable', -2);
         return () => {};
       }
@@ -252,6 +254,7 @@ const useCallSession = ({
   onGenerateCallReply,
   onCallTranscriptTurn,
   onCallSummary,
+  onErrorToast,
 }) => {
   const [activeCall, setActiveCall] = useState(null); // 'Voice' | 'Video' | null
   const [callStatus, setCallStatus] = useState('Idle'); // 'Calling...' | 'Connected'
@@ -304,7 +307,11 @@ const useCallSession = ({
 
   const setSpeechLang = useCallback((nextLang) => {
     setSpeechLangState(nextLang);
+    speechLangRef.current = nextLang;
     try { localStorage.setItem('speechLang', nextLang); } catch (e) {}
+    if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current && callPhaseRef.current === 'listening') {
+      if (startListeningRef.current) startListeningRef.current();
+    }
   }, []);
 
   const stopRingAudio = useCallback(() => {
@@ -450,10 +457,14 @@ const useCallSession = ({
 
     const fallbackSpeak = () => {
       startSafetyTimer();
+      const pitch = currentGenderMode === 'boyfriend' ? 0.94 : 1.1;
+      const lang = speechLangRef.current || 'en-IN';
       if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
         window.__onNativeTtsDone = onSpeechComplete;
         try {
-          const started = window.SofiaAndroid.speakNative(cleanSpeech);
+          const started = window.SofiaAndroid.speakNative.length >= 3
+            ? window.SofiaAndroid.speakNative(cleanSpeech, pitch, lang)
+            : window.SofiaAndroid.speakNative(cleanSpeech);
           if (started) return;
         } catch (e) {}
       }
@@ -461,8 +472,8 @@ const useCallSession = ({
       if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
         try {
           const utter = new SpeechSynthesisUtterance(cleanSpeech);
-          utter.lang = speechLangRef.current || 'en-IN';
-          utter.pitch = currentGenderMode === 'boyfriend' ? 0.94 : 1.1;
+          utter.lang = lang;
+          utter.pitch = pitch;
           utter.rate = 1.02;
           utter.onend = onSpeechComplete;
           utter.onerror = onSpeechComplete;
@@ -511,8 +522,10 @@ const useCallSession = ({
       const reply = await onGenerateCallReply(text);
       if (!activeCallRef.current) return;
       if (onCallTranscriptTurn) onCallTranscriptTurn(text, reply);
+      busyTurnRef.current = false;
       speakCallText(reply);
     } catch (e) {
+      busyTurnRef.current = false;
       if (activeCallRef.current) {
         speakCallText("Wait say that again babe, signal cut out for a second.");
       }
@@ -682,15 +695,24 @@ const useCallSession = ({
     setSpeechAvailable(true);
     setSpeechStatusMsg('');
 
-    // Pre-request Android mic permission while ringing so connect -> listen doesn't collide
+    // Pre-request Android mic permission while ringing so connect -> listen (and Video cam prompt) doesn't collide
+    let micAlreadyOk = true;
     try {
       if (window.SofiaAndroid && typeof window.SofiaAndroid.ensureMicPermission === 'function') {
-        window.SofiaAndroid.ensureMicPermission();
+        micAlreadyOk = !!window.SofiaAndroid.ensureMicPermission();
       }
     } catch (e) {}
 
     if (kind === 'Video') {
-      startCallVideo();
+      if (micAlreadyOk) {
+        startCallVideo();
+      } else {
+        const prevHandler = window.__onNativeAudioPermission;
+        window.__onNativeAudioPermission = (granted) => {
+          if (typeof prevHandler === 'function') prevHandler(granted);
+          if (activeCallRef.current === 'Video') startCallVideo();
+        };
+      }
     }
 
     // Single shared AudioContext ringback chime
@@ -760,9 +782,12 @@ const useCallSession = ({
     if (videoOn) {
       stopCallVideo();
     } else {
-      await startCallVideo();
+      const ok = await startCallVideo();
+      if (!ok && onErrorToast) {
+        onErrorToast('Camera unavailable or permission denied.');
+      }
     }
-  }, [startCallVideo, stopCallVideo, videoOn]);
+  }, [onErrorToast, startCallVideo, stopCallVideo, videoOn]);
 
   // Escape hangs up active call cleanly + cleanup on unmount
   useEffect(() => {

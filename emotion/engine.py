@@ -38,7 +38,7 @@ _RAW_EMOTION_KEYWORDS = {
         r"\bangry\b", r"\bmad\b", r"\bfurious\b", r"\benraged\b",
         r"\bhate\b", r"\bhatred\b", r"\bannoy\w*\b", r"\birritat\w*\b",
         r"\bfrustrat\w*\b", r"\brage\b", r"\bpissed\b",
-        r"\bgussa\b", r"\bnaraz\b", r"\bkhafa\b", r"\bpagal\b",
+        r"\bgussa\b", r"\bnaraz\b", r"\bkhafa\b",
     ],
     "fearful": [
         r"\bscared\b", r"\bafraid\b", r"\bfrightened\b", r"\bterrified\b",
@@ -78,6 +78,7 @@ _EMOTION_VA = {
     "playful": (0.68, 0.50),
     "surprised": (0.25, 0.78),
     "sad": (-0.75, -0.45),
+    "embarrassed": (-0.30, 0.45),
     "fearful": (-0.65, 0.62),
     "angry": (-0.72, 0.78),
     "disgusted": (-0.68, 0.32),
@@ -97,6 +98,13 @@ FER_TO_COMPANION = {
     "surprise": "surprised",
     "surprised": "surprised",
 }
+
+
+_NEGATED_EMO_RE = re.compile(
+    r"\bnot\s+(?:feeling\s+)?(?:sad|angry|mad|upset|scared|worried|happy|anxious|depressed|lonely|tired)\b"
+    r"|\b(?:udaas|gussa|naraz|khush|sad)\s+nahi\b",
+    re.I,
+)
 
 
 class EmotionEngine:
@@ -182,7 +190,7 @@ class EmotionEngine:
         return "chill_banter"
 
     async def _surface_classifier(self, text: str) -> dict:
-        t = _SAFE_DOWN_LOW_CONTEXT.sub(" ", (text or "").lower())
+        t = _NEGATED_EMO_RE.sub(" ", _SAFE_DOWN_LOW_CONTEXT.sub(" ", (text or "").lower()))
         scores = {}
         for emotion, patterns in _COMPILED_EMOTION_KEYWORDS.items():
             score = sum(1 for p in patterns if p.search(t))
@@ -194,12 +202,13 @@ class EmotionEngine:
             pos_count = len(words & _POS_WORDS)
             neg_count = len(words & _NEG_WORDS)
             if pos_count > neg_count:
-                return {"emotion": "happy", "intensity": min(1.0, 0.4 + pos_count * 0.12)}
+                return {"emotion": "happy", "intensity": min(1.0, 0.35 + pos_count * 0.12)}
             if neg_count > pos_count:
                 return {"emotion": "sad", "intensity": min(1.0, 0.4 + neg_count * 0.12)}
             return {"emotion": "neutral", "intensity": 0.3}
 
-        best = max(scores, key=scores.get)
+        priority = {"loved": 7, "sad": 6, "fearful": 5, "angry": 4, "disgusted": 3, "surprised": 2, "happy": 1}
+        best = max(scores, key=lambda e: (scores[e], priority.get(e, 0)))
         intensity = min(1.0, 0.35 + (scores[best] * 0.2))
         return {"emotion": best, "intensity": intensity}
 

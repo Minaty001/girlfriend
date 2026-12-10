@@ -13,8 +13,8 @@ _SARCASM_PATTERNS = [
 ]
 
 _PASSIVE_AGGRESSIVE_PATTERNS = [
-    re.compile(r"^\s*(fine|whatever|k|ok|okay|sure|nothing|never ?mind|forget it|theek hai|thik hai|rehndo|chhodo|chhoro)[.!]*\s*$", re.I),
-    re.compile(r"\b(do whatever you want|if you say so|doesn'?t matter|don'?t worry about me|i guess|jaao apne kaam|mat karo baat)\b", re.I),
+    re.compile(r"^\s*(fine|whatever|k|nothing|never ?mind|forget it|theek hai|thik hai|rehndo|chhodo|chhoro)[.!]*\s*$", re.I),
+    re.compile(r"\b(do whatever you want|if you say so|doesn'?t matter|don'?t worry about me|jaao apne kaam|mat karo baat)\b", re.I),
 ]
 
 _HIDDEN_NEED_PATTERNS = {

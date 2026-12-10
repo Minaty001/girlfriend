@@ -34,7 +34,8 @@ Install by opening the downloaded `.apk` and allowing installs from your browser
 
 ## ✨ Features
 
-- **6 Personality Modes** — Warm (`friendly`), Tsundere (`tsundere`), Senpai (`senpai`), Devoted (`yandere`), Sweet (`dere`), Poetic (`emo`)
+- **6 Personality Modes** — Pyaari (`friendly`), Nakhrewali (`tsundere`), Sorted (`senpai`), Dil-Wali (`yandere`), Softie (`dere`), Raat-Wali (`emo`) — automatically adapted for Girlfriend & Boyfriend modes
+- **Offline Tiny Neural Voice (TTS)** — 6 quantized Piper ONNX voices supporting Hindi, Hinglish & English with hardware-aware device recommender ([local_tts.js](local_tts.js), `vendor/tts/`)
 - **Girlfriend / Boyfriend Toggle** — Adapts persona details, few-shot anchors, and Hindi/Hinglish grammar rules (`harness/`)
 - **Multi-Provider Free LLMs** — **Pollinations AI** (free, no API key needed), **Groq**, **OpenRouter**, and **OpenCode Zen** with automatic failover
 - **On-Device Tiny Local AI (10M–500M GGUF)** — Download and run tiny quantized models directly inside the browser or APK using WebAssembly ([local_ai.js](local_ai.js) + `vendor/wllama/`)

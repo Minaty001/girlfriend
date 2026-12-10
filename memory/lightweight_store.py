@@ -14,7 +14,7 @@ import uuid
 from collections import Counter
 from datetime import datetime
 
-_TOKEN_RE = re.compile(r"[a-z0-9']+")
+_TOKEN_RE = re.compile(r"[^\W_']+(?:'[^\W_']+)?", re.UNICODE)
 _STOPWORDS = frozenset({
     "i", "me", "my", "you", "your", "we", "the", "a", "an", "is", "are", "was",
     "were", "be", "to", "of", "and", "or", "in", "on", "at", "for", "with", "it",
@@ -68,10 +68,12 @@ class LightweightMemory:
         emotion_tag: str = "neutral",
         importance: float = 0.5,
     ) -> str:
-        snippet = (ai_response or "").strip().splitlines()[0][:80]
-        doc = f"Partner shared ({emotion_tag}): {user_text} — remembered context: {snippet}"
+        raw_ai = re.sub(r"\[Thinking:[\s\S]*?\]\s*", "", ai_response or "").strip()
+        lines = raw_ai.splitlines()
+        snippet = lines[0][:80] if lines else ""
+        doc = f"Partner shared ({emotion_tag}): {user_text} — remembered context: {snippet}" if snippet else f"Partner shared ({emotion_tag}): {user_text}"
         mem_id = str(uuid.uuid4())
-        tokens = _tokenize(doc)
+        tokens = _tokenize(f"{user_text} {snippet} {emotion_tag}")
         self._items.append({
             "id": mem_id,
             "doc": doc,

@@ -2,6 +2,40 @@
    Sofia UI Constants, Free Providers, Real Indian Personas, Gifts & Pools
    ═════════════════════════════════════════════════════════════════════ */
 
+function compressImageFile(file, maxDim = 256) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read selected image file.'));
+    reader.onload = (ev) => {
+      const dataUrl = ev.target && ev.target.result;
+      if (typeof dataUrl !== 'string') {
+        reject(new Error('Invalid image data.'));
+        return;
+      }
+      const img = new Image();
+      img.onerror = () => reject(new Error('Unsupported image format.'));
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, maxDim / Math.max(img.width || maxDim, img.height || maxDim));
+          const w = Math.max(1, Math.round((img.width || maxDim) * scale));
+          const h = Math.max(1, Math.round((img.height || maxDim) * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        } catch (err) {
+          if (dataUrl.length < 350000) resolve(dataUrl);
+          else reject(new Error('Could not compress image.'));
+        }
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 const FREE_PROVIDERS = {
   pollinations: {
     id: 'pollinations',
@@ -77,12 +111,12 @@ const FREE_PROVIDERS = {
 };
 
 const MOD_DEFINITIONS = [
-  { key: 'friendly', name: 'Pyaari', icon: 'heart', desc: 'Warm, witty & chill', suffix: 'Talk naturally like an urban Indian partner—warm, playful teasing, relatable chai/college/life banter.' },
-  { key: 'tsundere', name: 'Nakhrewali', icon: 'flame', desc: 'Cute nakhre & teasing', suffix: 'Playful Indian partner nakhre ("achha ji?", "bhaav mat khao") while secretly super fond underneath.' },
-  { key: 'senpai', name: 'Sorted', icon: 'sparkles', desc: 'Calm & grounded', suffix: 'Calm, emotionally steady, witty & reassuring partner energy without lecturing.' },
-  { key: 'yandere', name: 'Dil-Wali', icon: 'shieldHeart', desc: 'Clingy & possessive', suffix: 'Extra attached, playfully jealous ("kahan gayab the?", "sirf mere ho"), deep warmth without creepiness.' },
-  { key: 'dere', name: 'Softie', icon: 'star', desc: 'Sweet & caring', suffix: 'Tender everyday Indian affection ("khana khaya?", "idhar aao"), gentle check-ins without cheesy poetry.' },
-  { key: 'emo', name: 'Raat-Wali', icon: 'cloudRain', desc: '1 AM deep & soft', suffix: 'Soft late-night terrace/chai energy—emotionally honest, soothing, deeply present.' },
+  { key: 'friendly', name: 'Pyaari', bfName: 'Chill', icon: 'heart', desc: 'Warm, witty & chill', suffix: 'Talk naturally like an urban Indian partner—warm, playful teasing, relatable chai/college/life banter.' },
+  { key: 'tsundere', name: 'Nakhrewali', bfName: 'Attitude', icon: 'flame', desc: 'Cute nakhre & teasing', suffix: 'Playful Indian partner nakhre ("achha ji?", "bhaav mat khao") while secretly super fond underneath.' },
+  { key: 'senpai', name: 'Sorted', bfName: 'Grounded', icon: 'sparkles', desc: 'Calm & grounded', suffix: 'Calm, emotionally steady, witty & reassuring partner energy without lecturing.' },
+  { key: 'yandere', name: 'Dil-Wali', bfName: 'Dil-Wala', icon: 'shieldHeart', desc: 'Clingy & possessive', suffix: 'Extra attached, playfully jealous ("kahan gayab the?", "sirf mere ho"), deep warmth without creepiness.' },
+  { key: 'dere', name: 'Softie', bfName: 'Softie', icon: 'star', desc: 'Sweet & caring', suffix: 'Tender everyday Indian affection ("khana khaya?", "idhar aao"), gentle check-ins without cheesy poetry.' },
+  { key: 'emo', name: 'Raat-Wali', bfName: 'Midnight', icon: 'cloudRain', desc: '1 AM deep & soft', suffix: 'Soft late-night terrace/chai energy—emotionally honest, soothing, deeply present.' },
 ];
 
 const GIFTS = [
@@ -165,6 +199,34 @@ const LOCAL_RESPONSES = {
       hi: ['Aww neend aa rahi hai toh so jaao jaan, kal subah msg karna 😴💕'],
       en: ['Go get under the blanket and sleep cutie, talk tomorrow 😴💕'],
     },
+    apology: {
+      hi: ['Achha theek hai {name}, maan gayi—par agli baar aisa mat karna 💕', 'Chhor na yaar, gussa tikta nahi mujhpe 🤗'],
+      en: ['It’s okay {name}, I can’t stay mad at you for long anyway 💕', 'All good babe—just come give me a hug later 🤗'],
+    },
+    affection: {
+      hi: ['Mere paas hote toh tight wala hug de deti 🫂💕', 'Bahut miss kiya aaj tumhe {name} ❤️'],
+      en: ['Wish I could pull you into a huge hug right now 🫂💕', 'Honestly missed you all day today ❤️'],
+    },
+    flirty: {
+      hi: ['Ohho bade romantic mood me ho aaj {name} 😏', 'Hatt badmash 😂 itni smoothly flirt kaun karta hai?'],
+      en: ['Look at you getting bold all of a sudden 😏 keep talking!', 'Smooth criminal 😂 where’d that confidence come from?'],
+    },
+    curious: {
+      hi: ['Haha itna random sawaal kahan se aaya 😂 reels dekh rahe the kya?'],
+      en: ['Wait where did that random thought come from 😂 tell me what sparked it!'],
+    },
+    praise: {
+      hi: ['Arre bas karo, ab chadhane lage ho 😂❤️', 'Mood ekdam achha kar diya tumne 💕'],
+      en: ['Wait really? Okay you just made my whole mood better 💕'],
+    },
+    joke: {
+      hi: ['Haha pagle 😂 comedy timing badi sahi hai aaj!'],
+      en: ['Lmaooo stop 😂 why did that actually crack me up?!'],
+    },
+    jealous: {
+      hi: ['Hatt, sirf tumhari hi hoon—faltu jealous mat hua karo 😒💕'],
+      en: ['Silly, nobody even comes close to you 😒💕'],
+    },
     default: {
       hi: ['Haan batao na {name}, aur aaj kya scene raha? 👀', 'Achha, chai pee li ya abhi bhi kaam me busy ho? ☕'],
       en: ['Tell me more—what else happened today, {name}? 👀', 'Haha I’m listening, did you eat properly today?'],
@@ -240,6 +302,34 @@ const LOCAL_RESPONSES = {
     sleepy: {
       hi: ['Phone side rakh aur so jaao cutie, kal baat karenge 😴💕'],
       en: ['Get some rest sleepyhead, text me when you wake up 😴💕'],
+    },
+    apology: {
+      hi: ['Chhor na yaar, tujhpe gussa reh bhi kahan paata hoon ❤️'],
+      en: ['Hey don’t sweat it, I can’t stay mad at you anyway ❤️'],
+    },
+    affection: {
+      hi: ['Abhi paas hoti toh tight hug deke jaane nahi deta 🫂💕'],
+      en: ['Wish I could pull you close right now 🫂💕'],
+    },
+    flirty: {
+      hi: ['Ohho aaj badi teasing mood me ho madam 😏'],
+      en: ['Careful teasing me like that, I’ll show up right outside 😏💕'],
+    },
+    curious: {
+      hi: ['Haha ye random topic kahan se pakad laayi tum? 😂 Pehle apna theory batao 👀'],
+      en: ['Wait where did that random question come from 😂 tell me what you think!'],
+    },
+    praise: {
+      hi: ['Haha zyada chadha mat, abhi coffee pilani padegi khushi me 😎❤️'],
+      en: ['Wait keep hyping me up like that, it works 😂❤️'],
+    },
+    joke: {
+      hi: ['Haha pagal 😂 badhiya joke tha, ek aur sunao!'],
+      en: ['Haha alright that actually cracked me up 😂 tell another!'],
+    },
+    jealous: {
+      hi: ['Pagal ho kya? Sirf tumhi ho mere liye 😒❤️'],
+      en: ['Relax babe, nobody even comes close to you 😒❤️'],
     },
     default: {
       hi: ['Haan batao {name}, main sun raha hoon—aur kya scene hai aaj? 😎'],

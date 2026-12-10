@@ -6,8 +6,36 @@ ANDROID_DIR="$ROOT_DIR/android"
 BUILD_DIR="$ANDROID_DIR/build"
 WWW_DIR="$ANDROID_DIR/assets/www"
 DIST_DIR="$ROOT_DIR/dist"
-ANDROID_JAR="/usr/lib/android-sdk/platforms/android-23/android.jar"
-DX_BIN="/usr/lib/android-sdk/build-tools/debian/dx"
+SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/lib/android-sdk}}"
+ANDROID_JAR=""
+for candidate in \
+  "$SDK_ROOT/platforms/android-23/android.jar" \
+  "$SDK_ROOT"/platforms/android-*/android.jar; do
+  if [ -f "$candidate" ]; then
+    ANDROID_JAR="$candidate"
+    break
+  fi
+done
+if [ -z "$ANDROID_JAR" ]; then
+  echo "error: android.jar not found under $SDK_ROOT/platforms. Set ANDROID_HOME or install android-sdk." >&2
+  exit 1
+fi
+DX_BIN=""
+D8_BIN=""
+if [ -x "$SDK_ROOT/build-tools/debian/dx" ]; then
+  DX_BIN="$SDK_ROOT/build-tools/debian/dx"
+else
+  for candidate in "$SDK_ROOT"/build-tools/*/dx; do
+    [ -x "$candidate" ] && DX_BIN="$candidate" && break
+  done
+  for candidate in "$SDK_ROOT"/build-tools/*/d8; do
+    [ -x "$candidate" ] && D8_BIN="$candidate" && break
+  done
+fi
+if [ -z "$DX_BIN" ] && [ -z "$D8_BIN" ]; then
+  echo "error: neither dx nor d8 found under $SDK_ROOT/build-tools." >&2
+  exit 1
+fi
 KEYSTORE="${SOFIA_KEYSTORE:-$ANDROID_DIR/sofia-release.jks}"
 KEY_ALIAS="${SOFIA_KEY_ALIAS:-sofia}"
 APK_OUT="$DIST_DIR/Sofia-AI-Android7plus.apk"
@@ -38,6 +66,9 @@ KEYSTORE_PASS="$SOFIA_KEYSTORE_PASS"
 KEY_PASS="${SOFIA_KEY_PASS:-$SOFIA_KEYSTORE_PASS}"
 export SOFIA_KEYSTORE_PASS="$KEYSTORE_PASS"
 export SOFIA_KEY_PASS="$KEY_PASS"
+
+echo "0. Building React UI bundle (script.js)..."
+(cd "$ROOT_DIR" && npm run build >/dev/null)
 
 echo "1. Syncing backend-less web assets into assets/www..."
 rm -rf "$WWW_DIR" "$BUILD_DIR"
@@ -72,7 +103,11 @@ javac --release 8 -cp "$ANDROID_JAR" -d "$BUILD_DIR/obj" \
   "$ANDROID_DIR/src/com/sofia/companion/MainActivity.java"
 
 echo "4. Converting classes to classes.dex..."
-"$DX_BIN" --dex --output="$BUILD_DIR/classes.dex" "$BUILD_DIR/obj"
+if [ -n "$DX_BIN" ]; then
+  "$DX_BIN" --dex --output="$BUILD_DIR/classes.dex" "$BUILD_DIR/obj"
+else
+  "$D8_BIN" --min-api 24 --lib "$ANDROID_JAR" --output "$BUILD_DIR" $(find "$BUILD_DIR/obj" -name '*.class')
+fi
 
 echo "5. Adding classes.dex into APK..."
 (cd "$BUILD_DIR" && aapt add app-unsigned-unaligned.apk classes.dex >/dev/null)

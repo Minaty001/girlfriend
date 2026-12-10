@@ -52,6 +52,7 @@ const App = () => {
 
   // Provider & Model State
   const [backendUrl, setBackendUrl] = useState(() => localStorage.getItem('backendUrl') || window.location.origin);
+  const [authToken, setAuthToken] = useState(() => localStorage.getItem('appAuthToken') || '');
   const [apiProvider, setApiProvider] = useState(() => localStorage.getItem('apiProvider') || 'pollinations');
   const [thinkingMode, setThinkingMode] = useState(() => localStorage.getItem('thinkingMode') === 'true');
   const [pollinationsModel, setPollinationsModel] = useState(() => localStorage.getItem('pollinationsModel') || 'openai-fast');
@@ -66,6 +67,7 @@ const App = () => {
 
   // Settings modal temp state
   const [tempBackendUrl, setTempBackendUrl] = useState(backendUrl);
+  const [tempAuthToken, setTempAuthToken] = useState(authToken);
   const [tempApiProvider, setTempApiProvider] = useState(apiProvider);
   const [tempThinkingMode, setTempThinkingMode] = useState(thinkingMode);
   const [tempPollinationsModel, setTempPollinationsModel] = useState(pollinationsModel);
@@ -131,12 +133,25 @@ const App = () => {
   const typingIntervals = useRef({});
   const seenAchievementsRef = useRef(new Set(localState.achievements || []));
   const toastTimerRef = useRef(null);
-  const voiceTimersRef = useRef([]);
+  const camSeqRef = useRef(0);
+  const isSendingRef = useRef(false);
+  const ferModalOpenRef = useRef(false);
+  ferModalOpenRef.current = showFerModal;
+
+  const getAuthHeaders = useCallback((extra = {}, tokenOverride = null) => {
+    const tok = (tokenOverride !== null ? tokenOverride : authToken || '').trim();
+    const h = { ...extra };
+    if (tok) h.Authorization = `Bearer ${tok}`;
+    return h;
+  }, [authToken]);
 
   useEffect(() => {
     return () => {
-      voiceTimersRef.current.forEach((id) => clearTimeout(id));
-      voiceTimersRef.current = [];
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+        streamRef.current = null;
+      }
     };
   }, []);
 
@@ -171,9 +186,16 @@ const App = () => {
     localStorage.setItem('ttsEnabled', ttsEnabled ? 'true' : 'false');
   }, [responseStyle, ttsEnabled]);
   useEffect(() => {
+    const slice = messages.slice(-80);
     try {
-      localStorage.setItem('localChatHistory', JSON.stringify(messages.slice(-80)));
-    } catch (e) {}
+      localStorage.setItem('localChatHistory', JSON.stringify(slice));
+    } catch (e) {
+      // Strip embedded image payloads if quota is exceeded so text history still persists
+      try {
+        const textOnly = slice.map((m) => (m.mediaUrl ? { ...m, mediaUrl: null } : m));
+        localStorage.setItem('localChatHistory', JSON.stringify(textOnly));
+      } catch (inner) {}
+    }
   }, [messages]);
 
   const refreshTinyCache = useCallback(async () => {
@@ -232,6 +254,7 @@ const App = () => {
   useEffect(() => {
     if (showSettingsModal) {
       setTempBackendUrl(backendUrl);
+      setTempAuthToken(authToken);
       setTempApiProvider(apiProvider);
       setTempThinkingMode(thinkingMode);
       setTempPollinationsModel(pollinationsModel);
@@ -260,7 +283,7 @@ const App = () => {
   // Backend Hydration
   const fetchBackendState = useCallback(async (url) => {
     try {
-      const res = await fetch(`${url}/state`);
+      const res = await fetch(`${url}/state`, { headers: getAuthHeaders() });
       if (res.ok) {
         const data = await res.json();
         setLocalState({
@@ -277,11 +300,11 @@ const App = () => {
         }
       }
     } catch (e) {}
-  }, []);
+  }, [getAuthHeaders]);
 
   const fetchBackendProviders = useCallback(async (url) => {
     try {
-      const res = await fetch(`${url}/providers`);
+      const res = await fetch(`${url}/providers`, { headers: getAuthHeaders() });
       if (res.ok) {
         const data = await res.json();
         setBackendProvidersInfo(data);
@@ -296,11 +319,11 @@ const App = () => {
         }
       }
     } catch (e) {}
-  }, []);
+  }, [getAuthHeaders]);
 
   const loadChatHistory = useCallback(async (url) => {
     try {
-      const res = await fetch(`${url}/history`);
+      const res = await fetch(`${url}/history`, { headers: getAuthHeaders() });
       if (res.ok) {
         const data = await res.json();
         if (data.history && data.history.length > 0) {
@@ -318,26 +341,26 @@ const App = () => {
       }
     } catch (e) {}
     return false;
-  }, []);
+  }, [getAuthHeaders]);
 
   const fetchProfile = useCallback(async (url) => {
     try {
-      const res = await fetch(`${url}/profile/me`);
+      const res = await fetch(`${url}/profile/me`, { headers: getAuthHeaders() });
       if (res.ok) {
         const data = await res.json();
         if (data.user) {
-          if (data.user.user_name) setUserName(data.user.user_name);
-          if (data.user.bio) setUserBio(data.user.bio);
+          setUserName(data.user.user_name || '');
+          setUserBio(data.user.bio || '');
         }
         if (data.companion) {
           if (data.companion.name) setCompanionName(data.companion.name);
-          if (data.companion.bio) setCompanionBio(data.companion.bio);
-          if (data.companion.greeting) setCompanionGreeting(data.companion.greeting);
+          if (data.companion.bio !== undefined) setCompanionBio(data.companion.bio);
+          if (data.companion.greeting !== undefined) setCompanionGreeting(data.companion.greeting);
           if (data.companion.avatar) setCompanionAvatar(data.companion.avatar.replace(/^\//, ''));
         }
       }
     } catch (e) {}
-  }, []);
+  }, [getAuthHeaders]);
 
   useEffect(() => {
     if (mode === 'backend') {
@@ -391,17 +414,22 @@ const App = () => {
       .trim();
     if (!clean) return;
     const fallbackSysSpeak = () => {
+      const pitch = currentGenderMode === 'boyfriend' ? 0.94 : 1.12;
+      const lang = isHinglishTextClient(clean) ? 'hi-IN' : 'en-IN';
       try {
         if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
-          if (window.SofiaAndroid.speakNative(clean)) return;
+          const started = window.SofiaAndroid.speakNative.length >= 3
+            ? window.SofiaAndroid.speakNative(clean, pitch, lang)
+            : window.SofiaAndroid.speakNative(clean);
+          if (started) return;
         }
       } catch (e) {}
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = isHinglishTextClient(clean) ? 'hi-IN' : 'en-IN';
-        utter.pitch = currentGenderMode === 'boyfriend' ? 0.94 : 1.12;
+        utter.lang = lang;
+        utter.pitch = pitch;
         utter.rate = 1.02;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
@@ -613,7 +641,7 @@ const App = () => {
         const cfg = getActiveProviderConfig();
         const res = await fetch(`${backendUrl}/chat`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
             message: spokenText,
             mod: currentMod,
@@ -664,6 +692,7 @@ const App = () => {
     onCallSummary: useCallback((summaryText) => {
       showToast(summaryText);
     }, [showToast]),
+    onErrorToast: showToast,
   });
 
   const handleDownloadTinyModel = useCallback(async (modelEntryOrUrl) => {
@@ -760,17 +789,20 @@ const App = () => {
 
   const handleTestTinyTtsVoice = useCallback(() => {
     if (!window.LocalTinyTTS) return;
+    const spk = (companionName || '').trim() || (currentGenderMode === 'boyfriend' ? 'Leo' : 'Sofia');
     const sample = currentGenderMode === 'boyfriend'
-      ? 'Heyy, main Leo hoon! Aaj ka din kaisa raha, tell me everything?'
-      : 'Heyy! Main Sofia hoon, tum kaisi ho? Let us talk offline together.';
+      ? `Heyy, main ${spk} hoon! Tum kaisi ho, aaj ka din kaisa raha?`
+      : `Heyy, main ${spk} hoon! Tum kaise ho, let us talk offline together.`;
     window.LocalTinyTTS.speak(sample, {
       onError: (e) => setTtsError(e?.message || 'Voice synthesis failed'),
     });
-  }, [currentGenderMode]);
+  }, [currentGenderMode, companionName]);
 
   const handleSendMessage = useCallback(async (textToSend, customType = 'text', customMedia = null) => {
+    if (isSendingRef.current) return;
     const text = (textToSend !== undefined ? textToSend : inputValue).trim();
     if (!text && !customMedia) return;
+    isSendingRef.current = true;
     if (customType === 'text') setInputValue('');
     setShowScrollBottom(false);
 
@@ -794,25 +826,16 @@ const App = () => {
       let companionMedia = null;
 
       if (customType === 'image') {
-        responseText = 'Cute pic! Saved that straight to my mind 🥰';
+        responseText = currentGenderMode === 'boyfriend'
+          ? 'Nice click! Lookin good—saved this in mind 🥰'
+          : 'Cute pic! Saved that straight to my mind 🥰';
         setLastActiveModeLabel('Media');
-      } else if (customType === 'voice') {
-        responseText = 'Loved your voice note! Sending one back 🌸';
-        const timerId = setTimeout(() => {
-          voiceTimersRef.current = voiceTimersRef.current.filter((id) => id !== timerId);
-          setMessages((prev) => [
-            ...prev,
-            { id: `v-${Date.now()}`, role: 'ai', text: 'Here is a voice note for you', type: 'voice', duration: '0:08', timestamp: new Date() },
-          ]);
-        }, 700);
-        voiceTimersRef.current.push(timerId);
-        setLastActiveModeLabel('Voice');
       } else if (mode === 'backend') {
         try {
           const cfg = getActiveProviderConfig();
           const res = await fetch(`${backendUrl}/chat`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({
               message: text,
               mod: currentMod,
@@ -892,8 +915,10 @@ const App = () => {
     } catch (e) {
       spokenTurnRef.current = false;
       setIsTyping(false);
+    } finally {
+      isSendingRef.current = false;
     }
-  }, [inputValue, messages, mode, backendUrl, currentMod, currentGenderMode, apiProvider, thinkingMode, userName, ferResult, tinyAiStatus, getActiveProviderConfig, fetchBackendState, callDirectCloudProvider, callTinyLocalAI, updateLocalMetrics, computeLocalResponse, simulateTypewriter, speakText, showToast]);
+  }, [inputValue, messages, mode, backendUrl, currentMod, currentGenderMode, apiProvider, thinkingMode, userName, ferResult, tinyAiStatus, responseStyle, moodVal, getAuthHeaders, getActiveProviderConfig, fetchBackendState, callDirectCloudProvider, callTinyLocalAI, updateLocalMetrics, computeLocalResponse, simulateTypewriter, speakText, showToast]);
 
   const chatDictation = useChatDictation({
     speechLang: callSession.speechLang,
@@ -917,7 +942,7 @@ const App = () => {
       try {
         const res = await fetch(`${backendUrl}/gift`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ gift_type: gift.id, message: giftNote.trim() }),
         });
         if (res.ok) {
@@ -940,6 +965,7 @@ const App = () => {
   }, [giftNote, mode, backendUrl, fetchBackendState, updateLocalMetrics, speakText]);
 
   const stopCamera = useCallback(() => {
+    camSeqRef.current += 1;
     setLiveScanActive(false);
     ferEmaRef.current = null;
     if (streamRef.current) {
@@ -956,6 +982,7 @@ const App = () => {
 
   const startCamera = useCallback(async (facingOverride) => {
     setFerError('');
+    const seq = ++camSeqRef.current;
     const facing = typeof facingOverride === 'string' ? facingOverride : cameraFacing;
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -982,10 +1009,15 @@ const App = () => {
         }
       }
       if (!stream) throw lastErr || new Error('Could not open camera');
+      if (seq !== camSeqRef.current || !ferModalOpenRef.current) {
+        stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+        return;
+      }
       ferEmaRef.current = null;
       streamRef.current = stream;
       setCameraActive(true);
     } catch (err) {
+      if (seq !== camSeqRef.current) return;
       const msg = err && err.name === 'NotAllowedError'
         ? 'Camera permission denied — tap Snap Photo or Upload Selfie below.'
         : 'Camera unavailable on this device — tap Snap Photo or Upload Selfie below.';
@@ -1026,7 +1058,7 @@ const App = () => {
         if (window.FEREngine) {
           const model = await window.FEREngine.loadWeights('models/fer_weights.json');
           result = window.FEREngine.predictMultiView
-            ? await window.FEREngine.predictMultiView(videoEl, model, { includePreview: !silent })
+            ? await window.FEREngine.predictMultiView(videoEl, model, { includePreview: !silent, includePixels: !silent && mode === 'backend' })
             : window.FEREngine.predictGrayscale48(window.FEREngine.imageElementToGrayscale48(videoEl), model);
         }
         if (silent && result && result.probabilities) {
@@ -1066,11 +1098,11 @@ const App = () => {
       } else if (typeof dataUrlOrVideo === 'string') {
         setFerPreviewUrl(dataUrlOrVideo);
         if (window.FEREngine) {
-          result = await window.FEREngine.predictFromDataUrl(dataUrlOrVideo, 'models/fer_weights.json');
+          result = await window.FEREngine.predictFromDataUrl(dataUrlOrVideo, 'models/fer_weights.json', { includePixels: !silent && mode === 'backend' });
         } else if (mode === 'backend') {
           const res = await fetch(`${backendUrl}/emotion/fer`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ image_base64: dataUrlOrVideo, apply_to_state: true }),
           });
           if (res.ok) result = await res.json();
@@ -1083,12 +1115,17 @@ const App = () => {
       else if (result.emotion === 'surprised') setMoodVal(1);
       else setMoodVal(0);
 
-      if (!silent && mode === 'backend' && typeof dataUrlOrVideo === 'string') {
-        fetch(`${backendUrl}/emotion/fer`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ image_base64: dataUrlOrVideo, apply_to_state: true }),
-        }).catch(() => {});
+      if (!silent && mode === 'backend') {
+        const ferPayload = result.pixels
+          ? { pixels: result.pixels, apply_to_state: true }
+          : (typeof dataUrlOrVideo === 'string' ? { image_base64: dataUrlOrVideo, apply_to_state: true } : null);
+        if (ferPayload) {
+          fetch(`${backendUrl}/emotion/fer`, {
+            method: 'POST',
+            headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify(ferPayload),
+          }).catch(() => {});
+        }
       }
     } catch (err) {
       if (!silent) setFerError(err.message || 'FER analysis failed');
@@ -1100,15 +1137,16 @@ const App = () => {
   useEffect(() => {
     if (!showFerModal || !cameraActive || !liveScanActive) return;
     let cancelled = false;
+    let timerId = null;
     const tick = async () => {
       if (cancelled) return;
       await analyzeFerFromSource(null, true, { silent: true });
+      if (!cancelled) timerId = setTimeout(tick, 900);
     };
     tick();
-    const id = setInterval(tick, 900);
     return () => {
       cancelled = true;
-      clearInterval(id);
+      if (timerId) clearTimeout(timerId);
     };
   }, [showFerModal, cameraActive, liveScanActive, analyzeFerFromSource]);
 
@@ -1134,7 +1172,16 @@ const App = () => {
         const res = await fetch(`${tempBackendUrl}/health`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const h = await res.json();
-        setApiTestStatus({ loading: false, ok: true, msg: `Connected (${h.provider}, FER ${h.fer_ready ? 'ready' : 'off'})` });
+        const provRes = await fetch(`${tempBackendUrl}/providers`, { headers: getAuthHeaders({}, tempAuthToken) });
+        if (provRes.status === 401 || provRes.status === 403) {
+          throw new Error('Server requires valid APP_AUTH_TOKEN');
+        }
+        const serverHasKey = provRes.ok ? !!((await provRes.json())?.configured?.[def.id]) : false;
+        if (def.requiresKey && !key && !serverHasKey) {
+          setApiTestStatus({ loading: false, ok: true, msg: `Server OK, but enter ${def.name} API key or save it in .env.` });
+        } else {
+          setApiTestStatus({ loading: false, ok: true, msg: `Connected (${h.provider}, FER ${h.fer_ready ? 'ready' : 'off'})` });
+        }
       } else {
         const headers = { 'Content-Type': 'application/json' };
         if (key) headers.Authorization = `Bearer ${key}`;
@@ -1159,6 +1206,7 @@ const App = () => {
 
   const saveSettings = useCallback(async () => {
     setBackendUrl(tempBackendUrl);
+    setAuthToken(tempAuthToken);
     setApiProvider(tempApiProvider);
     setThinkingMode(tempThinkingMode);
     setPollinationsModel(tempPollinationsModel);
@@ -1172,6 +1220,7 @@ const App = () => {
     setTheme(tempTheme);
 
     localStorage.setItem('backendUrl', tempBackendUrl);
+    localStorage.setItem('appAuthToken', tempAuthToken);
     localStorage.setItem('apiProvider', tempApiProvider);
     localStorage.setItem('apiProviderUserSet', '1');
     localStorage.setItem('thinkingMode', tempThinkingMode ? 'true' : 'false');
@@ -1189,23 +1238,27 @@ const App = () => {
       try {
         await fetch(`${tempBackendUrl}/settings`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }, tempAuthToken),
           body: JSON.stringify({
             mod: currentMod,
             gender_mode: currentGenderMode,
             api_provider: tempApiProvider,
             thinking_mode: tempThinkingMode,
             pollinations_model: tempPollinationsModel,
-            groq_key: tempGroqKey || undefined,
+            groq_key: tempGroqKey.trim(),
             groq_model: tempGroqModel,
-            openrouter_key: tempOpenrouterKey || undefined,
+            openrouter_key: tempOpenrouterKey.trim(),
             openrouter_model: tempOpenrouterModel,
-            opencode_zen_key: tempOpencodeZenKey || undefined,
+            opencode_zen_key: tempOpencodeZenKey.trim(),
             opencode_zen_model: tempOpencodeZenModel,
           }),
         });
         await fetchBackendState(tempBackendUrl);
+        await fetchBackendProviders(tempBackendUrl);
       } catch (e) {}
+    }
+    if (tempMode !== 'tiny_local' && window.LocalTinyAI && window.LocalTinyAI.isLoaded()) {
+      window.LocalTinyAI.unload().then(() => refreshTinyCache()).catch(() => {});
     }
     setShowSettingsModal(false);
     showToast('Settings saved');
@@ -1244,12 +1297,12 @@ const App = () => {
       try {
         await fetch(`${backendUrl}/profile/me`, {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ user_name: cleanUserName, bio: cleanUserBio }),
         });
         await fetch(`${backendUrl}/profile/companion`, {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ name: cleanPartnerName, bio: cleanPartnerBio, avatar: cleanAvatar }),
         });
       } catch (e) {}
@@ -1263,10 +1316,8 @@ const App = () => {
     if (!window.confirm('Reset conversation and bond progress?')) return;
     Object.values(typingIntervals.current).forEach((id) => clearInterval(id));
     typingIntervals.current = {};
-    voiceTimersRef.current.forEach((id) => clearTimeout(id));
-    voiceTimersRef.current = [];
     if (mode === 'backend') {
-      try { await fetch(`${backendUrl}/reset`, { method: 'POST' }); } catch (e) {}
+      try { await fetch(`${backendUrl}/reset`, { method: 'POST', headers: getAuthHeaders() }); } catch (e) {}
     }
     const blank = { affection: 0, level: 1, xp: 0, streak: 1, messagesCount: 0, achievements: [] };
     seenAchievementsRef.current = new Set();
@@ -1328,12 +1379,33 @@ const App = () => {
         currentGenderMode={currentGenderMode}
         onChangeGender={(g) => {
           setCurrentGenderMode(g);
+          const defaultGfBio = '22 · Design student, masala chai & late-night banter ✨';
+          const defaultBfBio = '23 · Music producer, late-night coffee & long drives ✨';
+          const isDefaultName = !companionName || companionName === 'Sofia' || companionName === 'Leo';
+          const nextName = isDefaultName ? (g === 'boyfriend' ? 'Leo' : 'Sofia') : companionName;
+          const isDefaultBio = !companionBio || companionBio === defaultGfBio || companionBio === defaultBfBio;
+          const nextBio = isDefaultBio ? (g === 'boyfriend' ? defaultBfBio : defaultGfBio) : companionBio;
+          if (isDefaultName) {
+            setCompanionName(nextName);
+            localStorage.setItem('companionName', nextName);
+          }
+          if (isDefaultBio) {
+            setCompanionBio(nextBio);
+            localStorage.setItem('companionBio', nextBio);
+          }
           if (mode === 'backend') {
             fetch(`${backendUrl}/settings`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
               body: JSON.stringify({ gender_mode: g }),
             }).catch(() => {});
+            if (isDefaultName || isDefaultBio) {
+              fetch(`${backendUrl}/profile/companion`, {
+                method: 'PUT',
+                headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({ name: nextName, bio: nextBio }),
+              }).catch(() => {});
+            }
           }
         }}
         currentMod={currentMod}
@@ -1342,7 +1414,7 @@ const App = () => {
           if (mode === 'backend') {
             fetch(`${backendUrl}/settings`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
               body: JSON.stringify({ mod: m }),
             }).catch(() => {});
           }
@@ -1379,6 +1451,7 @@ const App = () => {
           companionAvatar={companionAvatar}
           companionName={companionName}
           currentMod={currentMod}
+          currentGenderMode={currentGenderMode}
           providerName={mode === 'tiny_local' ? (tinyAiStatus?.name || 'Tiny AI') : mode === 'local' ? 'Offline Rules' : activeProviderCfg.name}
           isTyping={isTyping}
           ferResult={ferResult}
@@ -1461,6 +1534,7 @@ const App = () => {
             setShowEmojiPicker(false);
             textareaRef.current?.focus();
           }}
+          onErrorToast={showToast}
           textareaRef={textareaRef}
         />
       </main>
@@ -1509,6 +1583,8 @@ const App = () => {
         setTempMode={setTempMode}
         tempBackendUrl={tempBackendUrl}
         setTempBackendUrl={setTempBackendUrl}
+        tempAuthToken={tempAuthToken}
+        setTempAuthToken={setTempAuthToken}
         tempApiProvider={tempApiProvider}
         setTempApiProvider={setTempApiProvider}
         tempPollinationsModel={tempPollinationsModel}

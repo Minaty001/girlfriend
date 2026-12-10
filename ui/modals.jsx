@@ -36,11 +36,22 @@ const FerScannerModal = ({
   };
 
   const box = ferResult && ferResult.box ? ferResult.box : null;
-  const mirroredBox = box && cameraFacing === 'user'
-    ? { left: `${Math.max(0, 1 - (box.x + box.w)) * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }
-    : box
-      ? { left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }
-      : null;
+  let mirroredBox = null;
+  if (box) {
+    const srcW = box.srcW || 1;
+    const srcH = box.srcH || 1;
+    const scale = Math.max(1 / srcW, 1 / srcH);
+    const renW = srcW * scale;
+    const renH = srcH * scale;
+    const offX = (renW - 1) / 2;
+    const offY = (renH - 1) / 2;
+    const rawX = cameraFacing === 'user' ? Math.max(0, 1 - (box.x + box.w)) : box.x;
+    const leftPct = Math.max(0, Math.min(95, (rawX * renW - offX) * 100));
+    const topPct = Math.max(0, Math.min(95, (box.y * renH - offY) * 100));
+    const widthPct = Math.max(5, Math.min(100 - leftPct, box.w * renW * 100));
+    const heightPct = Math.max(5, Math.min(100 - topPct, box.h * renH * 100));
+    mirroredBox = { left: `${leftPct}%`, top: `${topPct}%`, width: `${widthPct}%`, height: `${heightPct}%` };
+  }
 
   return (
     <ModalDialog isOpen={isOpen} onClose={onClose} titleId="fer-modal-title" maxWidth="max-w-md">
@@ -279,6 +290,8 @@ const SettingsModal = ({
   setTempMode,
   tempBackendUrl,
   setTempBackendUrl,
+  tempAuthToken,
+  setTempAuthToken,
   tempApiProvider,
   setTempApiProvider,
   tempPollinationsModel,
@@ -390,17 +403,32 @@ const SettingsModal = ({
       )}
 
       {tempMode === 'backend' && (
-        <div>
-          <label htmlFor="cfg-backend-url" className="text-xs font-semibold text-slate-800 dark:text-plum-100 block mb-1">
-            FastAPI Server URL
-          </label>
-          <input
-            id="cfg-backend-url"
-            type="url"
-            value={tempBackendUrl}
-            onChange={(e) => setTempBackendUrl(e.target.value)}
-            className="w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
-          />
+        <div className="space-y-2">
+          <div>
+            <label htmlFor="cfg-backend-url" className="text-xs font-semibold text-slate-800 dark:text-plum-100 block mb-1">
+              FastAPI Server URL
+            </label>
+            <input
+              id="cfg-backend-url"
+              type="url"
+              value={tempBackendUrl}
+              onChange={(e) => setTempBackendUrl(e.target.value)}
+              className="w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div>
+            <label htmlFor="cfg-auth-token" className="text-xs font-semibold text-slate-800 dark:text-plum-100 block mb-1">
+              Server Auth Token (Optional for LAN)
+            </label>
+            <input
+              id="cfg-auth-token"
+              type="password"
+              value={tempAuthToken || ''}
+              onChange={(e) => setTempAuthToken && setTempAuthToken(e.target.value)}
+              placeholder="APP_AUTH_TOKEN if set on server"
+              className="w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
+            />
+          </div>
         </div>
       )}
 
@@ -586,40 +614,6 @@ const SettingsModal = ({
   </ModalDialog>
 );
 
-// ─── Avatar Image Downscaler (Prevents 5MB localStorage Quota Crash) ─
-function compressAvatarFile(file, maxDim = 256) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read selected image file.'));
-    reader.onload = (ev) => {
-      const dataUrl = ev.target?.result;
-      if (typeof dataUrl !== 'string') {
-        reject(new Error('Invalid image data.'));
-        return;
-      }
-      const img = new Image();
-      img.onerror = () => reject(new Error('Unsupported image format.'));
-      img.onload = () => {
-        try {
-          const scale = Math.min(1, maxDim / Math.max(img.width || maxDim, img.height || maxDim));
-          const w = Math.max(1, Math.round((img.width || maxDim) * scale));
-          const h = Math.max(1, Math.round((img.height || maxDim) * scale));
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
-        } catch (err) {
-          resolve(dataUrl.length < 350000 ? dataUrl : dataUrl.slice(0, 0));
-        }
-      };
-      img.src = dataUrl;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
 // ─── Edit Profile Modal ─────────────────────────────────────────────
 const EditProfileModal = ({
   isOpen,
@@ -674,7 +668,7 @@ const EditProfileModal = ({
                 if (!f) return;
                 setAvatarError('');
                 try {
-                  const compressed = await compressAvatarFile(f, 256);
+                  const compressed = await compressImageFile(f, 256);
                   if (!compressed) throw new Error('Image too large — choose a smaller photo.');
                   setTempCompanionAvatar(compressed);
                 } catch (err) {
@@ -774,6 +768,8 @@ const CallOverlayModal = ({
   onEndCall,
 }) => {
   const [quickSay, setQuickSay] = useState('');
+  const callPanelRef = useRef(null);
+  useFocusTrap(!!activeCall, callPanelRef, onEndCall);
   if (!activeCall) return null;
 
   const formatted = `${String(Math.floor(callTime / 60)).padStart(2, '0')}:${String(callTime % 60).padStart(2, '0')}`;
@@ -812,6 +808,8 @@ const CallOverlayModal = ({
 
   return (
     <div
+      ref={callPanelRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={`${companionName} ${activeCall} call`}
@@ -1238,12 +1236,13 @@ const TinyAiModal = ({
               Get
             </button>
           </div>
-          <label className="w-full min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-bold text-pastelPink-700 dark:text-plum-100 flex items-center justify-center gap-2 cursor-pointer hover:bg-pastelPink-50 dark:hover:bg-plum-800 btn-press">
+          <label className={`w-full min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-bold text-pastelPink-700 dark:text-plum-100 flex items-center justify-center gap-2 btn-press ${downloadingId ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-pastelPink-50 dark:hover:bg-plum-800'}`}>
             <Icon name="download" className="w-4 h-4" />
             <span>Import .gguf File from Phone Storage</span>
             <input
               type="file"
               accept=".gguf"
+              disabled={!!downloadingId}
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -1252,6 +1251,34 @@ const TinyAiModal = ({
               }}
             />
           </label>
+          {(() => {
+            const catalogUrls = new Set(catalog.map((m) => m.url));
+            const customCached = (cachedModels || []).filter((c) => !catalogUrls.has(c.url));
+            if (customCached.length === 0) return null;
+            return (
+              <div className="pt-2 border-t border-pastelPink-200/50 dark:border-plum-800 space-y-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-plum-300">
+                  Cached Custom Models
+                </div>
+                {customCached.map((c) => (
+                  <div key={c.url} className="flex items-center justify-between gap-2 text-xs bg-cream-50 dark:bg-plum-950/60 px-2.5 py-1.5 rounded-xl border border-pastelPink-200/70 dark:border-plum-800">
+                    <span className="truncate font-medium text-slate-800 dark:text-plum-100">
+                      {c.url.split('/').pop()} ({c.sizeMB} MB)
+                    </span>
+                    <button
+                      type="button"
+                      disabled={!!downloadingId}
+                      onClick={() => onDeleteModel(c.url)}
+                      aria-label={`Delete cached ${c.url.split('/').pop()}`}
+                      className="touch-target shrink-0 text-red-600 dark:text-red-300 flex items-center justify-center btn-press"
+                    >
+                      <Icon name="trash" className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </div>
       </div>
     </ModalDialog>

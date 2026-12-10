@@ -258,7 +258,7 @@
 
   function _fallbackPortraitBox(w, h) {
     const minSide = Math.min(w, h);
-    const side = Math.max(48, Math.round(minSide * 0.72));
+    const side = Math.min(minSide, Math.max(Math.min(minSide, 48), Math.round(minSide * 0.72)));
     const sx = Math.max(0, Math.min(w - side, Math.round((w - side) / 2)));
     const sy = Math.max(0, Math.min(h - side, Math.round((h - side) * 0.36)));
     return {
@@ -267,7 +267,7 @@
       side,
       srcW: w,
       srcH: h,
-      normBox: { x: sx / w, y: sy / h, w: side / w, h: side / h },
+      normBox: { x: sx / w, y: sy / h, w: side / w, h: side / h, srcW: w, srcH: h },
       method: "center_crop",
     };
   }
@@ -346,7 +346,7 @@
       side: Math.round(side),
       srcW: w,
       srcH: h,
-      normBox: { x: sx / w, y: sy / h, w: side / w, h: side / h },
+      normBox: { x: sx / w, y: sy / h, w: side / w, h: side / h, srcW: w, srcH: h },
       method: "skin_roi",
       avgLum: Math.round(avgLum),
     };
@@ -385,7 +385,7 @@
             side: Math.round(side),
             srcW: w,
             srcH: h,
-            normBox: { x: sx / w, y: sy / h, w: side / w, h: side / h },
+            normBox: { x: sx / w, y: sy / h, w: side / w, h: side / h, srcW: w, srcH: h },
             method: "face_detector",
           };
         }
@@ -477,6 +477,7 @@
       box: box.normBox,
       detectionMethod: box.method,
       faceCropDataUrl,
+      pixels: options.includePixels ? Array.from(grayOrig, (v) => Number(v.toFixed(4))) : undefined,
       trained_model_loaded: true,
     };
   }
@@ -499,11 +500,11 @@
     });
   }
 
-  async function predictFromDataUrl(dataUrl, weightsUrl) {
+  async function predictFromDataUrl(dataUrl, weightsUrl, options = {}) {
     const m = await loadWeights(weightsUrl);
     const decoded = await _decodeDataUrlImage(dataUrl);
     try {
-      return await predictMultiView(decoded.source, m, { includePreview: true });
+      return await predictMultiView(decoded.source, m, { includePreview: true, includePixels: !!options.includePixels });
     } finally {
       decoded.cleanup();
     }

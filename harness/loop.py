@@ -101,7 +101,11 @@ def evaluate_split_local(split_items: list, playbook: dict) -> dict:
         msg = item["message"]
 
         if Brain.firewall_check(msg):
-            raw = Brain.handle_firewall_violation(Brain.firewall_check(msg))
+            raw = Brain.handle_firewall_violation(
+                Brain.firewall_check(msg),
+                gender=st["gender_mode"],
+                prefer_hinglish=Brain.is_hinglish(msg),
+            )
             deep_emo = {"primary": "neutral", "strategy": "chill_banter", "valence": 0.0, "arousal": 0.0}
             intent = "firewall"
         else:
@@ -112,6 +116,7 @@ def evaluate_split_local(split_items: list, playbook: dict) -> dict:
 
         # Ensure system prompt compiles cleanly with active playbook
         sys_prompt = build_girlfriend_system_prompt(st, deep_emotion=deep_emo, playbook=playbook)
+        raw_ev = evaluate_reply(raw, msg, st["mod"], st["gender_mode"])
         final_reply, report, rewrote = enforce_girlfriend_reply(raw, msg, st)
         ev = evaluate_reply(final_reply, msg, st["mod"], st["gender_mode"])
 
@@ -128,6 +133,7 @@ def evaluate_split_local(split_items: list, playbook: dict) -> dict:
             "strategy": deep_emo.get("strategy"),
             "input": msg,
             "raw_draft": raw,
+            "raw_passed": raw_ev["passed"],
             "final_reply": final_reply,
             "prompt_tokens_approx": len(sys_prompt.split()),
             "rewrote": rewrote,
@@ -135,9 +141,13 @@ def evaluate_split_local(split_items: list, playbook: dict) -> dict:
         })
 
     n = max(1, len(split_items))
+    raw_passed_count = sum(1 for tr in traces if tr["raw_passed"])
+    rewrote_count = sum(1 for tr in traces if tr["rewrote"])
     return {
         "mean_score": round(total_score / n, 4),
         "pass_rate": round(passed / n, 4),
+        "raw_pass_rate": round(raw_passed_count / n, 4),
+        "rewrote_count": rewrote_count,
         "passed_count": passed,
         "total": len(split_items),
         "traces": traces,

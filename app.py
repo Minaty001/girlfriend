@@ -38,18 +38,31 @@ from memory import VectorMemory, LightweightMemory
 from harness import evaluate_reply, enforce_girlfriend_reply, log_harness_event
 from harness.prompts import build_girlfriend_few_shot
 
+# ─── Data Directory (overridable via env for Docker) ──────────
+DATA_DIR = os.environ.get("DATA_DIR", "")
+if DATA_DIR and not DATA_DIR.endswith("/"):
+    DATA_DIR += "/"
+if DATA_DIR:
+    os.makedirs(DATA_DIR, exist_ok=True)
+
+CHAT_HISTORY_FILE = DATA_DIR + "chat_history.json"
+STATE_FILE = DATA_DIR + "state.json"
+LIGHTWEIGHT_MEM_FILE = DATA_DIR + "memories_index.json"
+UPLOAD_DIR = DATA_DIR + "uploads"
+LOG_FILE = DATA_DIR + "sofia.log"
+
 # ─── Structured Logging (sofia.log) ─────────────────────────────
 logger = logging.getLogger("sofia")
 if not logger.handlers:
     logger.setLevel(logging.INFO)
     _fmt = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
-    _fh = logging.FileHandler("sofia.log", encoding="utf-8")
+    _fh = logging.FileHandler(LOG_FILE, encoding="utf-8")
     _fh.setFormatter(_fmt)
     logger.addHandler(_fh)
 
 
 # ─── Zero-Dependency .env Loader & Updater ──────────────────────
-DOTENV_PATH = os.environ.get("DOTENV_PATH", ".env")
+DOTENV_PATH = os.environ.get("DOTENV_PATH", (DATA_DIR + ".env") if DATA_DIR else ".env")
 
 
 def _load_dotenv(path: str = DOTENV_PATH):
@@ -239,15 +252,6 @@ DEFAULT_API_PROVIDER = os.environ.get(
     "groq" if GROQ_API_KEY else "opencode_zen" if OPENCODE_ZEN_API_KEY else "openrouter" if OPENROUTER_API_KEY else "pollinations",
 )
 
-# ─── Data Directory (overridable via env for Docker) ──────────
-DATA_DIR = os.environ.get("DATA_DIR", "")
-if DATA_DIR and not DATA_DIR.endswith("/"):
-    DATA_DIR += "/"
-
-CHAT_HISTORY_FILE = DATA_DIR + "chat_history.json"
-STATE_FILE = DATA_DIR + "state.json"
-LIGHTWEIGHT_MEM_FILE = DATA_DIR + "memories_index.json"
-
 _chat_history_cache = None
 
 
@@ -325,7 +329,7 @@ def get_vector_memory():
     global _memory_instance
     if _memory_instance is None:
         try:
-            vm = VectorMemory()
+            vm = VectorMemory(persist_dir=DATA_DIR + "chroma_db")
             vm._ensure_deps()
             _memory_instance = vm
         except ImportError:
@@ -398,6 +402,8 @@ class SettingsModel(BaseModel):
     groq_key: Optional[str] = None
     groq_model: Optional[str] = None
     gender_mode: Optional[str] = None
+    mood_state: Optional[str] = None
+    response_style: Optional[str] = None
     api_provider: Optional[str] = None
     thinking_mode: Optional[bool] = None
     openrouter_key: Optional[str] = None
@@ -526,7 +532,7 @@ async def read_upload(filename: str):
     media_type = _ALLOWED_AVATAR_TYPES.get(ext)
     if not media_type:
         raise HTTPException(status_code=404, detail="File not found")
-    path = os.path.join("uploads", safe_name)
+    path = os.path.join(UPLOAD_DIR, safe_name)
     if os.path.exists(path):
         return FileResponse(path, media_type=media_type, headers={"X-Content-Type-Options": "nosniff"})
     raise HTTPException(status_code=404, detail="File not found")
@@ -543,7 +549,7 @@ async def get_version():
     return {"version": VERSION, "name": "Neural Core AI", "fer_ready": fer_classifier.is_ready()}
 
 
-@app.get("/providers")
+@app.get("/providers", dependencies=[Depends(_require_local_or_token)])
 async def get_providers():
     """Return live free provider & model catalog + active backend key availability."""
     active_provider = state.get("api_provider", DEFAULT_API_PROVIDER)
@@ -590,7 +596,7 @@ async def health():
     }
 
 
-@app.get("/state", response_model=StateResponse)
+@app.get("/state", response_model=StateResponse, dependencies=[Depends(_require_local_or_token)])
 async def get_state():
     dominant_emo = max(state["emos"].items(), key=lambda x: x[1])[0]
     emo_data = next((e for e in EMOS if e["name"] == dominant_emo), EMOS[0])
@@ -628,7 +634,7 @@ def _apply_fer_to_state(fer_result: dict):
     save_state(state)
 
 
-@app.post("/emotion/fer")
+@app.post("/emotion/fer", dependencies=[Depends(_require_local_or_token)])
 async def classify_fer_json(req: FERPixelsRequest):
     """Classify facial expression using the trained Kaggle FER-2013 model."""
     if not fer_classifier.is_ready():
@@ -658,7 +664,7 @@ async def classify_fer_json(req: FERPixelsRequest):
     return result
 
 
-@app.post("/emotion/fer/upload")
+@app.post("/emotion/fer/upload", dependencies=[Depends(_require_local_or_token)])
 async def classify_fer_upload(file: UploadFile = File(...), apply_to_state: bool = True):
     """Classify facial expression from an uploaded selfie/photo using FER-2013 model."""
     if not fer_classifier.is_ready():
@@ -745,7 +751,7 @@ def _resolve_provider_config(provider: str, model_override: Optional[str] = None
     return None
 
 
-@app.post("/chat", response_model=ChatResponse)
+@app.post("/chat", response_model=ChatResponse, dependencies=[Depends(_require_local_or_token)])
 async def process_chat(req: ChatRequest):
     global state
 
@@ -757,12 +763,33 @@ async def process_chat(req: ChatRequest):
     async with _state_lock:
         chat_history = load_chat_history()
 
+        if req.user_name and req.user_name.strip():
+            clean_name = req.user_name.strip()
+            is_placeholder = clean_name.lower() in ("user", "none", "null", "unknown")
+            if not is_placeholder or not state.get("user_name"):
+                state["user_name"] = "User" if is_placeholder else clean_name
+                if not is_placeholder:
+                    profile.profile["user_name_detected"] = clean_name
+        if req.mod:
+            state["mod"] = resolve_mod_key(req.mod)
+        if req.gender_mode in ("girlfriend", "boyfriend"):
+            state["gender_mode"] = req.gender_mode
+        if req.mood_state:
+            state["mood_state"] = req.mood_state
+        if req.response_style:
+            state["response_style"] = req.response_style
+
         violations = Brain.firewall_check(text)
         if violations:
-            raw_fw = Brain.handle_firewall_violation(violations)
+            raw_fw = Brain.handle_firewall_violation(
+                violations,
+                gender=state.get("gender_mode", "girlfriend"),
+                prefer_hinglish=Brain.is_hinglish(text),
+            )
             response_text, _, _ = enforce_girlfriend_reply(raw_fw, text, state)
-            chat_history = append_to_history(chat_history, "user", text)
-            chat_history = append_to_history(chat_history, "assistant", response_text)
+            if not req.is_voice_call:
+                chat_history = append_to_history(chat_history, "user", text)
+                append_to_history(chat_history, "assistant", response_text)
             dominant_emo = max(state["emos"].items(), key=lambda x: x[1])[0]
             emo_data = next((e for e in EMOS if e["name"] == dominant_emo), EMOS[0])
             return ChatResponse(
@@ -778,30 +805,24 @@ async def process_chat(req: ChatRequest):
                 mode="local",
             )
 
-        if req.user_name and req.user_name.strip():
-            clean_name = req.user_name.strip()
-            if clean_name != "User" or not state.get("user_name"):
-                state["user_name"] = clean_name
-                if clean_name != "User":
-                    profile.profile["user_name_detected"] = clean_name
-        if req.mod:
-            state["mod"] = resolve_mod_key(req.mod)
-        if req.gender_mode in ("girlfriend", "boyfriend"):
-            state["gender_mode"] = req.gender_mode
-        if req.mood_state:
-            state["mood_state"] = req.mood_state
-        if req.response_style:
-            state["response_style"] = req.response_style
         state["messages_count"] += 1
 
         intent = Brain.detect_intent(text)
         analysis = Brain.analyze(text, intent)
 
+        face_emo_clean = None
+        if isinstance(req.face_emotion, dict) and isinstance(req.face_emotion.get("emotion"), str):
+            try:
+                fconf = float(req.face_emotion.get("confidence", 0.5))
+            except (TypeError, ValueError):
+                fconf = 0.5
+            face_emo_clean = {"emotion": req.face_emotion["emotion"].strip(), "confidence": max(0.0, min(1.0, fconf))}
+
         emotion_context = {
             "user_id": "default",
             "state": state,
             "intent": intent,
-            "face_emotion": req.face_emotion,
+            "face_emotion": face_emo_clean,
         }
         deep_emotion = await emotion_engine.analyze(text, emotion_context)
         state["valence"] = deep_emotion.get("valence", state.get("valence", 0.15))
@@ -986,9 +1007,10 @@ async def process_chat(req: ChatRequest):
             state["affection"] = min(10000, state["affection"] + random.randint(1, 3))
 
         state = update_emos(state, intent)
-        if req.face_emotion and req.face_emotion.get("emotion"):
-            mapped_face = FER_TO_COMPANION.get(req.face_emotion["emotion"].lower(), "neutral")
-            state = update_emos(state, mapped_face)
+        if isinstance(req.face_emotion, dict) and isinstance(req.face_emotion.get("emotion"), str):
+            mapped_face = FER_TO_COMPANION.get(req.face_emotion["emotion"].strip().lower(), "neutral")
+            if mapped_face in state.get("emos", {}):
+                state["emos"][mapped_face] = min(100, state["emos"][mapped_face] + 10)
 
         state, leveled_up = add_xp(state)
         state, _ = check_streak(state)
@@ -1046,9 +1068,9 @@ _GIFT_EMOJI_MAP = {
 }
 
 
-@app.post("/gift", response_model=GiftResponse)
+@app.post("/gift", response_model=GiftResponse, dependencies=[Depends(_require_local_or_token)])
 async def give_gift(req: GiftRequest):
-
+    global state
     gift_values = {
         "flower": (15, "🌸"),
         "heart": (25, "💖"),
@@ -1087,13 +1109,20 @@ async def give_gift(req: GiftRequest):
             special = True
 
         if state["affection"] > 5000 and random.random() < 0.2:
-            special_responses = [
-                "💞 Tum itna pyaar karte ho na, sach me dil bhar aata hai.",
-                "Har chhoti cheez jo tum mere liye karte ho bohot special lagti hai ❤️",
-            ]
+            if state.get("gender_mode") == "boyfriend":
+                special_responses = [
+                    "💞 Tum itna pyaar karti ho na, sach me dil bhar aata hai.",
+                    "Har chhoti cheez jo tum mere liye karti ho bohot special lagti hai ❤️",
+                ]
+            else:
+                special_responses = [
+                    "💞 Tum itna pyaar karte ho na, sach me dil bhar aata hai.",
+                    "Har chhoti cheez jo tum mere liye karte ho bohot special lagti hai ❤️",
+                ]
             response_text += " " + random.choice(special_responses)
             special = True
 
+        state, _ = check_achievements(state)
         save_state(state)
         new_affection = state["affection"]
 
@@ -1111,6 +1140,7 @@ async def reset_state():
     async with _state_lock:
         _session_epoch += 1
         state = default_state()
+        state["api_provider"] = DEFAULT_API_PROVIDER
         save_state(state)
         save_chat_history([])
         profile.clear()
@@ -1148,13 +1178,16 @@ async def update_settings(settings: SettingsModel):
                 profile.profile["user_name_detected"] = settings.user_name.strip()
                 profile.save_profile()
 
-        if settings.groq_key is not None and settings.groq_key != "":
-            GROQ_API_KEY = settings.groq_key
-            os.environ["GROQ_API_KEY"] = GROQ_API_KEY
+        if settings.groq_key is not None:
+            GROQ_API_KEY = settings.groq_key.strip()
+            if GROQ_API_KEY:
+                os.environ["GROQ_API_KEY"] = GROQ_API_KEY
+            else:
+                os.environ.pop("GROQ_API_KEY", None)
             env_updates["GROQ_API_KEY"] = GROQ_API_KEY
 
-        if settings.groq_model:
-            GROQ_MODEL = settings.groq_model
+        if settings.groq_model and settings.groq_model.strip():
+            GROQ_MODEL = settings.groq_model.strip()
             os.environ["GROQ_MODEL"] = GROQ_MODEL
             env_updates["GROQ_MODEL"] = GROQ_MODEL
 
@@ -1163,6 +1196,12 @@ async def update_settings(settings: SettingsModel):
                 state["gender_mode"] = settings.gender_mode
             else:
                 raise HTTPException(status_code=400, detail="Invalid gender mode. Choose from: girlfriend, boyfriend")
+
+        if settings.mood_state and settings.mood_state.strip():
+            state["mood_state"] = settings.mood_state.strip()
+
+        if settings.response_style and settings.response_style.strip():
+            state["response_style"] = settings.response_style.strip()
 
         if settings.api_provider:
             if settings.api_provider in PROVIDER_CATALOG:
@@ -1178,28 +1217,34 @@ async def update_settings(settings: SettingsModel):
         if settings.thinking_mode is not None:
             state["thinking_mode"] = settings.thinking_mode
 
-        if settings.openrouter_key is not None and settings.openrouter_key != "":
-            OPENROUTER_API_KEY = settings.openrouter_key
-            os.environ["OPENROUTER_API_KEY"] = OPENROUTER_API_KEY
+        if settings.openrouter_key is not None:
+            OPENROUTER_API_KEY = settings.openrouter_key.strip()
+            if OPENROUTER_API_KEY:
+                os.environ["OPENROUTER_API_KEY"] = OPENROUTER_API_KEY
+            else:
+                os.environ.pop("OPENROUTER_API_KEY", None)
             env_updates["OPENROUTER_API_KEY"] = OPENROUTER_API_KEY
 
-        if settings.openrouter_model:
-            OPENROUTER_MODEL = settings.openrouter_model
+        if settings.openrouter_model and settings.openrouter_model.strip():
+            OPENROUTER_MODEL = settings.openrouter_model.strip()
             os.environ["OPENROUTER_MODEL"] = OPENROUTER_MODEL
             env_updates["OPENROUTER_MODEL"] = OPENROUTER_MODEL
 
-        if settings.opencode_zen_key is not None and settings.opencode_zen_key != "":
-            OPENCODE_ZEN_API_KEY = settings.opencode_zen_key
-            os.environ["OPENCODE_ZEN_API_KEY"] = OPENCODE_ZEN_API_KEY
+        if settings.opencode_zen_key is not None:
+            OPENCODE_ZEN_API_KEY = settings.opencode_zen_key.strip()
+            if OPENCODE_ZEN_API_KEY:
+                os.environ["OPENCODE_ZEN_API_KEY"] = OPENCODE_ZEN_API_KEY
+            else:
+                os.environ.pop("OPENCODE_ZEN_API_KEY", None)
             env_updates["OPENCODE_ZEN_API_KEY"] = OPENCODE_ZEN_API_KEY
 
-        if settings.opencode_zen_model:
-            OPENCODE_ZEN_MODEL = settings.opencode_zen_model
+        if settings.opencode_zen_model and settings.opencode_zen_model.strip():
+            OPENCODE_ZEN_MODEL = settings.opencode_zen_model.strip()
             os.environ["OPENCODE_ZEN_MODEL"] = OPENCODE_ZEN_MODEL
             env_updates["OPENCODE_ZEN_MODEL"] = OPENCODE_ZEN_MODEL
 
-        if settings.pollinations_model:
-            POLLINATIONS_MODEL = settings.pollinations_model
+        if settings.pollinations_model and settings.pollinations_model.strip():
+            POLLINATIONS_MODEL = settings.pollinations_model.strip()
             os.environ["POLLINATIONS_MODEL"] = POLLINATIONS_MODEL
             env_updates["POLLINATIONS_MODEL"] = POLLINATIONS_MODEL
 
@@ -1319,15 +1364,25 @@ async def update_my_profile(req: ProfileMeUpdate):
 
 @app.put("/profile/companion", dependencies=[Depends(_require_local_or_token)])
 async def update_companion_profile(req: CompanionProfileUpdate):
+    if req.avatar is not None:
+        av = req.avatar.strip()
+        valid_avatar = (
+            av in ("", "sofia_avatar.jpg", "/sofia_avatar.jpg")
+            or av.startswith("/uploads/")
+            or bool(re.match(r"^data:image/(?:jpeg|jpg|png|webp|gif);base64,", av, re.I))
+        )
+        if not valid_avatar:
+            raise HTTPException(status_code=400, detail="Invalid avatar URL format")
+
     async with _state_lock:
         if req.name is not None:
-            companion_profile["name"] = req.name
+            companion_profile["name"] = req.name.strip() or companion_profile.get("name", "Sofia")
         if req.bio is not None:
-            companion_profile["bio"] = req.bio
+            companion_profile["bio"] = req.bio.strip()
         if req.greeting is not None:
-            companion_profile["greeting"] = req.greeting
+            companion_profile["greeting"] = req.greeting.strip()
         if req.avatar is not None:
-            companion_profile["avatar"] = req.avatar
+            companion_profile["avatar"] = req.avatar.strip() or "sofia_avatar.jpg"
         if req.personality_tags is not None:
             companion_profile["personality_tags"] = req.personality_tags
         save_companion_profile(companion_profile)
@@ -1347,12 +1402,12 @@ async def upload_avatar(file: UploadFile = File(...)):
     if not _is_valid_image_bytes(content, ext):
         raise HTTPException(status_code=400, detail="File contents do not match a valid image")
 
-    os.makedirs("uploads", exist_ok=True)
-    dest = f"uploads/avatar{ext}"
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    dest = os.path.join(UPLOAD_DIR, f"avatar{ext}")
     with open(dest, "wb") as f:
         f.write(content)
     async with _state_lock:
-        companion_profile["avatar"] = "/" + dest
+        companion_profile["avatar"] = f"/uploads/avatar{ext}"
         save_companion_profile(companion_profile)
     return {"avatar_url": companion_profile["avatar"]}
 

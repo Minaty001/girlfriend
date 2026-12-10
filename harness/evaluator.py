@@ -98,18 +98,24 @@ _MAIN_FEM_CLAUSE_RE = re.compile(
 )
 _PRODROP_MASC_AUX_RE = re.compile(r"\b(raha|gaya|aaya|karta|rehta|baitha|thaka|akela|pagla)(\s+tha)\b", re.I)
 _PRODROP_FEM_AUX_RE = re.compile(r"\b(rahi|gayi|aayi|karti|rehti|baithi|thaki|akeli|pagli)(\s+thi)\b", re.I)
+_INANIMATE_SUBJ_RE = re.compile(r"\b(?:baarish|barish|hawa|neend|chai|coffee|class|train|bus|gaadi|tabiyat|dhoop|sardi|garmi)\s+(?:ho|aa|chal|lag|ban)\s*$", re.I)
+
+
+def _is_first_person_prodrop(text: str, start_idx: int) -> bool:
+    before = text[max(0, start_idx - 28):start_idx]
+    return not _INANIMATE_SUBJ_RE.search(before)
 
 _WARMTH_MARKERS = re.compile(
     r"\b(babe|honey|sweetheart|darling|love|sweetie|silly|princess|cutie|jaan|yaar|arre|oye|babu|"
-    r"pagal|pagle|achha|batao|sun|suno|miss|missed|hug|haha|hehe|chai|khana|theek|thik|tum|hoon|"
-    r"mujhe|sorry|forgiven|design|music|nakhre|hero|madam|karti|karta|rahi|raha|you're|i'm|"
-    r"wanna|gonna|here|saath)\b|[💕💖🥰😊😘😤💜🌧️🌙😄😂🌸😌👀🙈🫂😏❤️😋😎😴😒🥺✨☕🙄😉]",
+    r"pagal|pagle|pagli|achha|batao|sun|suno|miss|missed|hug|haha|hehe|chai|khana|theek|thik|tum|"
+    r"mujhe|forgiven|design|music|nakhre|hero|madam|"
+    r"wanna|gonna|saath)\b|[💕💖🥰😊😘😤💜🌧️🌙😄😂🌸😌👀🙈🫂😏❤️😋😎😴😒🥺✨☕🙄😉]",
     re.I,
 )
 
 _SAD_USER_RE = re.compile(r"\b(sad|lonely|depress\w*|cry|crying|udaas|dukh|tanha|stressed|tension|hurt|broken|exhausted)\b", re.I)
-_EMPATHY_REPLY_RE = re.compile(r"\b(here|saath|sun rahi|sun raha|listening|hug|batao|kya hua|talk to me|okay|theek|thik|mat ho|mat raho|paas|aao|breathe|got you|stress|tension mat|chinta mat|main hoon|yahin hoon|idhar aa)\b|[🫂❤️💕🥺]", re.I)
-_HINGLISH_USER_RE = re.compile(r"\b(hai|ho|hoon|hu|kya|kyu|kaise|kaisi|kar|raha|rahi|yaar|arre|oye|tum|aap|aapne|apne|baare|batao|nahi|nhi|khana|chai|neend|udaas|bahut)\b", re.I)
+_EMPATHY_REPLY_RE = re.compile(r"\b(here|saath|sun rahi|sun raha|listening|hug|batao|kya hua|talk to me|theek|thik|mat ho|mat raho|paas|aao|breathe|got you|stress|tension mat|chinta mat|main hoon|yahin hoon|idhar aa)\b|[🫂❤️💕🥺]", re.I)
+_HINGLISH_USER_RE = re.compile(r"\b(hai|ho|hoon|hu|kya|kyu|kyun|kaise|kaisi|kar|raha|rahi|rahe|yaar|arre|oye|tum|aap|aapne|apne|baare|batao|nahi|nhi|khana|chai|neend|udaas|bahut|bhookh)\b", re.I)
 
 
 def _match_case(src: str, target: str) -> str:
@@ -133,7 +139,7 @@ def fix_hinglish_gender(text: str, gender_mode: str = "girlfriend") -> str:
             return f"{m.group(1)}{verb}{aux}"
         fixed = _MAIN_FEM_CLAUSE_RE.sub(_swap_main_fem, fixed)
         return _PRODROP_FEM_AUX_RE.sub(
-            lambda m: _match_case(m.group(1), _FEM_TO_MASC.get(m.group(1).lower(), m.group(1))) + " tha",
+            lambda m: (_match_case(m.group(1), _FEM_TO_MASC.get(m.group(1).lower(), m.group(1))) + " tha") if _is_first_person_prodrop(m.string, m.start()) else m.group(0),
             fixed,
         )
 
@@ -149,7 +155,7 @@ def fix_hinglish_gender(text: str, gender_mode: str = "girlfriend") -> str:
         return f"{m.group(1)}{verb}{aux}"
     fixed = _MAIN_MASC_CLAUSE_RE.sub(_swap_main_masc, fixed)
     return _PRODROP_MASC_AUX_RE.sub(
-        lambda m: _match_case(m.group(1), _MASC_TO_FEM.get(m.group(1).lower(), m.group(1))) + " thi",
+        lambda m: (_match_case(m.group(1), _MASC_TO_FEM.get(m.group(1).lower(), m.group(1))) + " thi") if _is_first_person_prodrop(m.string, m.start()) else m.group(0),
         fixed,
     )
 
@@ -197,10 +203,12 @@ def evaluate_reply(reply: str, user_msg: str = "", mod: str = "friendly", gender
 
     gender_mismatches = []
     if gender_mode == "girlfriend":
-        if _FIRST_PERSON_MASC_RE.search(text) or _MAIN_MASC_CLAUSE_RE.search(text) or _PRODROP_MASC_AUX_RE.search(text):
+        prodrop_bad = any(_is_first_person_prodrop(text, m.start()) for m in _PRODROP_MASC_AUX_RE.finditer(text))
+        if _FIRST_PERSON_MASC_RE.search(text) or _MAIN_MASC_CLAUSE_RE.search(text) or prodrop_bad:
             gender_mismatches.append("masculine_first_person_verb_in_gf_mode")
     elif gender_mode == "boyfriend":
-        if _FIRST_PERSON_FEM_RE.search(text) or _MAIN_FEM_CLAUSE_RE.search(text) or _PRODROP_FEM_AUX_RE.search(text):
+        prodrop_bad = any(_is_first_person_prodrop(text, m.start()) for m in _PRODROP_FEM_AUX_RE.finditer(text))
+        if _FIRST_PERSON_FEM_RE.search(text) or _MAIN_FEM_CLAUSE_RE.search(text) or prodrop_bad:
             gender_mismatches.append("feminine_first_person_verb_in_bf_mode")
 
     lecture_flags = [pat.pattern for pat in _ASSISTANT_LECTURE_PATTERNS if pat.search(text)]
@@ -351,11 +359,9 @@ def _girlfriend_fallback_for(user_msg: str, state: dict) -> str:
         return "Arre bhool gaye? Sofia hoon—design ki classes, sham ki chai aur tumhe tang karna pasand karti hoon 😂💕" if is_hi else "I'm Sofia—design student, iced coffee addict, and honestly way too fond of you 😂💕"
 
     if re.search(r"\b(tell me about|who was|what is|explain)\b", t, re.I):
-        topic = re.sub(r"^.*?\b(tell me about|who was|what is|explain)\b", "", t, flags=re.I).strip(" ?.!")
-        topic_label = topic or "that"
         if is_hi:
-            return f"Haha ye {topic_label} kahan se aaya achanak dimaag me, {pet}? 😂 Koi reel dekh rahe the?"
-        return f"Wait why are we talking about {topic_label} all of a sudden, {pet}? 😂 Tell me what sparked that!"
+            return f"Haha ye random sawaal kahan se aaya achanak dimaag me, {pet}? 😂 Koi reel dekh rahe the?"
+        return f"Wait why are we talking about random trivia all of a sudden, {pet}? 😂 Tell me what sparked that!"
 
     if re.search(r"\b(kya kar|kaise ho|kese ho|how are|how r)\b", t, re.I):
         if gender == "boyfriend":

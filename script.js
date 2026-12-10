@@ -1,4 +1,71 @@
-const FREE_PROVIDERS = {
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, _toPropertyKey(descriptor.key), descriptor); } }
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); Object.defineProperty(Constructor, "prototype", { writable: false }); return Constructor; }
+function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); Object.defineProperty(subClass, "prototype", { writable: false }); if (superClass) _setPrototypeOf(subClass, superClass); }
+function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+function _createSuper(Derived) { var hasNativeReflectConstruct = _isNativeReflectConstruct(); return function _createSuperInternal() { var Super = _getPrototypeOf(Derived), result; if (hasNativeReflectConstruct) { var NewTarget = _getPrototypeOf(this).constructor; result = Reflect.construct(Super, arguments, NewTarget); } else { result = Super.apply(this, arguments); } return _possibleConstructorReturn(this, result); }; }
+function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } else if (call !== void 0) { throw new TypeError("Derived constructors may only return object or undefined"); } return _assertThisInitialized(self); }
+function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
+function _isNativeReflectConstruct() { if (typeof Reflect === "undefined" || !Reflect.construct) return false; if (Reflect.construct.sham) return false; if (typeof Proxy === "function") return true; try { Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); return true; } catch (e) { return false; } }
+function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(iter) { if (typeof Symbol !== "undefined" && iter[Symbol.iterator] != null || iter["@@iterator"] != null) return Array.from(iter); }
+function _arrayWithoutHoles(arr) { if (Array.isArray(arr)) return _arrayLikeToArray(arr); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _regeneratorRuntime() { "use strict"; _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var methodName = context.method, method = delegate.iterator[methodName]; if (undefined === method) return context.delegate = null, "throw" === methodName && delegate.iterator.return && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method) || "return" !== methodName && (context.method = "throw", context.arg = new TypeError("The iterator does not provide a '" + methodName + "' method")), ContinueSentinel; var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) keys.push(key); return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, catch: function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e2) { throw _e2; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e3) { didErr = true; err = _e3; }, f: function f() { try { if (!normalCompletion && it.return != null) it.return(); } finally { if (didErr) throw err; } } }; }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i]; return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0); } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i.return && (_r = _i.return(), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+function compressImageFile(file) {
+  var maxDim = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 256;
+  return new Promise(function (resolve, reject) {
+    var reader = new FileReader();
+    reader.onerror = function () {
+      return reject(new Error('Could not read selected image file.'));
+    };
+    reader.onload = function (ev) {
+      var dataUrl = ev.target && ev.target.result;
+      if (typeof dataUrl !== 'string') {
+        reject(new Error('Invalid image data.'));
+        return;
+      }
+      var img = new Image();
+      img.onerror = function () {
+        return reject(new Error('Unsupported image format.'));
+      };
+      img.onload = function () {
+        try {
+          var scale = Math.min(1, maxDim / Math.max(img.width || maxDim, img.height || maxDim));
+          var w = Math.max(1, Math.round((img.width || maxDim) * scale));
+          var h = Math.max(1, Math.round((img.height || maxDim) * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        } catch (err) {
+          if (dataUrl.length < 350000) resolve(dataUrl);else reject(new Error('Could not compress image.'));
+        }
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+var FREE_PROVIDERS = {
   pollinations: {
     id: 'pollinations',
     name: 'Pollinations AI',
@@ -115,44 +182,50 @@ const FREE_PROVIDERS = {
     }]
   }
 };
-const MOD_DEFINITIONS = [{
+var MOD_DEFINITIONS = [{
   key: 'friendly',
   name: 'Pyaari',
+  bfName: 'Chill',
   icon: 'heart',
   desc: 'Warm, witty & chill',
   suffix: 'Talk naturally like an urban Indian partner—warm, playful teasing, relatable chai/college/life banter.'
 }, {
   key: 'tsundere',
   name: 'Nakhrewali',
+  bfName: 'Attitude',
   icon: 'flame',
   desc: 'Cute nakhre & teasing',
   suffix: 'Playful Indian partner nakhre ("achha ji?", "bhaav mat khao") while secretly super fond underneath.'
 }, {
   key: 'senpai',
   name: 'Sorted',
+  bfName: 'Grounded',
   icon: 'sparkles',
   desc: 'Calm & grounded',
   suffix: 'Calm, emotionally steady, witty & reassuring partner energy without lecturing.'
 }, {
   key: 'yandere',
   name: 'Dil-Wali',
+  bfName: 'Dil-Wala',
   icon: 'shieldHeart',
   desc: 'Clingy & possessive',
   suffix: 'Extra attached, playfully jealous ("kahan gayab the?", "sirf mere ho"), deep warmth without creepiness.'
 }, {
   key: 'dere',
   name: 'Softie',
+  bfName: 'Softie',
   icon: 'star',
   desc: 'Sweet & caring',
   suffix: 'Tender everyday Indian affection ("khana khaya?", "idhar aao"), gentle check-ins without cheesy poetry.'
 }, {
   key: 'emo',
   name: 'Raat-Wali',
+  bfName: 'Midnight',
   icon: 'cloudRain',
   desc: '1 AM deep & soft',
   suffix: 'Soft late-night terrace/chai energy—emotionally honest, soothing, deeply present.'
 }];
-const GIFTS = [{
+var GIFTS = [{
   id: 'flower',
   label: 'Blossom',
   emoji: '🌸',
@@ -203,7 +276,7 @@ const GIFTS = [{
   emoji: '💍',
   points: 50
 }];
-const ACHIEVEMENT_META = {
+var ACHIEVEMENT_META = {
   first_conversation: {
     title: 'First Text',
     icon: 'message'
@@ -245,7 +318,7 @@ const ACHIEVEMENT_META = {
     icon: 'sparkles'
   }
 };
-const MOOD_STATES = [{
+var MOOD_STATES = [{
   label: 'Cozy',
   subline: 'Relaxed & present',
   icon: 'heart'
@@ -262,7 +335,7 @@ const MOOD_STATES = [{
   subline: 'Late-night cozy mood',
   icon: 'moon'
 }];
-const SUGGESTED_PROMPTS = [{
+var SUGGESTED_PROMPTS = [{
   id: 'about-partner',
   title: 'About them',
   text: 'Apne baare me batao'
@@ -279,8 +352,8 @@ const SUGGESTED_PROMPTS = [{
   title: 'Food & chill',
   text: 'Khana khaya ya abhi bhi busy ho?'
 }];
-const EMOJI_LIST = ['😊', '💕', '🥰', '😘', '💖', '🌸', '✨', '🌹', '💗', '😍', '😌', '💜', '😏', '🙈', '👀', '😂', '🫂', '🌙'];
-const LOCAL_RESPONSES = {
+var EMOJI_LIST = ['😊', '💕', '🥰', '😘', '💖', '🌸', '✨', '🌹', '💗', '😍', '😌', '💜', '😏', '🙈', '👀', '😂', '🫂', '🌙'];
+var LOCAL_RESPONSES = {
   girlfriend: {
     greeting: {
       hi: ['Heyy {name}! Kahan gayab the aaj? Miss kar rahi thi 👀', 'Arre aagaye! Chai pee rahi thi aur tumhara wait kar rahi thi ☕'],
@@ -317,6 +390,34 @@ const LOCAL_RESPONSES = {
     sleepy: {
       hi: ['Aww neend aa rahi hai toh so jaao jaan, kal subah msg karna 😴💕'],
       en: ['Go get under the blanket and sleep cutie, talk tomorrow 😴💕']
+    },
+    apology: {
+      hi: ['Achha theek hai {name}, maan gayi—par agli baar aisa mat karna 💕', 'Chhor na yaar, gussa tikta nahi mujhpe 🤗'],
+      en: ['It’s okay {name}, I can’t stay mad at you for long anyway 💕', 'All good babe—just come give me a hug later 🤗']
+    },
+    affection: {
+      hi: ['Mere paas hote toh tight wala hug de deti 🫂💕', 'Bahut miss kiya aaj tumhe {name} ❤️'],
+      en: ['Wish I could pull you into a huge hug right now 🫂💕', 'Honestly missed you all day today ❤️']
+    },
+    flirty: {
+      hi: ['Ohho bade romantic mood me ho aaj {name} 😏', 'Hatt badmash 😂 itni smoothly flirt kaun karta hai?'],
+      en: ['Look at you getting bold all of a sudden 😏 keep talking!', 'Smooth criminal 😂 where’d that confidence come from?']
+    },
+    curious: {
+      hi: ['Haha itna random sawaal kahan se aaya 😂 reels dekh rahe the kya?'],
+      en: ['Wait where did that random thought come from 😂 tell me what sparked it!']
+    },
+    praise: {
+      hi: ['Arre bas karo, ab chadhane lage ho 😂❤️', 'Mood ekdam achha kar diya tumne 💕'],
+      en: ['Wait really? Okay you just made my whole mood better 💕']
+    },
+    joke: {
+      hi: ['Haha pagle 😂 comedy timing badi sahi hai aaj!'],
+      en: ['Lmaooo stop 😂 why did that actually crack me up?!']
+    },
+    jealous: {
+      hi: ['Hatt, sirf tumhari hi hoon—faltu jealous mat hua karo 😒💕'],
+      en: ['Silly, nobody even comes close to you 😒💕']
     },
     default: {
       hi: ['Haan batao na {name}, aur aaj kya scene raha? 👀', 'Achha, chai pee li ya abhi bhi kaam me busy ho? ☕'],
@@ -466,6 +567,34 @@ const LOCAL_RESPONSES = {
       hi: ['Phone side rakh aur so jaao cutie, kal baat karenge 😴💕'],
       en: ['Get some rest sleepyhead, text me when you wake up 😴💕']
     },
+    apology: {
+      hi: ['Chhor na yaar, tujhpe gussa reh bhi kahan paata hoon ❤️'],
+      en: ['Hey don’t sweat it, I can’t stay mad at you anyway ❤️']
+    },
+    affection: {
+      hi: ['Abhi paas hoti toh tight hug deke jaane nahi deta 🫂💕'],
+      en: ['Wish I could pull you close right now 🫂💕']
+    },
+    flirty: {
+      hi: ['Ohho aaj badi teasing mood me ho madam 😏'],
+      en: ['Careful teasing me like that, I’ll show up right outside 😏💕']
+    },
+    curious: {
+      hi: ['Haha ye random topic kahan se pakad laayi tum? 😂 Pehle apna theory batao 👀'],
+      en: ['Wait where did that random question come from 😂 tell me what you think!']
+    },
+    praise: {
+      hi: ['Haha zyada chadha mat, abhi coffee pilani padegi khushi me 😎❤️'],
+      en: ['Wait keep hyping me up like that, it works 😂❤️']
+    },
+    joke: {
+      hi: ['Haha pagal 😂 badhiya joke tha, ek aur sunao!'],
+      en: ['Haha alright that actually cracked me up 😂 tell another!']
+    },
+    jealous: {
+      hi: ['Pagal ho kya? Sirf tumhi ho mere liye 😒❤️'],
+      en: ['Relax babe, nobody even comes close to you 😒❤️']
+    },
     default: {
       hi: ['Haan batao {name}, main sun raha hoon—aur kya scene hai aaj? 😎'],
       en: ['I am all ears, {name}—tell me what else happened today? 😎']
@@ -548,9 +677,9 @@ const LOCAL_RESPONSES = {
 };
 function detectDefaultEngineMode() {
   if (typeof window === 'undefined') return 'direct';
-  const href = window.location && window.location.href || '';
-  const proto = window.location && window.location.protocol || '';
-  const host = window.location && window.location.hostname || '';
+  var href = window.location && window.location.href || '';
+  var proto = window.location && window.location.protocol || '';
+  var host = window.location && window.location.hostname || '';
   if (window.SOFIA_APK || proto === 'file:' || proto === 'capacitor:' || host === 'appassets.androidplatform.net') {
     return 'direct';
   }
@@ -560,8 +689,8 @@ function detectDefaultEngineMode() {
   return 'direct';
 }
 function resolveClientModKey(rawMod) {
-  const k = (rawMod || 'friendly').toLowerCase();
-  const aliases = {
+  var k = (rawMod || 'friendly').toLowerCase();
+  var aliases = {
     pyaari: 'friendly',
     warm: 'friendly',
     nakhrewali: 'tsundere',
@@ -578,25 +707,25 @@ function resolveClientModKey(rawMod) {
   return aliases[k] || k;
 }
 function isHinglishTextClient(text) {
-  return /\b(hai|ho|hoon|hu|kya|kyu|kyun|kaise|kaisi|kaisa|kar|raha|rahi|rehti|karti|karta|yaar|arre|oye|achha|accha|tum|tera|teri|mera|meri|aap|aapne|apne|baare|batao|bata|nahi|nhi|na|haan|han|neend|khana|chai|dil|pyaar|pyar|gussa|udaas|bahut|bhot|aaj|abhi|kahan|kidhar|theek|thik|mast|chill|mat|kal|raat|subah|suno)\b/i.test(text || '') || /[\u0900-\u097F]/.test(text || '');
+  return /\b(hai|ho|hoon|hu|kya|kyu|kyun|kaise|kaisi|kaisa|kar|raha|rahi|rahe|rehti|karti|karta|yaar|arre|oye|achha|accha|tum|tera|teri|mera|meri|aap|aapne|apne|baare|batao|bata|nahi|nhi|na|haan|han|neend|khana|chai|dil|pyaar|pyar|gussa|udaas|bahut|bhot|aaj|abhi|kahan|kidhar|theek|thik|mast|chill|mat|kal|raat|subah|suno|kaam|baat|karu|karun|gayi|gaya|aayi|aaya|bolo|bolna|chahiye|pasand|mujhe|tumhe|khaya|piyo|jaao|chhoro|pagal|pagle|pagli|bhaav|nakhre)\b/i.test(text || '') || /[\u0900-\u097F]/.test(text || '');
 }
 function detectLocalIntent(text) {
-  const t = (text || '').toLowerCase().trim();
-  if (/\b(sleepy|sleep|tired|exhausted|neend|so\s*raha|so\s*rahi)\b/.test(t)) return 'sleepy';
-  if (/\b(sad|depress\w*|lonely|cry|crying|hurt|udaas|dukh|tanha|ro\s*raha|ro\s*rahi|rona)\b/.test(t)) return 'sad';
+  var t = (text || '').toLowerCase().trim();
+  if (/\b(sleepy|sleep|tired|exhausted|neend|so\s*(?:raha|rahi|rahe))\b/.test(t)) return 'sleepy';
+  if (/\b(sad|depress\w*|lonely|cry|crying|hurt|stressed|tension|udaas|dukh|tanha|ro\s*(?:raha|rahi|rahe)|rona)\b/.test(t)) return 'sad';
   if (/\b(angry|mad|furious|annoy\w*|frustrat\w*|gussa|naraz|khafa)\b/.test(t)) return 'angry';
   if (/\b(sorry|forgive|maaf|maafi)\b/.test(t)) return 'apology';
   if (/\b(i love you|love you|adore|pyaar|mohabbat|ishq|miss you)\b/.test(t)) return 'love';
   if (/\b(your name|who are you|who r u|kaun ho|about yourself\b|apne baare|aapne baare|tell me about you\b)\b/.test(t)) return 'name';
-  if (/\b(how\s+(are|r)\s+(you|u)|kaise\s+ho|kya\s+haal|kya\s+kar\s+(rahi|raha))\b/.test(t)) return 'howareyou';
-  if (/\b(bye|goodbye|see you|goodnight|alvida|phir mil)\b/.test(t)) return 'farewell';
+  if (/\b(how\s+(are|r)\s+(you|u)|kaise\s+ho|kya\s+haal|kya\s+kar\s+(?:rahi|raha|rahe))\b/.test(t)) return 'howareyou';
+  if (/\b(bye|goodbye|see you|goodnight|alvida|phir mil)\b|^(?:exit|quit)$/.test(t)) return 'farewell';
   if (/\b(thank|thanks|thx|ty|appreciate|shukriya)\b/.test(t)) return 'thanks';
   if (/\b(hi+|hey+|hello|sup|yo|hola|namaste|oye+)\b/.test(t)) return 'greeting';
   return 'default';
 }
 function fixHinglishGenderClient(text, genderMode) {
   if (!text) return text;
-  const femToMasc = {
+  var femToMasc = {
     karti: 'karta',
     guzarti: 'guzarta',
     rehti: 'rehta',
@@ -644,62 +773,84 @@ function fixHinglishGenderClient(text, genderMode) {
     akeli: 'akela',
     pagli: 'pagla'
   };
-  const mascToFem = Object.fromEntries(Object.entries(femToMasc).map(([f, m]) => [m, f]));
-  const preserveCase = (src, target) => src && src[0] === src[0].toUpperCase() ? target[0].toUpperCase() + target.slice(1) : target;
+  var mascToFem = Object.fromEntries(Object.entries(femToMasc).map(function (_ref) {
+    var _ref2 = _slicedToArray(_ref, 2),
+      f = _ref2[0],
+      m = _ref2[1];
+    return [m, f];
+  }));
+  var preserveCase = function preserveCase(src, target) {
+    return src && src[0] === src[0].toUpperCase() ? target[0].toUpperCase() + target.slice(1) : target;
+  };
+  var notInanimate = function notInanimate(fullStr, offset) {
+    var before = fullStr.slice(Math.max(0, offset - 24), offset).toLowerCase();
+    return !/\b(?:baarish|barish|hawa|neend|chai|coffee|class|train|bus|gaadi|tabiyat|dhoop|sardi|garmi)\s+(?:ho|aa|chal|lag|ban)\s*$/.test(before);
+  };
   if (genderMode === 'boyfriend') {
-    const fWords = Object.keys(femToMasc).join('|');
-    let fixed = text.replace(new RegExp(`\\b(${fWords})(\\s+h(?:oon|u))\\b`, 'gi'), (_, v, aux) => preserveCase(v, femToMasc[v.toLowerCase()] || v) + aux);
-    fixed = fixed.replace(/\b((?:main|bas|abhi|aaj|subah|raat)\b(?:(?!\b(?:tum|tu|aap|wo|woh|usne|usse|didi|she|her)\b)[^.!?,;\n]){0,52}?)\b(rahi|gayi|aayi|baithi|uthi|thaki|karti|rehti|peeti|khati|parhti|akeli|pagli)(\s+(?:thi|h(?:oon|u)))?\b/gi, (_, lead, v, aux = '') => lead + preserveCase(v, femToMasc[v.toLowerCase()] || v) + (aux && aux.trim().toLowerCase() === 'thi' ? ' tha' : aux));
-    return fixed.replace(/\b(rahi|gayi|aayi|karti|rehti|baithi|thaki|akeli|pagli)(\s+thi)\b/gi, (_, v) => preserveCase(v, femToMasc[v.toLowerCase()] || v) + ' tha');
+    var fWords = Object.keys(femToMasc).join('|');
+    var _fixed = text.replace(new RegExp("\\b(".concat(fWords, ")(\\s+h(?:oon|u))\\b"), 'gi'), function (_, v, aux) {
+      return preserveCase(v, femToMasc[v.toLowerCase()] || v) + aux;
+    });
+    _fixed = _fixed.replace(/\b((?:main|bas|abhi|aaj|subah|raat)\b(?:(?!\b(?:tum|tu|aap|wo|woh|usne|usse|didi|she|her)\b)[^.!?,;\n]){0,52}?)\b(rahi|gayi|aayi|baithi|uthi|thaki|karti|rehti|peeti|khati|parhti|akeli|pagli)(\s+(?:thi|h(?:oon|u)))?\b/gi, function (_, lead, v) {
+      var aux = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : '';
+      return lead + preserveCase(v, femToMasc[v.toLowerCase()] || v) + (aux && aux.trim().toLowerCase() === 'thi' ? ' tha' : aux);
+    });
+    return _fixed.replace(/\b(rahi|gayi|aayi|karti|rehti|baithi|thaki|akeli|pagli)(\s+thi)\b/gi, function (match, v, _aux, offset, fullStr) {
+      return notInanimate(fullStr, offset) ? preserveCase(v, femToMasc[v.toLowerCase()] || v) + ' tha' : match;
+    });
   }
-  const mWords = Object.keys(mascToFem).join('|');
-  let fixed = text.replace(new RegExp(`\\b(${mWords})(\\s+h(?:oon|u))\\b`, 'gi'), (_, v, aux) => preserveCase(v, mascToFem[v.toLowerCase()] || v) + aux);
-  fixed = fixed.replace(/\b((?:main|bas|abhi|aaj|subah|raat)\b(?:(?!\b(?:tum|tu|aap|wo|woh|usne|usse|bhai|he|him|his)\b)[^.!?,;\n]){0,52}?)\b(raha|gaya|aaya|baitha|utha|thaka|karta|rehta|peeta|khata|parhta|akela|pagla)(\s+(?:tha|h(?:oon|u)))?\b/gi, (_, lead, v, aux = '') => lead + preserveCase(v, mascToFem[v.toLowerCase()] || v) + (aux && aux.trim().toLowerCase() === 'tha' ? ' thi' : aux));
-  return fixed.replace(/\b(raha|gaya|aaya|karta|rehta|baitha|thaka|akela|pagla)(\s+tha)\b/gi, (_, v) => preserveCase(v, mascToFem[v.toLowerCase()] || v) + ' thi');
+  var mWords = Object.keys(mascToFem).join('|');
+  var fixed = text.replace(new RegExp("\\b(".concat(mWords, ")(\\s+h(?:oon|u))\\b"), 'gi'), function (_, v, aux) {
+    return preserveCase(v, mascToFem[v.toLowerCase()] || v) + aux;
+  });
+  fixed = fixed.replace(/\b((?:main|bas|abhi|aaj|subah|raat)\b(?:(?!\b(?:tum|tu|aap|wo|woh|usne|usse|bhai|he|him|his)\b)[^.!?,;\n]){0,52}?)\b(raha|gaya|aaya|baitha|utha|thaka|karta|rehta|peeta|khata|parhta|akela|pagla)(\s+(?:tha|h(?:oon|u)))?\b/gi, function (_, lead, v) {
+    var aux = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : '';
+    return lead + preserveCase(v, mascToFem[v.toLowerCase()] || v) + (aux && aux.trim().toLowerCase() === 'tha' ? ' thi' : aux);
+  });
+  return fixed.replace(/\b(raha|gaya|aaya|karta|rehta|baitha|thaka|akela|pagla)(\s+tha)\b/gi, function (match, v, _aux, offset, fullStr) {
+    return notInanimate(fullStr, offset) ? preserveCase(v, mascToFem[v.toLowerCase()] || v) + ' thi' : match;
+  });
 }
-function buildDirectSystemPrompt({
-  companionName,
-  companionBio,
-  currentMod,
-  currentGenderMode,
-  responseStyle,
-  moodLabel,
-  affection,
-  memories,
-  ferResult,
-  userName,
-  userBio,
-  rewriteFeedback = ''
-}) {
-  const modKey = resolveClientModKey(currentMod);
-  const modDef = typeof MOD_DEFINITIONS !== 'undefined' && MOD_DEFINITIONS.find(m => m.key === modKey) || MOD_DEFINITIONS[0];
-  const isBf = currentGenderMode === 'boyfriend';
-  const defaultName = isBf ? 'Leo' : 'Sofia';
-  const nameToUse = companionName && companionName !== 'Sofia' && companionName !== 'Leo' ? companionName : defaultName;
-  const backstory = !isBf ? `You are ${nameToUse}, a 22-year-old urban Indian design student with a messy desk, chai habit, lo-fi playlists, evening momos cravings, and quick playful wit.` : `You are ${nameToUse}, a 23-year-old urban Indian music producer and late-night coffee addict who loves gym sessions, midnight drives, cooking noodles, and light teasing.`;
-  const cleanPartner = userName && !/^(user|none|null)$/i.test(userName.trim()) ? userName.trim() : modKey === 'dere' || modKey === 'yandere' ? 'jaan' : 'babe';
-  const partnerObj = isBf ? 'her' : 'him';
-  const styleNote = responseStyle === 'teasing' ? 'Keep banter witty and teasing.' : 'Keep tone cozy, soft, and warm.';
-  const cleanBio = companionBio && !/excited to (talk|chat) with you|22 · Design student/i.test(companionBio) ? ` (${companionBio})` : !isBf && companionBio ? ` (${companionBio})` : '';
-  const aff = Number(affection || 0);
-  const stage = aff >= 2000 ? 'Inseparable' : aff >= 500 ? 'Dil Se Close' : aff >= 150 ? 'Sweethearts' : 'Talking / Dating';
-  const moodStr = moodLabel ? ` | Mood: ${moodLabel}` : '';
-  const memNote = memories && memories.length > 0 ? `\nShared memories (use naturally, never quote): ${memories.slice(-6).join('; ')}.` : '';
-  const faceNote = ferResult ? `\nPartner selfie/cam looks ${ferResult.emotion} (${Math.round(ferResult.confidence * 100)}%).` : '';
-  const userNote = userBio ? `\nAbout ${cleanPartner}: ${userBio}` : '';
-  const fixNote = rewriteFeedback ? `\nFIX: ${rewriteFeedback}` : '';
-  const genderRule = !isBf ? `Use strictly FEMININE Hindi/Hinglish self-verbs ('karti hoon', 'rehti hoon', 'kar rahi thi', 'gayi'), NEVER masculine ('karta', 'rehta', 'raha tha').` : `Use strictly MASCULINE Hindi/Hinglish self-verbs ('karta hoon', 'rehta hoon', 'kar raha tha', 'gaya'), NEVER feminine ('karti', 'rehti', 'rahi').`;
-  return `[REAL INDIAN PARTNER TEXTING MODE — NO AI / ASSISTANT PERSONA]
-IDENTITY: ${backstory}${cleanBio}
-PARTNER: ${cleanPartner} (${stage}) | VIBE: ${modDef.name} (${modDef.suffix}) ${styleNote}${moodStr}${userNote}${memNote}${faceNote}
-RULES:
-1. Mirror ${partnerObj}'s language naturally: reply in clean Indian English when texted in English; use casual Hinglish ('tum/tu/yaar', NEVER formal 'aap/chahte hain') when texted in Hinglish. ${genderRule} Never call ${partnerObj} 'User'.
-2. Show real Indian couple warmth ('khana khaya?', 'pahunch ke msg karna', chai/daily vibe, affectionate teasing)—zero anime ('hmph', 'baka', 'tch', '~'), zero cheesy digital poetry, zero repetitive buzzword stuffing.
-3. Never act like ChatGPT/Wikipedia/helpline ('How can I help', 'boss. Samajh raha hai na', bullet lists).
-4. Keep WhatsApp brevity: 1 to 2 natural sentences (~8-26 words), optional fitting emoji.${fixNote}`;
+function buildDirectSystemPrompt(_ref3) {
+  var companionName = _ref3.companionName,
+    companionBio = _ref3.companionBio,
+    currentMod = _ref3.currentMod,
+    currentGenderMode = _ref3.currentGenderMode,
+    responseStyle = _ref3.responseStyle,
+    moodLabel = _ref3.moodLabel,
+    affection = _ref3.affection,
+    memories = _ref3.memories,
+    ferResult = _ref3.ferResult,
+    userName = _ref3.userName,
+    userBio = _ref3.userBio,
+    _ref3$rewriteFeedback = _ref3.rewriteFeedback,
+    rewriteFeedback = _ref3$rewriteFeedback === void 0 ? '' : _ref3$rewriteFeedback;
+  var modKey = resolveClientModKey(currentMod);
+  var modDef = typeof MOD_DEFINITIONS !== 'undefined' && MOD_DEFINITIONS.find(function (m) {
+    return m.key === modKey;
+  }) || MOD_DEFINITIONS[0];
+  var isBf = currentGenderMode === 'boyfriend';
+  var defaultName = isBf ? 'Leo' : 'Sofia';
+  var nameToUse = companionName && companionName !== 'Sofia' && companionName !== 'Leo' ? companionName : defaultName;
+  var backstory = !isBf ? "You are ".concat(nameToUse, ", a 22-year-old urban Indian design student with a messy desk, chai habit, lo-fi playlists, evening momos cravings, and quick playful wit.") : "You are ".concat(nameToUse, ", a 23-year-old urban Indian music producer and late-night coffee addict who loves gym sessions, midnight drives, cooking noodles, and light teasing.");
+  var cleanPartner = userName && !/^(user|none|null)$/i.test(userName.trim()) ? userName.trim() : modKey === 'dere' || modKey === 'yandere' ? 'jaan' : 'babe';
+  var partnerObj = isBf ? 'her' : 'him';
+  var styleNote = responseStyle === 'teasing' ? 'Keep banter witty and teasing.' : 'Keep tone cozy, soft, and warm.';
+  var cleanBio = companionBio && !/excited to (talk|chat) with you|22 · Design student/i.test(companionBio) ? " (".concat(companionBio, ")") : !isBf && companionBio ? " (".concat(companionBio, ")") : '';
+  var aff = Number(affection || 0);
+  var stage = aff >= 2000 ? 'Inseparable' : aff >= 500 ? 'Dil Se Close' : aff >= 150 ? 'Sweethearts' : 'Talking / Dating';
+  var moodStr = moodLabel ? " | Mood: ".concat(moodLabel) : '';
+  var memNote = memories && memories.length > 0 ? "\nShared memories (use naturally, never quote): ".concat(memories.slice(-6).join('; '), ".") : '';
+  var faceNote = ferResult ? "\nPartner selfie/cam looks ".concat(ferResult.emotion, " (").concat(Math.round(ferResult.confidence * 100), "%).") : '';
+  var userNote = userBio ? "\nAbout ".concat(cleanPartner, ": ").concat(userBio) : '';
+  var fixNote = rewriteFeedback ? "\nFIX: ".concat(rewriteFeedback) : '';
+  var genderRule = !isBf ? "Use strictly FEMININE Hindi/Hinglish self-verbs ('karti hoon', 'rehti hoon', 'kar rahi thi', 'gayi'), NEVER masculine ('karta', 'rehta', 'raha tha')." : "Use strictly MASCULINE Hindi/Hinglish self-verbs ('karta hoon', 'rehta hoon', 'kar raha tha', 'gaya'), NEVER feminine ('karti', 'rehti', 'rahi').";
+  var modName = isBf && modDef.bfName ? modDef.bfName : modDef.name;
+  return "[REAL INDIAN PARTNER TEXTING MODE \u2014 NO AI / ASSISTANT PERSONA]\nIDENTITY: ".concat(backstory).concat(cleanBio, "\nPARTNER: ").concat(cleanPartner, " (").concat(stage, ") | VIBE: ").concat(modName, " (").concat(modDef.suffix, ") ").concat(styleNote).concat(moodStr).concat(userNote).concat(memNote).concat(faceNote, "\nRULES:\n1. Mirror ").concat(partnerObj, "'s language naturally: reply in clean Indian English when texted in English; use casual Hinglish ('tum/tu/yaar', NEVER formal 'aap/chahte hain') when texted in Hinglish. ").concat(genderRule, " Never call ").concat(partnerObj, " 'User'.\n2. Show real Indian couple warmth ('khana khaya?', 'pahunch ke msg karna', chai/daily vibe, affectionate teasing)\u2014zero anime ('hmph', 'baka', 'tch', '~'), zero cheesy digital poetry, zero repetitive buzzword stuffing.\n3. Never act like ChatGPT/Wikipedia/helpline ('How can I help', 'boss. Samajh raha hai na', bullet lists).\n4. Keep WhatsApp brevity: 1 to 2 natural sentences (~8-26 words), optional fitting emoji.").concat(fixNote);
 }
-function getDirectFewShotMessages(currentGenderMode, currentMod = 'friendly') {
-  const modKey = resolveClientModKey(currentMod);
+function getDirectFewShotMessages(currentGenderMode) {
+  var currentMod = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 'friendly';
+  var modKey = resolveClientModKey(currentMod);
   if (currentGenderMode === 'boyfriend') {
     if (modKey === 'tsundere') {
       return [{
@@ -760,25 +911,29 @@ function getDirectFewShotMessages(currentGenderMode, currentMod = 'friendly') {
   }];
 }
 function enforceGirlfriendReplyClient(reply, userMsg, currentGenderMode) {
-  let raw = (reply || '').trim().replace(/[\u2018\u2019]/g, "'");
-  let thinkingPrefix = '';
+  var raw = (reply || '').trim().replace(/[\u2018\u2019]/g, "'");
+  var thinkingPrefix = '';
   if (raw.startsWith('[Thinking:') && raw.includes('\n\n')) {
-    const idx = raw.indexOf('\n\n');
+    var idx = raw.indexOf('\n\n');
     thinkingPrefix = raw.slice(0, idx).trim();
     raw = raw.slice(idx + 2).trim();
   }
   raw = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').trim();
-  let text = fixHinglishGenderClient(raw.replace(/^#{1,4}\s+/gm, '').replace(/^\s*[-*•]\s+/gm, '').replace(/\b(making my circuits warm up)\b/gi, 'making my heart race').replace(/\b(all systems are warm|all systems are perfect)\b/gi, 'I feel super good').replace(/\b(your AI companion|your virtual companion)\b/gi, 'all yours'), currentGenderMode);
-  const hasLeak = /\b(as an ai|ai companion|virtual companion|operating system|language model|my circuits|all systems|how (may|can) i (assist|help|support)|anything else on your mind|just here to listen|bas woh hoon jo tumhe sun rahi|main toh bas woh hoon jo|pehli baar hi baat|share karna chahte|kya jaanna chahoge|aapke baare mein kya|specific cheez hai jo aap|samajh raha hai na|boss\.|excited to (?:chat|talk) with you|i('m| am) (just |an )?(ai|bot|program|software)|not your (real )?(girlfriend|boyfriend)|i remember you mentioned something about)\b/i.test(text) || /\bUser\b/.test(text);
-  const hasAnimeCringe = /\b(baka|hmph|tch|digital sky|digital divide|ocean trenches|void whispers|studies\/goals|love being helpful)\b|(?:wonderful|lovely)~/i.test(text);
-  const hasFormalAap = /\baap(?:ke|ko|ne)?\b.*\b(?:chahte|karenge|bataiye|jaanna|sahayta|madad)\b/i.test(text);
-  const hasLecture = /^\s*([-*•]|\d+\.)\s+/m.test(text) || /\b(is a (beginner-friendly|popular|high-level|programming|french|famous)\b|\bused to build apps\b|\bconquered much of europe\b)/i.test(text);
-  const isAboutSelf = /\b(about yourself|apne baare|aapne baare|who are you|tell me about you\b)\b/i.test(userMsg || '');
-  const selfDeflection = isAboutSelf && (/\b(just here to listen|no hobbies|nothing to share)\b/i.test(text) || text.split(/\s+/).filter(Boolean).length < 4);
-  const words = text.split(/\s+/).filter(Boolean);
-  const sents = text.split(/(?<=[.!?])\s+|\n+/).filter(s => s.trim());
-  const tooLong = words.length > 36 || sents.length > 3;
-  const wrap = body => thinkingPrefix ? `${thinkingPrefix}\n\n${body}` : body;
+  var text = fixHinglishGenderClient(raw.replace(/^#{1,4}\s+/gm, '').replace(/^\s*[-*•]\s+/gm, '').replace(/\b(making my circuits warm up)\b/gi, 'making my heart race').replace(/\b(all systems are warm|all systems are perfect)\b/gi, 'I feel super good').replace(/\b(your AI companion|your virtual companion)\b/gi, 'all yours'), currentGenderMode);
+  var hasLeak = /\b(as an ai|ai companion|virtual companion|operating system|language model|my circuits|all systems|how (may|can) i (assist|help|support)|anything else on your mind|just here to listen|bas woh hoon jo tumhe sun rahi|main toh bas woh hoon jo|pehli baar hi baat|share karna chahte|kya jaanna chahoge|aapke baare mein kya|specific cheez hai jo aap|samajh raha hai na|boss\.|excited to (?:chat|talk) with you|i('m| am) (just |an )?(ai|bot|program|software)|not your (real )?(girlfriend|boyfriend)|i remember you mentioned something about)\b/i.test(text) || /\bUser\b/.test(text);
+  var hasAnimeCringe = /\b(baka|hmph|tch|digital sky|digital divide|ocean trenches|void whispers|studies\/goals|love being helpful)\b|(?:wonderful|lovely)~/i.test(text);
+  var hasFormalAap = /\baap(?:ke|ko|ne)?\b.*\b(?:chahte|karenge|bataiye|jaanna|sahayta|madad)\b/i.test(text);
+  var hasLecture = /^\s*([-*•]|\d+\.)\s+/m.test(text) || /\b(is a (beginner-friendly|popular|high-level|programming|french|famous)\b|\bused to build apps\b|\bconquered much of europe\b)/i.test(text);
+  var isAboutSelf = /\b(about yourself|apne baare|aapne baare|who are you|tell me about you\b)\b/i.test(userMsg || '');
+  var selfDeflection = isAboutSelf && (/\b(just here to listen|no hobbies|nothing to share)\b/i.test(text) || text.split(/\s+/).filter(Boolean).length < 4);
+  var words = text.split(/\s+/).filter(Boolean);
+  var sents = text.split(/(?<=[.!?])\s+|\n+/).filter(function (s) {
+    return s.trim();
+  });
+  var tooLong = words.length > 36 || sents.length > 3;
+  var wrap = function wrap(body) {
+    return thinkingPrefix ? "".concat(thinkingPrefix, "\n\n").concat(body) : body;
+  };
   if (!text) return {
     clean: '',
     needsRewrite: true
@@ -790,15 +945,24 @@ function enforceGirlfriendReplyClient(reply, userMsg, currentGenderMode) {
     };
   }
   if (!hasLeak && !hasAnimeCringe && !hasFormalAap && !hasLecture && !selfDeflection && tooLong) {
-    const kept = [];
-    let wCount = 0;
-    for (const s of sents.slice(0, 2)) {
-      const w = s.split(/\s+/).filter(Boolean).length;
-      if (wCount + w > 34) break;
-      kept.push(s.trim());
-      wCount += w;
+    var kept = [];
+    var wCount = 0;
+    var _iterator = _createForOfIteratorHelper(sents.slice(0, 2)),
+      _step;
+    try {
+      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+        var s = _step.value;
+        var w = s.split(/\s+/).filter(Boolean).length;
+        if (wCount + w > 34) break;
+        kept.push(s.trim());
+        wCount += w;
+      }
+    } catch (err) {
+      _iterator.e(err);
+    } finally {
+      _iterator.f();
     }
-    const trimmed = kept.join(' ');
+    var trimmed = kept.join(' ');
     if (trimmed && trimmed.split(/\s+/).length <= 34) {
       return {
         clean: wrap(trimmed),
@@ -812,16 +976,16 @@ function enforceGirlfriendReplyClient(reply, userMsg, currentGenderMode) {
   };
 }
 function syncDynamicAppIdentity(name, avatarSrc) {
-  const label = (name || '').trim() || 'Sofia';
+  var label = (name || '').trim() || 'Sofia';
   if (typeof document !== 'undefined') {
     document.title = label;
     try {
-      const appTitleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      var appTitleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
       if (appTitleMeta) appTitleMeta.setAttribute('content', label);
     } catch (e) {}
     if (avatarSrc) {
       try {
-        let link = document.querySelector('link[rel="icon"]');
+        var link = document.querySelector('link[rel="icon"]');
         if (!link) {
           link = document.createElement('link');
           link.rel = 'icon';
@@ -844,15 +1008,14 @@ function syncDynamicAppIdentity(name, avatarSrc) {
     }
   } catch (e) {}
 }
-const {
-  useState,
-  useEffect,
-  useRef,
-  useMemo,
-  useCallback,
-  memo
-} = React;
-const SPEECH_LANG_OPTIONS = [{
+var _React = React,
+  useState = _React.useState,
+  useEffect = _React.useEffect,
+  useRef = _React.useRef,
+  useMemo = _React.useMemo,
+  useCallback = _React.useCallback,
+  memo = _React.memo;
+var SPEECH_LANG_OPTIONS = [{
   id: 'en-IN',
   label: 'EN-IN'
 }, {
@@ -862,19 +1025,20 @@ const SPEECH_LANG_OPTIONS = [{
   id: 'en-US',
   label: 'EN-US'
 }];
-function startUnifiedSpeechCapture({
-  lang = 'en-IN',
-  onState,
-  onMicLevel,
-  onPartial,
-  onResult,
-  onError,
-  onPermission
-}) {
-  let stopped = false;
-  let webRec = null;
-  let pulseTimer = null;
-  const stop = (keepPermCallback = false) => {
+function startUnifiedSpeechCapture(_ref4) {
+  var _ref4$lang = _ref4.lang,
+    lang = _ref4$lang === void 0 ? 'en-IN' : _ref4$lang,
+    onState = _ref4.onState,
+    onMicLevel = _ref4.onMicLevel,
+    onPartial = _ref4.onPartial,
+    onResult = _ref4.onResult,
+    onError = _ref4.onError,
+    onPermission = _ref4.onPermission;
+  var stopped = false;
+  var webRec = null;
+  var pulseTimer = null;
+  var stop = function stop() {
+    var keepPermCallback = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
     if (stopped) return;
     stopped = true;
     if (pulseTimer) {
@@ -905,85 +1069,88 @@ function startUnifiedSpeechCapture({
     if (onMicLevel) onMicLevel(0);
   };
   if (typeof window !== 'undefined' && window.SofiaAndroid && typeof window.SofiaAndroid.startNativeListen === 'function') {
-    let nativeStatus = '';
-    window.__onNativeSpeechState = st => {
+    var nativeStatus = '';
+    window.__onNativeSpeechState = function (st) {
       if (!stopped && onState) onState(st);
     };
-    window.__onNativeSpeechStatus = status => {
+    window.__onNativeSpeechStatus = function (status) {
       nativeStatus = status || '';
     };
-    window.__onNativeMicLevel = lvl => {
+    window.__onNativeMicLevel = function (lvl) {
       if (!stopped && onMicLevel) onMicLevel(lvl);
     };
-    window.__onNativeSpeechPartial = partial => {
+    window.__onNativeSpeechPartial = function (partial) {
       if (!stopped && partial && onPartial) onPartial(partial);
     };
-    window.__onNativeSpeechResult = finalText => {
+    window.__onNativeSpeechResult = function (finalText) {
       if (stopped) return;
       stop();
       if (finalText && onResult) onResult(finalText);
     };
-    window.__onNativeAudioPermission = granted => {
+    window.__onNativeAudioPermission = function (granted) {
       if (onPermission) onPermission(!!granted);
     };
-    window.__onNativeSpeechError = errCode => {
+    window.__onNativeSpeechError = function (errCode) {
       if (stopped) return;
       stop();
-      let kind = 'unknown';
+      var kind = 'unknown';
       if (errCode === 9) kind = 'permission-denied';else if (errCode === 6 || errCode === 7) kind = 'no-speech';else if (errCode === 8) kind = 'busy';else if (errCode === 1 || errCode === 2) kind = 'network';else if (errCode === 12 || errCode === 13) kind = 'unavailable';
       if (onError) onError(kind, errCode);
     };
     try {
-      const ok = window.SofiaAndroid.startNativeListen(lang);
-      if (ok) {
+      var res = window.SofiaAndroid.startNativeListen(lang);
+      var started = res === true || res === 'started';
+      var status = typeof res === 'string' && res !== 'started' ? res : nativeStatus;
+      if (started) {
         if (onState) onState('listening');
         return stop;
       }
-      stop(nativeStatus === 'permission_needed');
-      if (nativeStatus === 'permission_needed') {
+      stop(status === 'permission_needed');
+      if (status === 'permission_needed') {
         if (onError) onError('permission-denied', 9);
-        return () => {};
+        return function () {};
       }
-      if (nativeStatus === 'unavailable') {
+      if (status === 'unavailable') {
         if (onError) onError('unavailable', -2);
-        return () => {};
+        return function () {};
       }
     } catch (e) {
       stop();
     }
   }
-  const SpeechRec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  var SpeechRec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
   if (SpeechRec) {
     try {
-      let delivered = false;
-      const rec = new SpeechRec();
+      var delivered = false;
+      var rec = new SpeechRec();
       rec.lang = lang || 'en-IN';
       rec.interimResults = true;
       rec.continuous = false;
       rec.maxAlternatives = 1;
-      rec.onstart = () => {
+      rec.onstart = function () {
         if (stopped) return;
         if (onState) onState('listening');
-        pulseTimer = setInterval(() => {
+        pulseTimer = setInterval(function () {
           if (!stopped && onMicLevel) {
             onMicLevel(22 + Math.floor(Math.random() * 28));
           }
         }, 180);
       };
-      rec.onresult = event => {
+      rec.onresult = function (event) {
+        var _last$;
         if (stopped || delivered) return;
-        const last = event.results[event.results.length - 1];
-        const t = (last?.[0]?.transcript || '').trim();
+        var last = event.results[event.results.length - 1];
+        var t = ((last === null || last === void 0 ? void 0 : (_last$ = last[0]) === null || _last$ === void 0 ? void 0 : _last$.transcript) || '').trim();
         if (t && onPartial) onPartial(t);
-        if (last?.isFinal && t) {
+        if (last !== null && last !== void 0 && last.isFinal && t) {
           delivered = true;
           stop();
           if (onResult) onResult(t);
         }
       };
-      rec.onerror = ev => {
+      rec.onerror = function (ev) {
         if (stopped || delivered) return;
-        const code = ev?.error || '';
+        var code = (ev === null || ev === void 0 ? void 0 : ev.error) || '';
         stop();
         if (code === 'not-allowed' || code === 'service-not-allowed') {
           if (onError) onError('permission-denied', code);
@@ -995,7 +1162,7 @@ function startUnifiedSpeechCapture({
           if (onError) onError('unknown', code);
         }
       };
-      rec.onend = () => {
+      rec.onend = function () {
         if (stopped || delivered) return;
         stop();
         if (onError) onError('no-speech', 'ended');
@@ -1009,19 +1176,25 @@ function startUnifiedSpeechCapture({
     }
   }
   if (onError) onError('unavailable', 'no-speech-api');
-  return () => {};
+  return function () {};
 }
-const useChatDictation = ({
-  speechLang = 'en-IN',
-  onFinalTranscript,
-  onErrorToast
-}) => {
-  const [isListening, setIsListening] = useState(false);
-  const [partialText, setPartialText] = useState('');
-  const stopCaptureRef = useRef(null);
-  const partialRef = useRef('');
+var useChatDictation = function useChatDictation(_ref5) {
+  var _ref5$speechLang = _ref5.speechLang,
+    speechLang = _ref5$speechLang === void 0 ? 'en-IN' : _ref5$speechLang,
+    onFinalTranscript = _ref5.onFinalTranscript,
+    onErrorToast = _ref5.onErrorToast;
+  var _useState = useState(false),
+    _useState2 = _slicedToArray(_useState, 2),
+    isListening = _useState2[0],
+    setIsListening = _useState2[1];
+  var _useState3 = useState(''),
+    _useState4 = _slicedToArray(_useState3, 2),
+    partialText = _useState4[0],
+    setPartialText = _useState4[1];
+  var stopCaptureRef = useRef(null);
+  var partialRef = useRef('');
   partialRef.current = partialText;
-  const stopDictation = useCallback(() => {
+  var stopDictation = useCallback(function () {
     if (stopCaptureRef.current) {
       try {
         stopCaptureRef.current();
@@ -1030,27 +1203,31 @@ const useChatDictation = ({
     }
     setIsListening(false);
   }, []);
-  const beginDictation = useCallback(() => {
+  var beginDictation = useCallback(function () {
     setPartialText('');
     setIsListening(true);
     stopCaptureRef.current = startUnifiedSpeechCapture({
       lang: speechLang,
-      onPermission: granted => {
+      onPermission: function onPermission(granted) {
         if (granted) {
-          setTimeout(() => beginDictation(), 120);
+          setTimeout(function () {
+            return beginDictation();
+          }, 120);
         } else {
           stopDictation();
           if (onErrorToast) onErrorToast('Allow microphone permission to speak.');
         }
       },
-      onPartial: text => setPartialText(text),
-      onResult: text => {
+      onPartial: function onPartial(text) {
+        return setPartialText(text);
+      },
+      onResult: function onResult(text) {
         stopCaptureRef.current = null;
         setIsListening(false);
         setPartialText('');
         if (onFinalTranscript) onFinalTranscript(text);
       },
-      onError: kind => {
+      onError: function onError(kind) {
         stopCaptureRef.current = null;
         setIsListening(false);
         setPartialText('');
@@ -1066,9 +1243,9 @@ const useChatDictation = ({
       }
     });
   }, [onErrorToast, onFinalTranscript, speechLang, stopDictation]);
-  const toggleDictation = useCallback(() => {
+  var toggleDictation = useCallback(function () {
     if (isListening) {
-      const buffered = partialRef.current.trim();
+      var buffered = partialRef.current.trim();
       stopDictation();
       setPartialText('');
       if (buffered && onFinalTranscript) {
@@ -1078,59 +1255,104 @@ const useChatDictation = ({
     }
     beginDictation();
   }, [isListening, onFinalTranscript, stopDictation, beginDictation]);
-  useEffect(() => () => stopDictation(), [stopDictation]);
+  useEffect(function () {
+    return function () {
+      return stopDictation();
+    };
+  }, [stopDictation]);
   return {
-    isListening,
-    partialText,
-    toggleDictation,
-    stopDictation
+    isListening: isListening,
+    partialText: partialText,
+    toggleDictation: toggleDictation,
+    stopDictation: stopDictation
   };
 };
-const useCallSession = ({
-  companionName,
-  currentGenderMode,
-  onGenerateCallReply,
-  onCallTranscriptTurn,
-  onCallSummary
-}) => {
-  const [activeCall, setActiveCall] = useState(null);
-  const [callStatus, setCallStatus] = useState('Idle');
-  const [callPhase, setCallPhase] = useState('ringing');
-  const [callTime, setCallTime] = useState(0);
-  const [isMuted, setIsMuted] = useState(false);
-  const [speakerOn, setSpeakerOn] = useState(true);
-  const [videoOn, setVideoOn] = useState(false);
-  const [micLevel, setMicLevel] = useState(0);
-  const [liveTranscript, setLiveTranscript] = useState('');
-  const [companionLine, setCompanionLine] = useState('');
-  const [speechAvailable, setSpeechAvailable] = useState(true);
-  const [speechStatusMsg, setSpeechStatusMsg] = useState('');
-  const [speechLang, setSpeechLangState] = useState(() => localStorage.getItem('speechLang') || 'en-IN');
-  const callVideoRef = useRef(null);
-  const videoStreamRef = useRef(null);
-  const ringAudioCtxRef = useRef(null);
-  const ringIntervalRef = useRef(null);
-  const connectTimerRef = useRef(null);
-  const durationIntervalRef = useRef(null);
-  const captureStopRef = useRef(null);
-  const listenRetryTimerRef = useRef(null);
-  const ttsSafetyTimerRef = useRef(null);
-  useEffect(() => {
+var useCallSession = function useCallSession(_ref6) {
+  var companionName = _ref6.companionName,
+    currentGenderMode = _ref6.currentGenderMode,
+    onGenerateCallReply = _ref6.onGenerateCallReply,
+    onCallTranscriptTurn = _ref6.onCallTranscriptTurn,
+    onCallSummary = _ref6.onCallSummary,
+    onErrorToast = _ref6.onErrorToast;
+  var _useState5 = useState(null),
+    _useState6 = _slicedToArray(_useState5, 2),
+    activeCall = _useState6[0],
+    setActiveCall = _useState6[1];
+  var _useState7 = useState('Idle'),
+    _useState8 = _slicedToArray(_useState7, 2),
+    callStatus = _useState8[0],
+    setCallStatus = _useState8[1];
+  var _useState9 = useState('ringing'),
+    _useState10 = _slicedToArray(_useState9, 2),
+    callPhase = _useState10[0],
+    setCallPhase = _useState10[1];
+  var _useState11 = useState(0),
+    _useState12 = _slicedToArray(_useState11, 2),
+    callTime = _useState12[0],
+    setCallTime = _useState12[1];
+  var _useState13 = useState(false),
+    _useState14 = _slicedToArray(_useState13, 2),
+    isMuted = _useState14[0],
+    setIsMuted = _useState14[1];
+  var _useState15 = useState(true),
+    _useState16 = _slicedToArray(_useState15, 2),
+    speakerOn = _useState16[0],
+    setSpeakerOn = _useState16[1];
+  var _useState17 = useState(false),
+    _useState18 = _slicedToArray(_useState17, 2),
+    videoOn = _useState18[0],
+    setVideoOn = _useState18[1];
+  var _useState19 = useState(0),
+    _useState20 = _slicedToArray(_useState19, 2),
+    micLevel = _useState20[0],
+    setMicLevel = _useState20[1];
+  var _useState21 = useState(''),
+    _useState22 = _slicedToArray(_useState21, 2),
+    liveTranscript = _useState22[0],
+    setLiveTranscript = _useState22[1];
+  var _useState23 = useState(''),
+    _useState24 = _slicedToArray(_useState23, 2),
+    companionLine = _useState24[0],
+    setCompanionLine = _useState24[1];
+  var _useState25 = useState(true),
+    _useState26 = _slicedToArray(_useState25, 2),
+    speechAvailable = _useState26[0],
+    setSpeechAvailable = _useState26[1];
+  var _useState27 = useState(''),
+    _useState28 = _slicedToArray(_useState27, 2),
+    speechStatusMsg = _useState28[0],
+    setSpeechStatusMsg = _useState28[1];
+  var _useState29 = useState(function () {
+      return localStorage.getItem('speechLang') || 'en-IN';
+    }),
+    _useState30 = _slicedToArray(_useState29, 2),
+    speechLang = _useState30[0],
+    setSpeechLangState = _useState30[1];
+  var callVideoRef = useRef(null);
+  var videoStreamRef = useRef(null);
+  var ringAudioCtxRef = useRef(null);
+  var ringIntervalRef = useRef(null);
+  var connectTimerRef = useRef(null);
+  var durationIntervalRef = useRef(null);
+  var captureStopRef = useRef(null);
+  var listenRetryTimerRef = useRef(null);
+  var ttsSafetyTimerRef = useRef(null);
+  useEffect(function () {
     if (!videoOn || !videoStreamRef.current) return;
-    const v = callVideoRef.current;
+    var v = callVideoRef.current;
     if (!v) return;
     if (v.srcObject !== videoStreamRef.current) v.srcObject = videoStreamRef.current;
-    v.play().catch(() => {});
+    v.play().catch(function () {});
   }, [videoOn]);
-  const activeCallRef = useRef(null);
-  const callStatusRef = useRef('Idle');
-  const callPhaseRef = useRef('ringing');
-  const isMutedRef = useRef(false);
-  const speakerOnRef = useRef(true);
-  const busyTurnRef = useRef(false);
-  const callTimeRef = useRef(0);
-  const emptyRetryCountRef = useRef(0);
-  const speechLangRef = useRef(speechLang);
+  var activeCallRef = useRef(null);
+  var callStatusRef = useRef('Idle');
+  var callPhaseRef = useRef('ringing');
+  var isMutedRef = useRef(false);
+  var speakerOnRef = useRef(true);
+  var busyTurnRef = useRef(false);
+  var callTimeRef = useRef(0);
+  var emptyRetryCountRef = useRef(0);
+  var speechLangRef = useRef(speechLang);
   activeCallRef.current = activeCall;
   callStatusRef.current = callStatus;
   callPhaseRef.current = callPhase;
@@ -1138,13 +1360,17 @@ const useCallSession = ({
   speakerOnRef.current = speakerOn;
   callTimeRef.current = callTime;
   speechLangRef.current = speechLang;
-  const setSpeechLang = useCallback(nextLang => {
+  var setSpeechLang = useCallback(function (nextLang) {
     setSpeechLangState(nextLang);
+    speechLangRef.current = nextLang;
     try {
       localStorage.setItem('speechLang', nextLang);
     } catch (e) {}
+    if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current && callPhaseRef.current === 'listening') {
+      if (startListeningRef.current) startListeningRef.current();
+    }
   }, []);
-  const stopRingAudio = useCallback(() => {
+  var stopRingAudio = useCallback(function () {
     if (ringIntervalRef.current) {
       clearInterval(ringIntervalRef.current);
       ringIntervalRef.current = null;
@@ -1156,7 +1382,7 @@ const useCallSession = ({
       ringAudioCtxRef.current = null;
     }
   }, []);
-  const stopSpeaking = useCallback(() => {
+  var stopSpeaking = useCallback(function () {
     if (ttsSafetyTimerRef.current) {
       clearTimeout(ttsSafetyTimerRef.current);
       ttsSafetyTimerRef.current = null;
@@ -1178,7 +1404,7 @@ const useCallSession = ({
       }
     } catch (e) {}
   }, []);
-  const stopListening = useCallback(() => {
+  var stopListening = useCallback(function () {
     if (listenRetryTimerRef.current) {
       clearTimeout(listenRetryTimerRef.current);
       listenRetryTimerRef.current = null;
@@ -1191,9 +1417,9 @@ const useCallSession = ({
     }
     setMicLevel(0);
   }, []);
-  const stopCallVideo = useCallback(() => {
+  var stopCallVideo = useCallback(function () {
     if (videoStreamRef.current) {
-      videoStreamRef.current.getTracks().forEach(t => {
+      videoStreamRef.current.getTracks().forEach(function (t) {
         try {
           t.stop();
         } catch (e) {}
@@ -1207,59 +1433,106 @@ const useCallSession = ({
     }
     setVideoOn(false);
   }, []);
-  const startCallVideo = useCallback(async () => {
-    try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
-      const attempts = [{
-        video: {
-          facingMode: {
-            ideal: 'user'
-          },
-          width: {
-            ideal: 360
-          },
-          height: {
-            ideal: 360
+  var startCallVideo = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee() {
+    var attempts, stream, _i2, _attempts, c;
+    return _regeneratorRuntime().wrap(function _callee$(_context) {
+      while (1) switch (_context.prev = _context.next) {
+        case 0:
+          _context.prev = 0;
+          if (!(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) {
+            _context.next = 3;
+            break;
           }
-        }
-      }, {
-        video: {
-          facingMode: 'user'
-        }
-      }, {
-        video: true
-      }];
-      let stream = null;
-      for (const c of attempts) {
-        try {
-          stream = await navigator.mediaDevices.getUserMedia(c);
-          if (stream) break;
-        } catch (e) {}
+          return _context.abrupt("return", false);
+        case 3:
+          attempts = [{
+            video: {
+              facingMode: {
+                ideal: 'user'
+              },
+              width: {
+                ideal: 360
+              },
+              height: {
+                ideal: 360
+              }
+            }
+          }, {
+            video: {
+              facingMode: 'user'
+            }
+          }, {
+            video: true
+          }];
+          stream = null;
+          _i2 = 0, _attempts = attempts;
+        case 6:
+          if (!(_i2 < _attempts.length)) {
+            _context.next = 21;
+            break;
+          }
+          c = _attempts[_i2];
+          _context.prev = 8;
+          _context.next = 11;
+          return navigator.mediaDevices.getUserMedia(c);
+        case 11:
+          stream = _context.sent;
+          if (!stream) {
+            _context.next = 14;
+            break;
+          }
+          return _context.abrupt("break", 21);
+        case 14:
+          _context.next = 18;
+          break;
+        case 16:
+          _context.prev = 16;
+          _context.t0 = _context["catch"](8);
+        case 18:
+          _i2++;
+          _context.next = 6;
+          break;
+        case 21:
+          if (stream) {
+            _context.next = 23;
+            break;
+          }
+          return _context.abrupt("return", false);
+        case 23:
+          if (activeCallRef.current) {
+            _context.next = 26;
+            break;
+          }
+          stream.getTracks().forEach(function (t) {
+            try {
+              t.stop();
+            } catch (e) {}
+          });
+          return _context.abrupt("return", false);
+        case 26:
+          videoStreamRef.current = stream;
+          setVideoOn(true);
+          return _context.abrupt("return", true);
+        case 31:
+          _context.prev = 31;
+          _context.t1 = _context["catch"](0);
+          setVideoOn(false);
+          return _context.abrupt("return", false);
+        case 35:
+        case "end":
+          return _context.stop();
       }
-      if (!stream) return false;
-      if (!activeCallRef.current) {
-        stream.getTracks().forEach(t => {
-          try {
-            t.stop();
-          } catch (e) {}
-        });
-        return false;
-      }
-      videoStreamRef.current = stream;
-      setVideoOn(true);
-      return true;
-    } catch (e) {
-      setVideoOn(false);
-      return false;
-    }
-  }, []);
-  const startListeningRef = useRef(null);
-  const speakCallText = useCallback(text => {
-    const raw = (text || '').trim();
+    }, _callee, null, [[0, 31], [8, 16]]);
+  })), []);
+  var startListeningRef = useRef(null);
+  var speakCallText = useCallback(function (text) {
+    var raw = (text || '').trim();
     setCompanionLine(raw);
     if (!raw || !speakerOnRef.current) {
       if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current) {
-        listenRetryTimerRef.current = setTimeout(() => startListeningRef.current && startListeningRef.current(), 220);
+        listenRetryTimerRef.current = setTimeout(function () {
+          return startListeningRef.current && startListeningRef.current();
+        }, 220);
       }
       return;
     }
@@ -1267,17 +1540,17 @@ const useCallSession = ({
     stopSpeaking();
     setCallPhase('speaking');
     setSpeechStatusMsg('');
-    const cleanSpeech = raw.replace(/\[Thinking:[\s\S]*?\]\s*/g, '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/[*_`~#]/g, '').replace(/\(\+\d+\s*affection\)/gi, '').replace(/\s+/g, ' ').trim();
+    var cleanSpeech = raw.replace(/\[Thinking:[\s\S]*?\]\s*/g, '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').replace(/(?:[\u2600-\u27BF]|\uD83C[\uDF00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDEFF])/g, '').replace(/[*_`~#]/g, '').replace(/\(\+\d+\s*affection\)/gi, '').replace(/\s+/g, ' ').trim();
     if (!cleanSpeech) {
       if (!isMutedRef.current && startListeningRef.current) startListeningRef.current();
       return;
     }
-    const wordCount = cleanSpeech.split(/\s+/).length;
-    const startSafetyTimer = () => {
+    var wordCount = cleanSpeech.split(/\s+/).length;
+    var startSafetyTimer = function startSafetyTimer() {
       if (ttsSafetyTimerRef.current) clearTimeout(ttsSafetyTimerRef.current);
       ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, Math.max(4200, wordCount * 650));
     };
-    const onSpeechComplete = () => {
+    var onSpeechComplete = function onSpeechComplete() {
       if (ttsSafetyTimerRef.current) {
         clearTimeout(ttsSafetyTimerRef.current);
         ttsSafetyTimerRef.current = null;
@@ -1285,7 +1558,7 @@ const useCallSession = ({
       window.__onNativeTtsDone = null;
       if (!activeCallRef.current || callStatusRef.current !== 'Connected') return;
       if (!isMutedRef.current && startListeningRef.current) {
-        listenRetryTimerRef.current = setTimeout(() => {
+        listenRetryTimerRef.current = setTimeout(function () {
           if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
             startListeningRef.current && startListeningRef.current();
           }
@@ -1294,20 +1567,22 @@ const useCallSession = ({
         setCallPhase('muted');
       }
     };
-    const fallbackSpeak = () => {
+    var fallbackSpeak = function fallbackSpeak() {
       startSafetyTimer();
+      var pitch = currentGenderMode === 'boyfriend' ? 0.94 : 1.1;
+      var lang = speechLangRef.current || 'en-IN';
       if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
         window.__onNativeTtsDone = onSpeechComplete;
         try {
-          const started = window.SofiaAndroid.speakNative(cleanSpeech);
+          var started = window.SofiaAndroid.speakNative.length >= 3 ? window.SofiaAndroid.speakNative(cleanSpeech, pitch, lang) : window.SofiaAndroid.speakNative(cleanSpeech);
           if (started) return;
         } catch (e) {}
       }
       if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
         try {
-          const utter = new SpeechSynthesisUtterance(cleanSpeech);
-          utter.lang = speechLangRef.current || 'en-IN';
-          utter.pitch = currentGenderMode === 'boyfriend' ? 0.94 : 1.1;
+          var utter = new SpeechSynthesisUtterance(cleanSpeech);
+          utter.lang = lang;
+          utter.pitch = pitch;
           utter.rate = 1.02;
           utter.onend = onSpeechComplete;
           utter.onerror = onSpeechComplete;
@@ -1319,8 +1594,8 @@ const useCallSession = ({
       ttsSafetyTimerRef.current = setTimeout(onSpeechComplete, 1600);
     };
     if (window.LocalTinyTTS && window.LocalTinyTTS.isLoaded()) {
-      let fellBack = false;
-      const triggerOnce = () => {
+      var fellBack = false;
+      var triggerOnce = function triggerOnce() {
         if (!fellBack && activeCallRef.current && callStatusRef.current === 'Connected') {
           fellBack = true;
           fallbackSpeak();
@@ -1330,36 +1605,70 @@ const useCallSession = ({
         onStarted: startSafetyTimer,
         onEnded: onSpeechComplete,
         onError: triggerOnce
-      }).then(ok => {
+      }).then(function (ok) {
         if (!ok) triggerOnce();
       });
       return;
     }
     fallbackSpeak();
   }, [stopListening, stopSpeaking, currentGenderMode]);
-  const sendCallUtterance = useCallback(async rawText => {
-    const text = (rawText || '').trim();
-    if (!text || busyTurnRef.current || !activeCallRef.current) return;
-    busyTurnRef.current = true;
-    emptyRetryCountRef.current = 0;
-    stopListening();
-    setLiveTranscript(text);
-    setSpeechStatusMsg('');
-    setCallPhase('thinking');
-    try {
-      const reply = await onGenerateCallReply(text);
-      if (!activeCallRef.current) return;
-      if (onCallTranscriptTurn) onCallTranscriptTurn(text, reply);
-      speakCallText(reply);
-    } catch (e) {
-      if (activeCallRef.current) {
-        speakCallText("Wait say that again babe, signal cut out for a second.");
-      }
-    } finally {
-      busyTurnRef.current = false;
-    }
-  }, [onGenerateCallReply, onCallTranscriptTurn, speakCallText, stopListening]);
-  const startListening = useCallback(() => {
+  var sendCallUtterance = useCallback(function () {
+    var _ref8 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee2(rawText) {
+      var text, reply;
+      return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+        while (1) switch (_context2.prev = _context2.next) {
+          case 0:
+            text = (rawText || '').trim();
+            if (!(!text || busyTurnRef.current || !activeCallRef.current)) {
+              _context2.next = 3;
+              break;
+            }
+            return _context2.abrupt("return");
+          case 3:
+            busyTurnRef.current = true;
+            emptyRetryCountRef.current = 0;
+            stopListening();
+            setLiveTranscript(text);
+            setSpeechStatusMsg('');
+            setCallPhase('thinking');
+            _context2.prev = 9;
+            _context2.next = 12;
+            return onGenerateCallReply(text);
+          case 12:
+            reply = _context2.sent;
+            if (activeCallRef.current) {
+              _context2.next = 15;
+              break;
+            }
+            return _context2.abrupt("return");
+          case 15:
+            if (onCallTranscriptTurn) onCallTranscriptTurn(text, reply);
+            busyTurnRef.current = false;
+            speakCallText(reply);
+            _context2.next = 24;
+            break;
+          case 20:
+            _context2.prev = 20;
+            _context2.t0 = _context2["catch"](9);
+            busyTurnRef.current = false;
+            if (activeCallRef.current) {
+              speakCallText("Wait say that again babe, signal cut out for a second.");
+            }
+          case 24:
+            _context2.prev = 24;
+            busyTurnRef.current = false;
+            return _context2.finish(24);
+          case 27:
+          case "end":
+            return _context2.stop();
+        }
+      }, _callee2, null, [[9, 20, 24, 27]]);
+    }));
+    return function (_x2) {
+      return _ref8.apply(this, arguments);
+    };
+  }(), [onGenerateCallReply, onCallTranscriptTurn, speakCallText, stopListening]);
+  var startListening = useCallback(function () {
     if (!activeCallRef.current || callStatusRef.current !== 'Connected' || busyTurnRef.current) {
       return;
     }
@@ -1371,34 +1680,36 @@ const useCallSession = ({
     setSpeechStatusMsg('');
     captureStopRef.current = startUnifiedSpeechCapture({
       lang: speechLangRef.current,
-      onState: st => {
+      onState: function onState(st) {
         if (!activeCallRef.current) return;
         setSpeechAvailable(true);
         setCallPhase(st === 'processing' ? 'thinking' : 'listening');
       },
-      onMicLevel: lvl => {
+      onMicLevel: function onMicLevel(lvl) {
         if (activeCallRef.current) setMicLevel(lvl);
       },
-      onPartial: partial => {
+      onPartial: function onPartial(partial) {
         if (partial && activeCallRef.current) {
           setLiveTranscript(partial);
           setSpeechStatusMsg('');
         }
       },
-      onResult: finalText => {
+      onResult: function onResult(finalText) {
         captureStopRef.current = null;
         if (finalText && activeCallRef.current) {
           sendCallUtterance(finalText);
         }
       },
-      onPermission: granted => {
+      onPermission: function onPermission(granted) {
         if (!activeCallRef.current) return;
         if (granted) {
           setSpeechAvailable(true);
           emptyRetryCountRef.current = 0;
           setSpeechStatusMsg('');
           if (callStatusRef.current === 'Connected' && !isMutedRef.current) {
-            listenRetryTimerRef.current = setTimeout(() => startListeningRef.current && startListeningRef.current(), 250);
+            listenRetryTimerRef.current = setTimeout(function () {
+              return startListeningRef.current && startListeningRef.current();
+            }, 250);
           }
         } else {
           setSpeechAvailable(false);
@@ -1406,7 +1717,7 @@ const useCallSession = ({
           setSpeechStatusMsg('Microphone permission denied — tap the orb to grant access.');
         }
       },
-      onError: kind => {
+      onError: function onError(kind) {
         captureStopRef.current = null;
         if (!activeCallRef.current || callStatusRef.current !== 'Connected' || isMutedRef.current || busyTurnRef.current) return;
         if (kind === 'permission-denied') {
@@ -1426,11 +1737,11 @@ const useCallSession = ({
           setSpeechStatusMsg('Speech recognition needs internet — tap orb to retry.');
           return;
         }
-        const maxRetries = kind === 'busy' ? 2 : 3;
+        var maxRetries = kind === 'busy' ? 2 : 3;
         if (emptyRetryCountRef.current < maxRetries) {
           emptyRetryCountRef.current += 1;
-          const delay = kind === 'busy' ? 750 : 600;
-          listenRetryTimerRef.current = setTimeout(() => {
+          var delay = kind === 'busy' ? 750 : 600;
+          listenRetryTimerRef.current = setTimeout(function () {
             if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
               startListeningRef.current && startListeningRef.current();
             }
@@ -1443,13 +1754,13 @@ const useCallSession = ({
     });
   }, [sendCallUtterance, stopListening]);
   startListeningRef.current = startListening;
-  const tapCallOrb = useCallback(() => {
+  var tapCallOrb = useCallback(function () {
     if (!activeCallRef.current || callStatusRef.current !== 'Connected' || busyTurnRef.current) return;
     if (callPhaseRef.current === 'speaking') {
       stopSpeaking();
     }
     if (callPhaseRef.current === 'permission_needed' && window.SofiaAndroid && typeof window.SofiaAndroid.ensureMicPermission === 'function') {
-      const ok = window.SofiaAndroid.ensureMicPermission();
+      var ok = window.SofiaAndroid.ensureMicPermission();
       if (!ok) return;
     }
     emptyRetryCountRef.current = 0;
@@ -1459,10 +1770,10 @@ const useCallSession = ({
     setSpeechStatusMsg('');
     startListening();
   }, [startListening, stopSpeaking]);
-  const endCall = useCallback(() => {
-    const kind = activeCallRef.current;
-    const dur = callTimeRef.current;
-    const wasConnected = callStatusRef.current === 'Connected';
+  var endCall = useCallback(function () {
+    var kind = activeCallRef.current;
+    var dur = callTimeRef.current;
+    var wasConnected = callStatusRef.current === 'Connected';
     if (connectTimerRef.current) {
       clearTimeout(connectTimerRef.current);
       connectTimerRef.current = null;
@@ -1486,11 +1797,12 @@ const useCallSession = ({
     setCompanionLine('');
     setSpeechStatusMsg('');
     if (wasConnected && kind && onCallSummary) {
-      const fmt = `${String(Math.floor(dur / 60)).padStart(2, '0')}:${String(dur % 60).padStart(2, '0')}`;
-      onCallSummary(`${kind} call ended · ${fmt}`);
+      var fmt = "".concat(String(Math.floor(dur / 60)).padStart(2, '0'), ":").concat(String(dur % 60).padStart(2, '0'));
+      onCallSummary("".concat(kind, " call ended \xB7 ").concat(fmt));
     }
   }, [onCallSummary, stopCallVideo, stopListening, stopRingAudio, stopSpeaking]);
-  const startCall = useCallback((kind = 'Voice') => {
+  var startCall = useCallback(function () {
+    var kind = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 'Voice';
     if (activeCallRef.current) return;
     emptyRetryCountRef.current = 0;
     setActiveCall(kind);
@@ -1503,25 +1815,34 @@ const useCallSession = ({
     setCompanionLine('');
     setSpeechAvailable(true);
     setSpeechStatusMsg('');
+    var micAlreadyOk = true;
     try {
       if (window.SofiaAndroid && typeof window.SofiaAndroid.ensureMicPermission === 'function') {
-        window.SofiaAndroid.ensureMicPermission();
+        micAlreadyOk = !!window.SofiaAndroid.ensureMicPermission();
       }
     } catch (e) {}
     if (kind === 'Video') {
-      startCallVideo();
+      if (micAlreadyOk) {
+        startCallVideo();
+      } else {
+        var prevHandler = window.__onNativeAudioPermission;
+        window.__onNativeAudioPermission = function (granted) {
+          if (typeof prevHandler === 'function') prevHandler(granted);
+          if (activeCallRef.current === 'Video') startCallVideo();
+        };
+      }
     }
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
-        const ctx = new AudioCtx();
+        var ctx = new AudioCtx();
         ringAudioCtxRef.current = ctx;
-        const playRingBurst = () => {
+        var playRingBurst = function playRingBurst() {
           try {
-            const now = ctx.currentTime;
-            [523.25, 659.25].forEach((freq, i) => {
-              const osc = ctx.createOscillator();
-              const gain = ctx.createGain();
+            var now = ctx.currentTime;
+            [523.25, 659.25].forEach(function (freq, i) {
+              var osc = ctx.createOscillator();
+              var gain = ctx.createGain();
               osc.type = 'sine';
               osc.frequency.setValueAtTime(freq, now + i * 0.16);
               gain.gain.setValueAtTime(0.035, now + i * 0.16);
@@ -1537,17 +1858,21 @@ const useCallSession = ({
         ringIntervalRef.current = setInterval(playRingBurst, 1800);
       }
     } catch (e) {}
-    connectTimerRef.current = setTimeout(() => {
+    connectTimerRef.current = setTimeout(function () {
       stopRingAudio();
       setCallStatus('Connected');
-      durationIntervalRef.current = setInterval(() => setCallTime(p => p + 1), 1000);
-      const greeting = currentGenderMode === 'boyfriend' ? `Heyy! Good hearing your voice—din kaisa ja raha hai?` : `Heyy! Finally called me? Miss kar rahi thi tumhari aawaz.`;
+      durationIntervalRef.current = setInterval(function () {
+        return setCallTime(function (p) {
+          return p + 1;
+        });
+      }, 1000);
+      var greeting = currentGenderMode === 'boyfriend' ? "Heyy! Good hearing your voice\u2014din kaisa ja raha hai?" : "Heyy! Finally called me? Miss kar rahi thi tumhari aawaz.";
       speakCallText(greeting);
     }, 1800);
   }, [currentGenderMode, speakCallText, startCallVideo, stopRingAudio]);
-  const toggleMute = useCallback(() => {
-    setIsMuted(prev => {
-      const next = !prev;
+  var toggleMute = useCallback(function () {
+    setIsMuted(function (prev) {
+      var next = !prev;
       isMutedRef.current = next;
       if (next) {
         stopListening();
@@ -1555,74 +1880,99 @@ const useCallSession = ({
         setSpeechStatusMsg('');
       } else if (callStatusRef.current === 'Connected') {
         emptyRetryCountRef.current = 0;
-        listenRetryTimerRef.current = setTimeout(() => startListeningRef.current && startListeningRef.current(), 120);
+        listenRetryTimerRef.current = setTimeout(function () {
+          return startListeningRef.current && startListeningRef.current();
+        }, 120);
       }
       return next;
     });
   }, [stopListening]);
-  const toggleSpeaker = useCallback(() => {
-    setSpeakerOn(prev => {
-      const next = !prev;
+  var toggleSpeaker = useCallback(function () {
+    setSpeakerOn(function (prev) {
+      var next = !prev;
       if (!next) stopSpeaking();
       return next;
     });
   }, [stopSpeaking]);
-  const toggleVideo = useCallback(async () => {
-    if (videoOn) {
-      stopCallVideo();
-    } else {
-      await startCallVideo();
-    }
-  }, [startCallVideo, stopCallVideo, videoOn]);
-  useEffect(() => {
+  var toggleVideo = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee3() {
+    var ok;
+    return _regeneratorRuntime().wrap(function _callee3$(_context3) {
+      while (1) switch (_context3.prev = _context3.next) {
+        case 0:
+          if (!videoOn) {
+            _context3.next = 4;
+            break;
+          }
+          stopCallVideo();
+          _context3.next = 8;
+          break;
+        case 4:
+          _context3.next = 6;
+          return startCallVideo();
+        case 6:
+          ok = _context3.sent;
+          if (!ok && onErrorToast) {
+            onErrorToast('Camera unavailable or permission denied.');
+          }
+        case 8:
+        case "end":
+          return _context3.stop();
+      }
+    }, _callee3);
+  })), [onErrorToast, startCallVideo, stopCallVideo, videoOn]);
+  useEffect(function () {
     if (!activeCall) return;
-    const onKey = e => {
+    var onKey = function onKey(e) {
       if (e.key === 'Escape') {
         e.preventDefault();
         endCall();
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return function () {
+      return window.removeEventListener('keydown', onKey);
+    };
   }, [activeCall, endCall]);
-  useEffect(() => () => {
-    stopRingAudio();
-    stopListening();
-    stopSpeaking();
-    stopCallVideo();
-    if (connectTimerRef.current) clearTimeout(connectTimerRef.current);
-    if (durationIntervalRef.current) clearInterval(durationIntervalRef.current);
+  useEffect(function () {
+    return function () {
+      stopRingAudio();
+      stopListening();
+      stopSpeaking();
+      stopCallVideo();
+      if (connectTimerRef.current) clearTimeout(connectTimerRef.current);
+      if (durationIntervalRef.current) clearInterval(durationIntervalRef.current);
+    };
   }, [stopCallVideo, stopListening, stopRingAudio, stopSpeaking]);
   return {
-    activeCall,
-    callStatus,
-    callPhase,
-    callTime,
-    isMuted,
-    speakerOn,
-    videoOn,
-    micLevel,
-    liveTranscript,
-    companionLine,
-    speechAvailable,
-    speechStatusMsg,
-    speechLang,
-    setSpeechLang,
-    callVideoRef,
-    startCall,
-    endCall,
-    tapCallOrb,
-    toggleMute,
-    toggleSpeaker,
-    toggleVideo,
-    sendCallUtterance
+    activeCall: activeCall,
+    callStatus: callStatus,
+    callPhase: callPhase,
+    callTime: callTime,
+    isMuted: isMuted,
+    speakerOn: speakerOn,
+    videoOn: videoOn,
+    micLevel: micLevel,
+    liveTranscript: liveTranscript,
+    companionLine: companionLine,
+    speechAvailable: speechAvailable,
+    speechStatusMsg: speechStatusMsg,
+    speechLang: speechLang,
+    setSpeechLang: setSpeechLang,
+    callVideoRef: callVideoRef,
+    startCall: startCall,
+    endCall: endCall,
+    tapCallOrb: tapCallOrb,
+    toggleMute: toggleMute,
+    toggleSpeaker: toggleSpeaker,
+    toggleVideo: toggleVideo,
+    sendCallUtterance: sendCallUtterance
   };
 };
-const Icon = ({
-  name,
-  className = 'w-5 h-5 shrink-0'
-}) => {
-  const paths = {
+var Icon = function Icon(_ref10) {
+  var name = _ref10.name,
+    _ref10$className = _ref10.className,
+    className = _ref10$className === void 0 ? 'w-5 h-5 shrink-0' : _ref10$className;
+  var paths = {
     heart: React.createElement("path", {
       d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
     }),
@@ -1923,7 +2273,7 @@ const Icon = ({
       d: "M4.76 4.76A2 2 0 0 0 2 6.53v3a2 2 0 0 0 1.72 2 12.84 12.84 0 0 1 2.81.7 2 2 0 0 1 1.45 1.97"
     }))
   };
-  const svgContent = paths[name];
+  var svgContent = paths[name];
   if (!svgContent) return null;
   return React.createElement("svg", {
     xmlns: "http://www.w3.org/2000/svg",
@@ -1937,41 +2287,34 @@ const Icon = ({
     "aria-hidden": "true"
   }, svgContent);
 };
-const ModalDialog = ({
-  isOpen,
-  onClose,
-  titleId,
-  maxWidth = 'max-w-md',
-  children
-}) => {
-  const panelRef = useRef(null);
-  const openerRef = useRef(null);
-  const onCloseRef = useRef(onClose);
+function useFocusTrap(isOpen, panelRef, onClose) {
+  var openerRef = useRef(null);
+  var onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-  useEffect(() => {
+  useEffect(function () {
     if (!isOpen) return;
     openerRef.current = document.activeElement;
-    const panel = panelRef.current;
-    const getFocusable = () => {
+    var panel = panelRef.current;
+    var getFocusable = function getFocusable() {
       if (!panel) return [];
       return Array.from(panel.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
     };
-    const timer = setTimeout(() => {
+    var timer = setTimeout(function () {
       if (panel && typeof panel.focus === 'function') {
         panel.focus();
       }
     }, 10);
-    const handleKeyDown = e => {
+    var handleKeyDown = function handleKeyDown(e) {
       if (e.key === 'Escape') {
         e.preventDefault();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
       if (e.key === 'Tab') {
-        const focusables = getFocusable();
+        var focusables = getFocusable();
         if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
           last.focus();
@@ -1982,14 +2325,24 @@ const ModalDialog = ({
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => {
+    return function () {
       clearTimeout(timer);
       window.removeEventListener('keydown', handleKeyDown);
       if (openerRef.current && typeof openerRef.current.focus === 'function') {
         openerRef.current.focus();
       }
     };
-  }, [isOpen]);
+  }, [isOpen, panelRef]);
+}
+var ModalDialog = function ModalDialog(_ref11) {
+  var isOpen = _ref11.isOpen,
+    onClose = _ref11.onClose,
+    titleId = _ref11.titleId,
+    _ref11$maxWidth = _ref11.maxWidth,
+    maxWidth = _ref11$maxWidth === void 0 ? 'max-w-md' : _ref11$maxWidth,
+    children = _ref11.children;
+  var panelRef = useRef(null);
+  useFocusTrap(isOpen, panelRef, onClose);
   if (!isOpen) return null;
   return React.createElement("div", {
     className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in",
@@ -2004,40 +2357,49 @@ const ModalDialog = ({
     "aria-modal": "true",
     "aria-labelledby": titleId,
     tabIndex: -1,
-    className: `surface-modal w-full ${maxWidth} rounded-t-3xl sm:rounded-3xl p-5 flex flex-col modal-max-h animate-modal-in`,
+    className: "surface-modal w-full ".concat(maxWidth, " rounded-t-3xl sm:rounded-3xl p-5 flex flex-col modal-max-h animate-modal-in"),
     style: {
       paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))'
     },
-    onClick: e => e.stopPropagation()
+    onClick: function onClick(e) {
+      return e.stopPropagation();
+    }
   }, children));
 };
-const WaveformMessage = memo(({
-  duration,
-  sender = 'ai'
-}) => {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const audioCtxRef = useRef(null);
-  const bars = useMemo(() => Array.from({
-    length: 22
-  }, (_, i) => ({
-    id: i,
-    h: 24 + i * 37 % 66
-  })), []);
-  const seconds = useMemo(() => {
-    const parts = (duration || '0:04').split(':');
+var WaveformMessage = memo(function (_ref12) {
+  var duration = _ref12.duration,
+    _ref12$sender = _ref12.sender,
+    sender = _ref12$sender === void 0 ? 'ai' : _ref12$sender;
+  var _useState31 = useState(false),
+    _useState32 = _slicedToArray(_useState31, 2),
+    isPlaying = _useState32[0],
+    setIsPlaying = _useState32[1];
+  var audioCtxRef = useRef(null);
+  var bars = useMemo(function () {
+    return Array.from({
+      length: 22
+    }, function (_, i) {
+      return {
+        id: i,
+        h: 24 + i * 37 % 66
+      };
+    });
+  }, []);
+  var seconds = useMemo(function () {
+    var parts = (duration || '0:04').split(':');
     return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
   }, [duration]);
-  const synthChime = playing => {
+  var synthChime = function synthChime(playing) {
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
         audioCtxRef.current = new AudioCtx();
       }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      var ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.type = 'sine';
@@ -2049,66 +2411,73 @@ const WaveformMessage = memo(({
       osc.stop(ctx.currentTime + 0.25);
     } catch (e) {}
   };
-  useEffect(() => () => {
-    if (audioCtxRef.current) {
-      try {
-        audioCtxRef.current.close();
-      } catch (e) {}
-      audioCtxRef.current = null;
-    }
+  useEffect(function () {
+    return function () {
+      if (audioCtxRef.current) {
+        try {
+          audioCtxRef.current.close();
+        } catch (e) {}
+        audioCtxRef.current = null;
+      }
+    };
   }, []);
-  useEffect(() => {
+  useEffect(function () {
     if (!isPlaying) return;
-    const t = setTimeout(() => {
+    var t = setTimeout(function () {
       setIsPlaying(false);
       synthChime(false);
     }, seconds * 1000);
-    return () => clearTimeout(t);
+    return function () {
+      return clearTimeout(t);
+    };
   }, [isPlaying, seconds]);
   return React.createElement("div", {
     className: "flex items-center gap-2.5 py-1 px-1.5 rounded-xl bg-black/5 dark:bg-white/10 max-w-[250px]"
   }, React.createElement("button", {
     type: "button",
-    onClick: () => {
-      const next = !isPlaying;
+    onClick: function onClick() {
+      var next = !isPlaying;
       setIsPlaying(next);
       synthChime(next);
     },
     "aria-label": isPlaying ? 'Pause voice note' : 'Play voice note',
-    className: `touch-target rounded-full flex items-center justify-center btn-press ${sender === 'ai' ? 'bg-pastelPink-500 text-white dark:bg-plum-500' : 'bg-white text-pastelPink-600'}`
+    className: "touch-target rounded-full flex items-center justify-center btn-press ".concat(sender === 'ai' ? 'bg-pastelPink-500 text-white dark:bg-plum-500' : 'bg-white text-pastelPink-600')
   }, React.createElement(Icon, {
     name: isPlaying ? 'pause' : 'play',
     className: "w-4 h-4 fill-current"
   })), React.createElement("div", {
     className: "flex items-end gap-[2px] h-7 flex-1",
     "aria-hidden": "true"
-  }, bars.map(b => React.createElement("div", {
-    key: b.id,
-    className: `w-[2.5px] rounded-full transition-all ${sender === 'ai' ? 'bg-pastelPink-500 dark:bg-plum-300' : 'bg-white/90'} ${isPlaying ? 'waveform-bar-active' : ''}`,
-    style: {
-      height: `${b.h}%`,
-      animationDelay: `${b.id * 0.04}s`,
-      transformOrigin: 'bottom'
-    }
-  }))), React.createElement("span", {
+  }, bars.map(function (b) {
+    return React.createElement("div", {
+      key: b.id,
+      className: "w-[2.5px] rounded-full transition-all ".concat(sender === 'ai' ? 'bg-pastelPink-500 dark:bg-plum-300' : 'bg-white/90', " ").concat(isPlaying ? 'waveform-bar-active' : ''),
+      style: {
+        height: "".concat(b.h, "%"),
+        animationDelay: "".concat(b.id * 0.04, "s"),
+        transformOrigin: 'bottom'
+      }
+    });
+  })), React.createElement("span", {
     className: "text-xs font-mono opacity-90 pr-1"
   }, duration));
 });
-const ChatMessageBubble = memo(({
-  msg,
-  isConsecutive,
-  companionAvatar,
-  companionName,
-  userName,
-  onOpenLightbox
-}) => {
-  const isAI = msg.role === 'ai';
-  const timeLabel = useMemo(() => new Date(msg.timestamp).toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit'
-  }), [msg.timestamp]);
+var ChatMessageBubble = memo(function (_ref13) {
+  var msg = _ref13.msg,
+    isConsecutive = _ref13.isConsecutive,
+    companionAvatar = _ref13.companionAvatar,
+    companionName = _ref13.companionName,
+    userName = _ref13.userName,
+    onOpenLightbox = _ref13.onOpenLightbox;
+  var isAI = msg.role === 'ai';
+  var timeLabel = useMemo(function () {
+    return new Date(msg.timestamp).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }, [msg.timestamp]);
   return React.createElement("div", {
-    className: `flex gap-2.5 max-w-[88%] sm:max-w-[74%] animate-fade-in ${isAI ? 'self-start' : 'self-end ml-auto flex-row-reverse'} ${isConsecutive ? 'mt-1' : 'mt-3.5'}`
+    className: "flex gap-2.5 max-w-[88%] sm:max-w-[74%] animate-fade-in ".concat(isAI ? 'self-start' : 'self-end ml-auto flex-row-reverse', " ").concat(isConsecutive ? 'mt-1' : 'mt-3.5')
   }, isAI && React.createElement("div", {
     className: "w-8 h-8 rounded-full overflow-hidden shrink-0 border border-pastelPink-200 dark:border-plum-700"
   }, !isConsecutive ? React.createElement("img", {
@@ -2120,25 +2489,25 @@ const ChatMessageBubble = memo(({
   })), React.createElement("div", {
     className: "flex flex-col min-w-0 max-w-full"
   }, !isConsecutive && React.createElement("span", {
-    className: `text-xs font-medium mb-1 px-1 ${isAI ? 'self-start' : 'self-end'}`,
+    className: "text-xs font-medium mb-1 px-1 ".concat(isAI ? 'self-start' : 'self-end'),
     style: {
       color: 'var(--color-text-muted)'
     }
   }, isAI ? companionName : userName || 'You'), React.createElement("div", {
-    className: `px-3.5 py-2.5 text-[15px] leading-relaxed ${isAI ? 'bubble-ai rounded-2xl rounded-tl-sm' : 'bubble-user rounded-2xl rounded-tr-sm'}`
-  }, msg.type === 'text' && (() => {
-    const txt = msg.text || '';
+    className: "px-3.5 py-2.5 text-[15px] leading-relaxed ".concat(isAI ? 'bubble-ai rounded-2xl rounded-tl-sm' : 'bubble-user rounded-2xl rounded-tr-sm')
+  }, msg.type === 'text' && function () {
+    var txt = msg.text || '';
     if (isAI && txt.startsWith('[Thinking:') && txt.includes('\n\n')) {
-      const splitIdx = txt.indexOf('\n\n');
-      const thoughtBody = txt.slice(10, splitIdx).replace(/\]\s*$/, '').trim();
-      const visibleReply = txt.slice(splitIdx + 2).trim();
+      var splitIdx = txt.indexOf('\n\n');
+      var thoughtBody = txt.slice(10, splitIdx).replace(/\]\s*$/, '').trim();
+      var visibleReply = txt.slice(splitIdx + 2).trim();
       return React.createElement("div", {
         className: "space-y-1.5"
       }, React.createElement("details", {
         className: "text-xs opacity-75"
       }, React.createElement("summary", {
         className: "cursor-pointer font-semibold select-none"
-      }, companionName ? `${companionName}'s thought` : 'Thought'), React.createElement("p", {
+      }, companionName ? "".concat(companionName, "'s thought") : 'Thought'), React.createElement("p", {
         className: "mt-1 pl-2 border-l-2 border-pastelPink-300 dark:border-plum-600 italic break-words"
       }, thoughtBody)), React.createElement("p", {
         className: "break-words whitespace-pre-wrap"
@@ -2150,11 +2519,13 @@ const ChatMessageBubble = memo(({
       className: "typing-cursor",
       "aria-hidden": "true"
     }));
-  })(), msg.type === 'image' && React.createElement("div", {
+  }(), msg.type === 'image' && React.createElement("div", {
     className: "space-y-2"
   }, React.createElement("button", {
     type: "button",
-    onClick: () => onOpenLightbox(msg.mediaUrl),
+    onClick: function onClick() {
+      return onOpenLightbox(msg.mediaUrl);
+    },
     className: "block rounded-xl overflow-hidden shadow-sm focus-visible:ring-2",
     "aria-label": "Enlarge shared photo"
   }, React.createElement("img", {
@@ -2171,192 +2542,223 @@ const ChatMessageBubble = memo(({
   }), msg.text && React.createElement("p", {
     className: "text-xs opacity-90"
   }, msg.text))), React.createElement("span", {
-    className: `text-[11px] mt-1 px-1 ${isAI ? 'self-start' : 'self-end'}`,
+    className: "text-[11px] mt-1 px-1 ".concat(isAI ? 'self-start' : 'self-end'),
     style: {
       color: 'var(--color-text-muted)'
     }
   }, timeLabel)));
 });
-const QuickStarters = memo(({
-  providerName,
-  onSelect
-}) => React.createElement("div", {
-  className: "mt-4 max-w-xl mx-auto p-4 rounded-2xl surface-card space-y-3"
-}, React.createElement("div", {
-  className: "flex items-center justify-between gap-2"
-}, React.createElement("p", {
-  className: "text-xs font-bold uppercase tracking-wider text-pastelPink-600 dark:text-plum-300"
-}, "Start Talking"), React.createElement("span", {
-  className: "text-xs font-medium whitespace-nowrap",
-  style: {
-    color: 'var(--color-text-muted)'
-  }
-}, providerName)), React.createElement("div", {
-  className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-}, SUGGESTED_PROMPTS.map(p => React.createElement("button", {
-  key: p.id,
-  type: "button",
-  onClick: () => onSelect(p.text),
-  className: "text-left p-3 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-cream-50 dark:bg-plum-900/60 hover:border-pastelPink-500 dark:hover:border-plum-400 btn-press min-h-[56px]"
-}, React.createElement("p", {
-  className: "text-xs font-bold text-pastelPink-600 dark:text-plum-200"
-}, p.title), React.createElement("p", {
-  className: "text-xs mt-0.5 truncate",
-  style: {
-    color: 'var(--color-text-secondary)'
-  }
-}, p.text))))));
-const TopAppBar = memo(({
-  sidebarOpen,
-  onOpenSidebar,
-  companionAvatar,
-  companionName,
-  currentMod,
-  providerName,
-  isTyping,
-  ferResult,
-  moodLabel,
-  onOpenFer,
-  onOpenGift,
-  onStartCall,
-  onOpenSettings
-}) => React.createElement("header", {
-  className: "glass-panel border-b px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0"
-}, React.createElement("div", {
-  className: "flex items-center gap-2.5 min-w-0"
-}, React.createElement("button", {
-  type: "button",
-  onClick: onOpenSidebar,
-  className: "lg:hidden touch-target flex items-center justify-center rounded-xl hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 text-pastelPink-600 dark:text-plum-200 btn-press",
-  "aria-label": "Open menu",
-  "aria-expanded": sidebarOpen
-}, React.createElement(Icon, {
-  name: "menu",
-  className: "w-5 h-5"
-})), React.createElement("div", {
-  className: "relative shrink-0"
-}, React.createElement("div", {
-  className: "w-10 h-10 rounded-full overflow-hidden border-2 border-pastelPink-300 dark:border-plum-500"
-}, React.createElement("img", {
-  src: companionAvatar,
-  alt: companionName,
-  className: "w-full h-full object-cover"
-})), React.createElement("span", {
-  className: "absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-plum-950",
-  "aria-hidden": "true"
-})), React.createElement("div", {
-  className: "min-w-0"
-}, React.createElement("div", {
-  className: "flex items-center gap-2 min-w-0"
-}, React.createElement("h1", {
-  className: "font-heading font-bold text-base truncate text-slate-900 dark:text-white"
-}, companionName), React.createElement("span", {
-  className: "shrink-0 whitespace-nowrap text-[11px] bg-pastelPink-100 dark:bg-plum-800 text-pastelPink-700 dark:text-plum-100 px-2 py-0.5 rounded-full font-semibold capitalize"
-}, currentMod)), React.createElement("p", {
-  className: "text-xs truncate",
-  style: {
-    color: 'var(--color-text-muted)'
-  }
-}, isTyping ? 'Typing...' : ferResult ? `Reading your mood: ${ferResult.emotion} · ${providerName}` : `${moodLabel} · ${providerName}`))), React.createElement("div", {
-  className: "flex items-center gap-1 shrink-0"
-}, React.createElement("button", {
-  type: "button",
-  onClick: onOpenFer,
-  className: "relative touch-target flex items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
-  "aria-label": "Facial emotion scanner"
-}, React.createElement(Icon, {
-  name: "camera",
-  className: "w-5 h-5"
-}), ferResult && React.createElement("span", {
-  className: "absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-emerald-500",
-  "aria-hidden": "true"
-})), React.createElement("button", {
-  type: "button",
-  onClick: onOpenGift,
-  className: "touch-target flex items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
-  "aria-label": "Send virtual gift"
-}, React.createElement(Icon, {
-  name: "gift",
-  className: "w-5 h-5"
-})), React.createElement("button", {
-  type: "button",
-  onClick: () => onStartCall('Voice'),
-  className: "touch-target flex items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
-  "aria-label": "Start voice call"
-}, React.createElement(Icon, {
-  name: "phone",
-  className: "w-5 h-5"
-})), React.createElement("button", {
-  type: "button",
-  onClick: () => onStartCall('Video'),
-  className: "flex touch-target items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
-  "aria-label": "Start video call"
-}, React.createElement(Icon, {
-  name: "video",
-  className: "w-5 h-5"
-})), React.createElement("button", {
-  type: "button",
-  onClick: onOpenSettings,
-  className: "touch-target flex items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
-  "aria-label": "Open API and app settings"
-}, React.createElement(Icon, {
-  name: "settings",
-  className: "w-5 h-5"
-})))));
-const SidebarPanel = memo(({
-  sidebarOpen,
-  onCloseSidebar,
-  mode,
-  lastActiveModeLabel,
-  companionAvatar,
-  companionName,
-  companionBio,
-  currentGenderMode,
-  onChangeGender,
-  currentMod,
-  onChangeMod,
-  moodVal,
-  onChangeMood,
-  ferResult,
-  intimacyInfo,
-  intimacyProgress,
-  localState,
-  memories,
-  onAddMemory,
-  onRemoveMemory,
-  ttsEnabled,
-  onToggleTts,
-  responseStyle,
-  onChangeStyle,
-  theme,
-  onToggleTheme,
-  onOpenEditProfile,
-  onOpenFer,
-  onOpenSettings,
-  onOpenTinyAi,
-  tinyAiStatus,
-  onOpenTinyTts,
-  tinyTtsStatus,
-  onReset
-}) => {
-  const [tab, setTab] = useState('vibe');
-  const [memInput, setMemInput] = useState('');
-  const handleAdd = () => {
-    const clean = memInput.trim();
+var QuickStarters = memo(function (_ref14) {
+  var providerName = _ref14.providerName,
+    onSelect = _ref14.onSelect;
+  return React.createElement("div", {
+    className: "mt-4 max-w-xl mx-auto p-4 rounded-2xl surface-card space-y-3"
+  }, React.createElement("div", {
+    className: "flex items-center justify-between gap-2"
+  }, React.createElement("p", {
+    className: "text-xs font-bold uppercase tracking-wider text-pastelPink-600 dark:text-plum-300"
+  }, "Start Talking"), React.createElement("span", {
+    className: "text-xs font-medium whitespace-nowrap",
+    style: {
+      color: 'var(--color-text-muted)'
+    }
+  }, providerName)), React.createElement("div", {
+    className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+  }, SUGGESTED_PROMPTS.map(function (p) {
+    return React.createElement("button", {
+      key: p.id,
+      type: "button",
+      onClick: function onClick() {
+        return onSelect(p.text);
+      },
+      className: "text-left p-3 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-cream-50 dark:bg-plum-900/60 hover:border-pastelPink-500 dark:hover:border-plum-400 btn-press min-h-[56px]"
+    }, React.createElement("p", {
+      className: "text-xs font-bold text-pastelPink-600 dark:text-plum-200"
+    }, p.title), React.createElement("p", {
+      className: "text-xs mt-0.5 truncate",
+      style: {
+        color: 'var(--color-text-secondary)'
+      }
+    }, p.text));
+  })));
+});
+var TopAppBar = memo(function (_ref15) {
+  var sidebarOpen = _ref15.sidebarOpen,
+    onOpenSidebar = _ref15.onOpenSidebar,
+    companionAvatar = _ref15.companionAvatar,
+    companionName = _ref15.companionName,
+    currentMod = _ref15.currentMod,
+    currentGenderMode = _ref15.currentGenderMode,
+    providerName = _ref15.providerName,
+    isTyping = _ref15.isTyping,
+    ferResult = _ref15.ferResult,
+    moodLabel = _ref15.moodLabel,
+    onOpenFer = _ref15.onOpenFer,
+    onOpenGift = _ref15.onOpenGift,
+    onStartCall = _ref15.onStartCall,
+    onOpenSettings = _ref15.onOpenSettings;
+  return React.createElement("header", {
+    className: "glass-panel border-b px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0"
+  }, React.createElement("div", {
+    className: "flex items-center gap-2.5 min-w-0"
+  }, React.createElement("button", {
+    type: "button",
+    onClick: onOpenSidebar,
+    className: "lg:hidden touch-target flex items-center justify-center rounded-xl hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 text-pastelPink-600 dark:text-plum-200 btn-press",
+    "aria-label": "Open menu",
+    "aria-expanded": sidebarOpen
+  }, React.createElement(Icon, {
+    name: "menu",
+    className: "w-5 h-5"
+  })), React.createElement("div", {
+    className: "relative shrink-0"
+  }, React.createElement("div", {
+    className: "w-10 h-10 rounded-full overflow-hidden border-2 border-pastelPink-300 dark:border-plum-500"
+  }, React.createElement("img", {
+    src: companionAvatar,
+    alt: companionName,
+    className: "w-full h-full object-cover"
+  })), React.createElement("span", {
+    className: "absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-plum-950",
+    "aria-hidden": "true"
+  })), React.createElement("div", {
+    className: "min-w-0"
+  }, React.createElement("div", {
+    className: "flex items-center gap-2 min-w-0"
+  }, React.createElement("h1", {
+    className: "font-heading font-bold text-base truncate text-slate-900 dark:text-white"
+  }, companionName), React.createElement("span", {
+    className: "shrink-0 whitespace-nowrap text-[11px] bg-pastelPink-100 dark:bg-plum-800 text-pastelPink-700 dark:text-plum-100 px-2 py-0.5 rounded-full font-semibold capitalize"
+  }, function () {
+    var md = MOD_DEFINITIONS.find(function (x) {
+      return x.key === currentMod;
+    });
+    if (!md) return currentMod;
+    return currentGenderMode === 'boyfriend' && md.bfName ? md.bfName : md.name;
+  }())), React.createElement("p", {
+    className: "text-xs truncate",
+    style: {
+      color: 'var(--color-text-muted)'
+    }
+  }, isTyping ? 'Typing...' : ferResult ? "Reading your mood: ".concat(ferResult.emotion, " \xB7 ").concat(providerName) : "".concat(moodLabel, " \xB7 ").concat(providerName)))), React.createElement("div", {
+    className: "flex items-center gap-1 shrink-0"
+  }, React.createElement("button", {
+    type: "button",
+    onClick: onOpenFer,
+    className: "relative touch-target flex items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
+    "aria-label": "Facial emotion scanner"
+  }, React.createElement(Icon, {
+    name: "camera",
+    className: "w-5 h-5"
+  }), ferResult && React.createElement("span", {
+    className: "absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-emerald-500",
+    "aria-hidden": "true"
+  })), React.createElement("button", {
+    type: "button",
+    onClick: onOpenGift,
+    className: "touch-target flex items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
+    "aria-label": "Send virtual gift"
+  }, React.createElement(Icon, {
+    name: "gift",
+    className: "w-5 h-5"
+  })), React.createElement("button", {
+    type: "button",
+    onClick: function onClick() {
+      return onStartCall('Voice');
+    },
+    className: "touch-target flex items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
+    "aria-label": "Start voice call"
+  }, React.createElement(Icon, {
+    name: "phone",
+    className: "w-5 h-5"
+  })), React.createElement("button", {
+    type: "button",
+    onClick: function onClick() {
+      return onStartCall('Video');
+    },
+    className: "flex touch-target items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
+    "aria-label": "Start video call"
+  }, React.createElement(Icon, {
+    name: "video",
+    className: "w-5 h-5"
+  })), React.createElement("button", {
+    type: "button",
+    onClick: onOpenSettings,
+    className: "touch-target flex items-center justify-center rounded-xl text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
+    "aria-label": "Open API and app settings"
+  }, React.createElement(Icon, {
+    name: "settings",
+    className: "w-5 h-5"
+  }))));
+});
+var SidebarPanel = memo(function (_ref16) {
+  var sidebarOpen = _ref16.sidebarOpen,
+    onCloseSidebar = _ref16.onCloseSidebar,
+    mode = _ref16.mode,
+    lastActiveModeLabel = _ref16.lastActiveModeLabel,
+    companionAvatar = _ref16.companionAvatar,
+    companionName = _ref16.companionName,
+    companionBio = _ref16.companionBio,
+    currentGenderMode = _ref16.currentGenderMode,
+    onChangeGender = _ref16.onChangeGender,
+    currentMod = _ref16.currentMod,
+    onChangeMod = _ref16.onChangeMod,
+    moodVal = _ref16.moodVal,
+    onChangeMood = _ref16.onChangeMood,
+    ferResult = _ref16.ferResult,
+    intimacyInfo = _ref16.intimacyInfo,
+    intimacyProgress = _ref16.intimacyProgress,
+    localState = _ref16.localState,
+    memories = _ref16.memories,
+    onAddMemory = _ref16.onAddMemory,
+    onRemoveMemory = _ref16.onRemoveMemory,
+    ttsEnabled = _ref16.ttsEnabled,
+    onToggleTts = _ref16.onToggleTts,
+    responseStyle = _ref16.responseStyle,
+    onChangeStyle = _ref16.onChangeStyle,
+    theme = _ref16.theme,
+    onToggleTheme = _ref16.onToggleTheme,
+    onOpenEditProfile = _ref16.onOpenEditProfile,
+    onOpenFer = _ref16.onOpenFer,
+    onOpenSettings = _ref16.onOpenSettings,
+    onOpenTinyAi = _ref16.onOpenTinyAi,
+    tinyAiStatus = _ref16.tinyAiStatus,
+    onOpenTinyTts = _ref16.onOpenTinyTts,
+    tinyTtsStatus = _ref16.tinyTtsStatus,
+    onReset = _ref16.onReset;
+  var _useState33 = useState('vibe'),
+    _useState34 = _slicedToArray(_useState33, 2),
+    tab = _useState34[0],
+    setTab = _useState34[1];
+  var _useState35 = useState(''),
+    _useState36 = _slicedToArray(_useState35, 2),
+    memInput = _useState36[0],
+    setMemInput = _useState36[1];
+  var handleAdd = function handleAdd() {
+    var clean = memInput.trim();
     if (!clean) return;
     onAddMemory(clean);
     setMemInput('');
   };
-  const [isDesktop, setIsDesktop] = useState(() => typeof window !== 'undefined' ? window.innerWidth >= 1024 : true);
-  useEffect(() => {
-    const onResize = () => setIsDesktop(window.innerWidth >= 1024);
+  var _useState37 = useState(function () {
+      return typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
+    }),
+    _useState38 = _slicedToArray(_useState37, 2),
+    isDesktop = _useState38[0],
+    setIsDesktop = _useState38[1];
+  useEffect(function () {
+    var onResize = function onResize() {
+      return setIsDesktop(window.innerWidth >= 1024);
+    };
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    return function () {
+      return window.removeEventListener('resize', onResize);
+    };
   }, []);
   return React.createElement("aside", {
     "aria-label": "Partner panel",
     "aria-hidden": !sidebarOpen && !isDesktop,
-    className: `fixed lg:static inset-y-0 left-0 w-[86vw] max-w-[336px] lg:w-[328px] z-40 transform ${sidebarOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none lg:pointer-events-auto'} lg:translate-x-0 transition-transform duration-200 ease-out glass-panel border-r flex flex-col h-full`,
+    className: "fixed lg:static inset-y-0 left-0 w-[86vw] max-w-[336px] lg:w-[328px] z-40 transform ".concat(sidebarOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none lg:pointer-events-auto', " lg:translate-x-0 transition-transform duration-200 ease-out glass-panel border-r flex flex-col h-full"),
     style: {
       paddingTop: 'env(safe-area-inset-top, 0px)',
       paddingBottom: 'env(safe-area-inset-bottom, 0px)'
@@ -2369,8 +2771,8 @@ const SidebarPanel = memo(({
     className: "w-9 h-9 rounded-full overflow-hidden border-2 border-pastelPink-500 dark:border-plum-400 shrink-0 shadow-sm"
   }, React.createElement("img", {
     src: companionAvatar || 'sofia_avatar.jpg',
-    alt: `${companionName} app icon`,
-    onError: e => {
+    alt: "".concat(companionName, " app icon"),
+    onError: function onError(e) {
       e.currentTarget.src = 'sofia_avatar.jpg';
     },
     className: "w-full h-full object-cover"
@@ -2405,9 +2807,9 @@ const SidebarPanel = memo(({
   }, localState.affection, " pts")), React.createElement("div", {
     className: "w-full h-2 bg-cream-200 dark:bg-plum-900 rounded-full overflow-hidden"
   }, React.createElement("div", {
-    className: `h-full bg-gradient-to-r ${intimacyInfo.color} transition-all duration-300`,
+    className: "h-full bg-gradient-to-r ".concat(intimacyInfo.color, " transition-all duration-300"),
     style: {
-      width: `${Math.max(4, intimacyProgress)}%`
+      width: "".concat(Math.max(4, intimacyProgress), "%")
     }
   }))), React.createElement("div", {
     className: "px-4 pt-3 shrink-0"
@@ -2424,14 +2826,18 @@ const SidebarPanel = memo(({
   }, {
     id: 'prefs',
     label: 'Prefs'
-  }].map(t => React.createElement("button", {
-    key: t.id,
-    type: "button",
-    role: "tab",
-    "aria-selected": tab === t.id,
-    onClick: () => setTab(t.id),
-    className: `min-h-[40px] rounded-lg text-xs font-semibold btn-press ${tab === t.id ? 'bg-white dark:bg-plum-600 text-pastelPink-600 dark:text-white shadow-sm' : 'text-slate-700 dark:text-plum-200'}`
-  }, t.label)))), React.createElement("div", {
+  }].map(function (t) {
+    return React.createElement("button", {
+      key: t.id,
+      type: "button",
+      role: "tab",
+      "aria-selected": tab === t.id,
+      onClick: function onClick() {
+        return setTab(t.id);
+      },
+      className: "min-h-[40px] rounded-lg text-xs font-semibold btn-press ".concat(tab === t.id ? 'bg-white dark:bg-plum-600 text-pastelPink-600 dark:text-white shadow-sm' : 'text-slate-700 dark:text-plum-200')
+    }, t.label);
+  }))), React.createElement("div", {
     className: "flex-1 overflow-y-auto overscroll-contain p-4 space-y-4"
   }, tab === 'vibe' && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "surface-card rounded-2xl p-4 flex flex-col items-center text-center"
@@ -2469,18 +2875,22 @@ const SidebarPanel = memo(({
     className: "font-heading font-semibold text-sm text-slate-900 dark:text-white block"
   }, currentGenderMode === 'girlfriend' ? 'Her Current Mood' : 'His Current Mood'), React.createElement("div", {
     className: "grid grid-cols-2 gap-2"
-  }, MOOD_STATES.map((m, idx) => React.createElement("button", {
-    key: m.label,
-    type: "button",
-    onClick: () => onChangeMood(idx),
-    "aria-pressed": moodVal === idx,
-    className: `min-h-[44px] px-3 rounded-xl border text-xs font-semibold flex items-center gap-2 btn-press ${moodVal === idx ? 'border-pastelPink-500 bg-pastelPink-50 dark:bg-plum-700 text-pastelPink-700 dark:text-white' : 'border-pastelPink-200/70 dark:border-plum-800 text-slate-700 dark:text-plum-200'}`
-  }, React.createElement(Icon, {
-    name: m.icon,
-    className: "w-4 h-4"
-  }), React.createElement("span", {
-    className: "truncate"
-  }, m.label))))), React.createElement("div", {
+  }, MOOD_STATES.map(function (m, idx) {
+    return React.createElement("button", {
+      key: m.label,
+      type: "button",
+      onClick: function onClick() {
+        return onChangeMood(idx);
+      },
+      "aria-pressed": moodVal === idx,
+      className: "min-h-[44px] px-3 rounded-xl border text-xs font-semibold flex items-center gap-2 btn-press ".concat(moodVal === idx ? 'border-pastelPink-500 bg-pastelPink-50 dark:bg-plum-700 text-pastelPink-700 dark:text-white' : 'border-pastelPink-200/70 dark:border-plum-800 text-slate-700 dark:text-plum-200')
+    }, React.createElement(Icon, {
+      name: m.icon,
+      className: "w-4 h-4"
+    }), React.createElement("span", {
+      className: "truncate"
+    }, m.label));
+  }))), React.createElement("div", {
     className: "surface-card rounded-2xl p-4 space-y-3"
   }, React.createElement("span", {
     className: "font-heading font-semibold text-sm text-slate-900 dark:text-white block"
@@ -2492,29 +2902,37 @@ const SidebarPanel = memo(({
   }, {
     id: 'boyfriend',
     label: 'Boyfriend'
-  }].map(g => React.createElement("button", {
-    key: g.id,
-    type: "button",
-    onClick: () => onChangeGender(g.id),
-    "aria-pressed": currentGenderMode === g.id,
-    className: `min-h-[42px] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 btn-press ${currentGenderMode === g.id ? 'bg-white dark:bg-plum-600 text-pastelPink-600 dark:text-white shadow-sm' : 'text-slate-700 dark:text-plum-200'}`
-  }, React.createElement(Icon, {
-    name: g.id === 'girlfriend' ? 'heart' : 'user',
-    className: "w-3.5 h-3.5"
-  }), React.createElement("span", null, g.label)))), React.createElement("div", {
+  }].map(function (g) {
+    return React.createElement("button", {
+      key: g.id,
+      type: "button",
+      onClick: function onClick() {
+        return onChangeGender(g.id);
+      },
+      "aria-pressed": currentGenderMode === g.id,
+      className: "min-h-[42px] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 btn-press ".concat(currentGenderMode === g.id ? 'bg-white dark:bg-plum-600 text-pastelPink-600 dark:text-white shadow-sm' : 'text-slate-700 dark:text-plum-200')
+    }, React.createElement(Icon, {
+      name: g.id === 'girlfriend' ? 'heart' : 'user',
+      className: "w-3.5 h-3.5"
+    }), React.createElement("span", null, g.label));
+  })), React.createElement("div", {
     className: "grid grid-cols-3 gap-2"
-  }, MOD_DEFINITIONS.map(m => React.createElement("button", {
-    key: m.key,
-    type: "button",
-    onClick: () => onChangeMod(m.key),
-    "aria-pressed": currentMod === m.key,
-    className: `min-h-[54px] px-2 py-2 rounded-xl border text-xs font-semibold flex flex-col items-center justify-center gap-1 btn-press ${currentMod === m.key ? 'border-pastelPink-500 bg-pastelPink-50 dark:bg-plum-700 text-pastelPink-700 dark:text-white' : 'border-pastelPink-200/70 dark:border-plum-800 text-slate-700 dark:text-plum-200'}`
-  }, React.createElement(Icon, {
-    name: m.icon,
-    className: "w-4 h-4"
-  }), React.createElement("span", {
-    className: "truncate max-w-full"
-  }, m.name)))))), tab === 'bond' && React.createElement(React.Fragment, null, React.createElement("div", {
+  }, MOD_DEFINITIONS.map(function (m) {
+    return React.createElement("button", {
+      key: m.key,
+      type: "button",
+      onClick: function onClick() {
+        return onChangeMod(m.key);
+      },
+      "aria-pressed": currentMod === m.key,
+      className: "min-h-[54px] px-2 py-2 rounded-xl border text-xs font-semibold flex flex-col items-center justify-center gap-1 btn-press ".concat(currentMod === m.key ? 'border-pastelPink-500 bg-pastelPink-50 dark:bg-plum-700 text-pastelPink-700 dark:text-white' : 'border-pastelPink-200/70 dark:border-plum-800 text-slate-700 dark:text-plum-200')
+    }, React.createElement(Icon, {
+      name: m.icon,
+      className: "w-4 h-4"
+    }), React.createElement("span", {
+      className: "truncate max-w-full"
+    }, currentGenderMode === 'boyfriend' && m.bfName ? m.bfName : m.name));
+  })))), tab === 'bond' && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "surface-card rounded-2xl p-4 space-y-3"
   }, React.createElement("div", {
     className: "grid grid-cols-3 gap-2 text-center"
@@ -2555,7 +2973,7 @@ const SidebarPanel = memo(({
   }, React.createElement("div", {
     className: "h-full bg-pastelPink-500 dark:bg-plum-400 transition-all",
     style: {
-      width: `${localState.xp}%`
+      width: "".concat(localState.xp, "%")
     }
   })))), React.createElement("div", {
     className: "surface-card rounded-2xl p-4 space-y-3"
@@ -2566,8 +2984,10 @@ const SidebarPanel = memo(({
   }, React.createElement("input", {
     type: "text",
     value: memInput,
-    onChange: e => setMemInput(e.target.value),
-    onKeyDown: e => {
+    onChange: function onChange(e) {
+      return setMemInput(e.target.value);
+    },
+    onKeyDown: function onKeyDown(e) {
       if (e.key === 'Enter') handleAdd();
     },
     placeholder: "Add detail (e.g. Loves momos)",
@@ -2579,20 +2999,24 @@ const SidebarPanel = memo(({
     className: "touch-target px-3.5 rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white text-xs font-semibold btn-press"
   }, "Add")), React.createElement("div", {
     className: "flex flex-wrap gap-2"
-  }, memories.map(tag => React.createElement("span", {
-    key: tag,
-    className: "inline-flex items-center gap-1.5 text-xs bg-pastelPink-50 dark:bg-plum-900 border border-pastelPink-200 dark:border-plum-700 text-pastelPink-700 dark:text-plum-100 pl-3 pr-1.5 py-1 rounded-full max-w-full"
-  }, React.createElement("span", {
-    className: "truncate"
-  }, tag), React.createElement("button", {
-    type: "button",
-    onClick: () => onRemoveMemory(tag),
-    "aria-label": `Remove ${tag}`,
-    className: "w-6 h-6 shrink-0 rounded-full flex items-center justify-center hover:bg-pastelPink-200/70 dark:hover:bg-plum-700"
-  }, React.createElement(Icon, {
-    name: "x",
-    className: "w-3.5 h-3.5"
-  })))))), React.createElement("div", {
+  }, memories.map(function (tag) {
+    return React.createElement("span", {
+      key: tag,
+      className: "inline-flex items-center gap-1.5 text-xs bg-pastelPink-50 dark:bg-plum-900 border border-pastelPink-200 dark:border-plum-700 text-pastelPink-700 dark:text-plum-100 pl-3 pr-1.5 py-1 rounded-full max-w-full"
+    }, React.createElement("span", {
+      className: "truncate"
+    }, tag), React.createElement("button", {
+      type: "button",
+      onClick: function onClick() {
+        return onRemoveMemory(tag);
+      },
+      "aria-label": "Remove ".concat(tag),
+      className: "w-6 h-6 shrink-0 rounded-full flex items-center justify-center hover:bg-pastelPink-200/70 dark:hover:bg-plum-700"
+    }, React.createElement(Icon, {
+      name: "x",
+      className: "w-3.5 h-3.5"
+    })));
+  }))), React.createElement("div", {
     className: "surface-card rounded-2xl p-4 space-y-2.5"
   }, React.createElement("span", {
     className: "font-heading font-semibold text-sm text-slate-900 dark:text-white block"
@@ -2603,8 +3027,8 @@ const SidebarPanel = memo(({
     }
   }, "Send a text to unlock your first milestone.") : React.createElement("div", {
     className: "flex flex-wrap gap-2"
-  }, localState.achievements.map(k => {
-    const meta = ACHIEVEMENT_META[k] || {
+  }, localState.achievements.map(function (k) {
+    var meta = ACHIEVEMENT_META[k] || {
       title: k,
       icon: 'star'
     };
@@ -2632,36 +3056,40 @@ const SidebarPanel = memo(({
     "aria-checked": ttsEnabled,
     "aria-label": "Speak replies aloud",
     onClick: onToggleTts,
-    className: `w-12 h-7 rounded-full p-1 transition-colors ${ttsEnabled ? 'bg-pastelPink-500 dark:bg-plum-500' : 'bg-slate-300 dark:bg-plum-800'}`
+    className: "w-12 h-7 rounded-full p-1 transition-colors ".concat(ttsEnabled ? 'bg-pastelPink-500 dark:bg-plum-500' : 'bg-slate-300 dark:bg-plum-800')
   }, React.createElement("div", {
-    className: `w-5 h-5 rounded-full bg-white transition-transform ${ttsEnabled ? 'translate-x-5' : 'translate-x-0'}`
+    className: "w-5 h-5 rounded-full bg-white transition-transform ".concat(ttsEnabled ? 'translate-x-5' : 'translate-x-0')
   }))), React.createElement("div", {
     className: "flex items-center justify-between gap-3"
   }, React.createElement("span", {
     className: "text-xs font-semibold text-slate-900 dark:text-white"
   }, "Texting Tone"), React.createElement("div", {
     className: "flex gap-1 bg-cream-200/80 dark:bg-plum-900 p-1 rounded-xl"
-  }, ['cozy', 'teasing'].map(s => React.createElement("button", {
-    key: s,
-    type: "button",
-    onClick: () => onChangeStyle(s),
-    "aria-pressed": responseStyle === s,
-    className: `min-h-[38px] px-3 rounded-lg text-xs font-semibold capitalize btn-press ${responseStyle === s ? 'bg-white dark:bg-plum-600 text-pastelPink-600 dark:text-white shadow-sm' : 'text-slate-700 dark:text-plum-200'}`
-  }, s)))), React.createElement("button", {
+  }, ['cozy', 'teasing'].map(function (s) {
+    return React.createElement("button", {
+      key: s,
+      type: "button",
+      onClick: function onClick() {
+        return onChangeStyle(s);
+      },
+      "aria-pressed": responseStyle === s,
+      className: "min-h-[38px] px-3 rounded-lg text-xs font-semibold capitalize btn-press ".concat(responseStyle === s ? 'bg-white dark:bg-plum-600 text-pastelPink-600 dark:text-white shadow-sm' : 'text-slate-700 dark:text-plum-200')
+    }, s);
+  }))), React.createElement("button", {
     type: "button",
     onClick: onOpenTinyAi,
     className: "w-full min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 dark:hover:bg-plum-500 text-white text-xs font-semibold flex items-center justify-center gap-2 btn-press"
   }, React.createElement(Icon, {
     name: "cpu",
     className: "w-4 h-4"
-  }), React.createElement("span", null, tinyAiStatus?.loaded ? `Tiny AI: ${tinyAiStatus.name}` : 'Local Tiny AI (10M–500M)')), React.createElement("button", {
+  }), React.createElement("span", null, tinyAiStatus !== null && tinyAiStatus !== void 0 && tinyAiStatus.loaded ? "Tiny AI: ".concat(tinyAiStatus.name) : 'Local Tiny AI (10M–500M)')), React.createElement("button", {
     type: "button",
     onClick: onOpenTinyTts,
     className: "w-full min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-semibold text-pastelPink-700 dark:text-plum-100 flex items-center justify-center gap-2 hover:bg-pastelPink-50 dark:hover:bg-plum-800 btn-press"
   }, React.createElement(Icon, {
     name: "volume2",
     className: "w-4 h-4"
-  }), React.createElement("span", null, tinyTtsStatus?.loaded ? `Voice: ${tinyTtsStatus.name}` : 'Offline Voice Models (Tiny TTS)')), React.createElement("button", {
+  }), React.createElement("span", null, tinyTtsStatus !== null && tinyTtsStatus !== void 0 && tinyTtsStatus.loaded ? "Voice: ".concat(tinyTtsStatus.name) : 'Offline Voice Models (Tiny TTS)')), React.createElement("button", {
     type: "button",
     onClick: onOpenSettings,
     className: "w-full min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-semibold text-pastelPink-700 dark:text-plum-100 flex items-center justify-center gap-2 hover:bg-pastelPink-50 dark:hover:bg-plum-800 btn-press"
@@ -2698,121 +3126,154 @@ const SidebarPanel = memo(({
     className: "w-5 h-5"
   })))));
 });
-const ChatComposer = memo(({
-  companionName,
-  companionAvatar,
-  inputValue,
-  onChangeInput,
-  onSend,
-  isListening,
-  listeningPartial,
-  onToggleVoice,
-  showEmojiPicker,
-  onToggleEmojiPicker,
-  onInsertEmoji,
-  textareaRef
-}) => React.createElement("footer", {
-  className: "glass-panel border-t px-2.5 sm:px-4 py-2.5 shrink-0",
-  style: {
-    paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom, 0px))'
-  }
-}, isListening && React.createElement("div", {
-  role: "status",
-  "aria-live": "polite",
-  className: "max-w-3xl mx-auto mb-2 px-3 py-1.5 rounded-xl bg-rose-500/15 dark:bg-rose-500/20 border border-rose-400/40 flex items-center justify-between gap-2 text-xs"
-}, React.createElement("div", {
-  className: "flex items-center gap-2 min-w-0"
-}, React.createElement("span", {
-  className: "w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0",
-  "aria-hidden": "true"
-}), React.createElement("span", {
-  className: "truncate font-medium text-rose-700 dark:text-rose-200"
-}, listeningPartial ? `Hearing: "${listeningPartial}"` : 'Listening... speak naturally')), React.createElement("button", {
-  type: "button",
-  onClick: onToggleVoice,
-  className: "text-[11px] font-bold text-rose-700 dark:text-rose-200 underline shrink-0"
-}, "Stop")), React.createElement("div", {
-  className: "flex items-end gap-1.5 sm:gap-2 max-w-3xl mx-auto"
-}, React.createElement("button", {
-  type: "button",
-  onClick: onToggleVoice,
-  "aria-pressed": isListening,
-  "aria-label": isListening ? 'Stop voice listening' : 'Speak a message',
-  className: `touch-target flex items-center justify-center rounded-full btn-press ${isListening ? 'bg-rose-500 text-white shadow-sm animate-pulse' : 'text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800'}`
-}, React.createElement(Icon, {
-  name: "mic",
-  className: "w-5 h-5"
-})), React.createElement("label", {
-  className: "touch-target flex items-center justify-center rounded-full text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press cursor-pointer",
-  "aria-label": "Send photo"
-}, React.createElement(Icon, {
-  name: "image",
-  className: "w-5 h-5"
-}), React.createElement("input", {
-  type: "file",
-  accept: "image/*",
-  className: "hidden",
-  onChange: e => {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = '';
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      if (typeof ev.target?.result === 'string') {
-        onSend('Shared a photo', 'image', ev.target.result);
-      }
-    };
-    reader.readAsDataURL(file);
-  }
-})), React.createElement("div", {
-  className: "flex-1 relative flex items-center gap-1 bg-white dark:bg-plum-900 border border-pastelPink-200 dark:border-plum-700 rounded-2xl pl-3.5 pr-1.5 py-1 min-h-[46px]"
-}, React.createElement("textarea", {
-  ref: textareaRef,
-  rows: "1",
-  placeholder: `Text ${companionName}...`,
-  "aria-label": `Message ${companionName}`,
-  value: inputValue,
-  onChange: e => onChangeInput(e.target.value),
-  onKeyDown: e => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      onSend();
+var ChatComposer = memo(function (_ref17) {
+  var companionName = _ref17.companionName,
+    companionAvatar = _ref17.companionAvatar,
+    inputValue = _ref17.inputValue,
+    onChangeInput = _ref17.onChangeInput,
+    onSend = _ref17.onSend,
+    isListening = _ref17.isListening,
+    listeningPartial = _ref17.listeningPartial,
+    onToggleVoice = _ref17.onToggleVoice,
+    showEmojiPicker = _ref17.showEmojiPicker,
+    onToggleEmojiPicker = _ref17.onToggleEmojiPicker,
+    onInsertEmoji = _ref17.onInsertEmoji,
+    onErrorToast = _ref17.onErrorToast,
+    textareaRef = _ref17.textareaRef;
+  return React.createElement("footer", {
+    className: "glass-panel border-t px-2.5 sm:px-4 py-2.5 shrink-0",
+    style: {
+      paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom, 0px))'
     }
-  },
-  className: "flex-1 bg-transparent border-0 outline-none text-base sm:text-[15px] leading-snug resize-none max-h-32 py-1.5 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-plum-300"
-}), React.createElement("button", {
-  type: "button",
-  onClick: onToggleEmojiPicker,
-  "aria-expanded": showEmojiPicker,
-  className: "touch-target flex items-center justify-center rounded-full text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-50 dark:hover:bg-plum-800 btn-press",
-  "aria-label": "Insert emoji"
-}, React.createElement(Icon, {
-  name: "smile",
-  className: "w-5 h-5"
-})), showEmojiPicker && React.createElement("div", {
-  role: "menu",
-  "aria-label": "Emoji picker",
-  className: "surface-modal absolute bottom-full right-0 mb-2 p-2.5 w-64 rounded-2xl grid grid-cols-6 gap-1 z-50 animate-modal-in"
-}, EMOJI_LIST.map(em => React.createElement("button", {
-  key: em,
-  type: "button",
-  onClick: () => onInsertEmoji(em),
-  className: "min-h-[40px] rounded-lg hover:bg-pastelPink-50 dark:hover:bg-plum-800 text-lg btn-press",
-  "aria-label": `Emoji ${em}`
-}, em)))), React.createElement("button", {
-  type: "button",
-  onClick: () => onSend(),
-  disabled: !inputValue.trim(),
-  "aria-label": "Send message",
-  className: `touch-target rounded-full flex items-center justify-center shadow-sm btn-press ${inputValue.trim() ? 'bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-500 dark:hover:bg-plum-400 text-white' : 'bg-cream-200 dark:bg-plum-900 text-pastelPink-700/40 dark:text-plum-400/50 cursor-not-allowed'}`
-}, React.createElement(Icon, {
-  name: "send",
-  className: "w-5 h-5"
-})))));
-const ToastBanner = ({
-  toast,
-  onDismiss
-}) => {
+  }, isListening && React.createElement("div", {
+    role: "status",
+    "aria-live": "polite",
+    className: "max-w-3xl mx-auto mb-2 px-3 py-1.5 rounded-xl bg-rose-500/15 dark:bg-rose-500/20 border border-rose-400/40 flex items-center justify-between gap-2 text-xs"
+  }, React.createElement("div", {
+    className: "flex items-center gap-2 min-w-0"
+  }, React.createElement("span", {
+    className: "w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0",
+    "aria-hidden": "true"
+  }), React.createElement("span", {
+    className: "truncate font-medium text-rose-700 dark:text-rose-200"
+  }, listeningPartial ? "Hearing: \"".concat(listeningPartial, "\"") : 'Listening... speak naturally')), React.createElement("button", {
+    type: "button",
+    onClick: onToggleVoice,
+    className: "text-[11px] font-bold text-rose-700 dark:text-rose-200 underline shrink-0"
+  }, "Stop")), React.createElement("div", {
+    className: "flex items-end gap-1.5 sm:gap-2 max-w-3xl mx-auto"
+  }, React.createElement("button", {
+    type: "button",
+    onClick: onToggleVoice,
+    "aria-pressed": isListening,
+    "aria-label": isListening ? 'Stop voice listening' : 'Speak a message',
+    className: "touch-target flex items-center justify-center rounded-full btn-press ".concat(isListening ? 'bg-rose-500 text-white shadow-sm animate-pulse' : 'text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800')
+  }, React.createElement(Icon, {
+    name: "mic",
+    className: "w-5 h-5"
+  })), React.createElement("label", {
+    className: "touch-target flex items-center justify-center rounded-full text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press cursor-pointer",
+    "aria-label": "Send photo"
+  }, React.createElement(Icon, {
+    name: "image",
+    className: "w-5 h-5"
+  }), React.createElement("input", {
+    type: "file",
+    accept: "image/*",
+    className: "hidden",
+    onChange: function () {
+      var _ref18 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee4(e) {
+        var file, compressed;
+        return _regeneratorRuntime().wrap(function _callee4$(_context4) {
+          while (1) switch (_context4.prev = _context4.next) {
+            case 0:
+              file = e.target.files && e.target.files[0];
+              e.target.value = '';
+              if (file) {
+                _context4.next = 4;
+                break;
+              }
+              return _context4.abrupt("return");
+            case 4:
+              _context4.prev = 4;
+              _context4.next = 7;
+              return compressImageFile(file, 720);
+            case 7:
+              compressed = _context4.sent;
+              if (compressed) onSend('Shared a photo', 'image', compressed);
+              _context4.next = 14;
+              break;
+            case 11:
+              _context4.prev = 11;
+              _context4.t0 = _context4["catch"](4);
+              if (onErrorToast) onErrorToast(_context4.t0 && _context4.t0.message || 'Could not load photo.');
+            case 14:
+            case "end":
+              return _context4.stop();
+          }
+        }, _callee4, null, [[4, 11]]);
+      }));
+      return function (_x3) {
+        return _ref18.apply(this, arguments);
+      };
+    }()
+  })), React.createElement("div", {
+    className: "flex-1 relative flex items-center gap-1 bg-white dark:bg-plum-900 border border-pastelPink-200 dark:border-plum-700 rounded-2xl pl-3.5 pr-1.5 py-1 min-h-[46px]"
+  }, React.createElement("textarea", {
+    ref: textareaRef,
+    rows: "1",
+    placeholder: "Text ".concat(companionName, "..."),
+    "aria-label": "Message ".concat(companionName),
+    value: inputValue,
+    onChange: function onChange(e) {
+      return onChangeInput(e.target.value);
+    },
+    onKeyDown: function onKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        onSend();
+      }
+    },
+    className: "flex-1 bg-transparent border-0 outline-none text-base sm:text-[15px] leading-snug resize-none max-h-32 py-1.5 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-plum-300"
+  }), React.createElement("button", {
+    type: "button",
+    onClick: onToggleEmojiPicker,
+    "aria-expanded": showEmojiPicker,
+    className: "touch-target flex items-center justify-center rounded-full text-pastelPink-600 dark:text-plum-200 hover:bg-pastelPink-50 dark:hover:bg-plum-800 btn-press",
+    "aria-label": "Insert emoji"
+  }, React.createElement(Icon, {
+    name: "smile",
+    className: "w-5 h-5"
+  })), showEmojiPicker && React.createElement("div", {
+    role: "menu",
+    "aria-label": "Emoji picker",
+    className: "surface-modal absolute bottom-full right-0 mb-2 p-2.5 w-64 rounded-2xl grid grid-cols-6 gap-1 z-50 animate-modal-in"
+  }, EMOJI_LIST.map(function (em) {
+    return React.createElement("button", {
+      key: em,
+      type: "button",
+      onClick: function onClick() {
+        return onInsertEmoji(em);
+      },
+      className: "min-h-[40px] rounded-lg hover:bg-pastelPink-50 dark:hover:bg-plum-800 text-lg btn-press",
+      "aria-label": "Emoji ".concat(em)
+    }, em);
+  }))), React.createElement("button", {
+    type: "button",
+    onClick: function onClick() {
+      return onSend();
+    },
+    disabled: !inputValue.trim(),
+    "aria-label": "Send message",
+    className: "touch-target rounded-full flex items-center justify-center shadow-sm btn-press ".concat(inputValue.trim() ? 'bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-500 dark:hover:bg-plum-400 text-white' : 'bg-cream-200 dark:bg-plum-900 text-pastelPink-700/40 dark:text-plum-400/50 cursor-not-allowed')
+  }, React.createElement(Icon, {
+    name: "send",
+    className: "w-5 h-5"
+  }))));
+});
+var ToastBanner = function ToastBanner(_ref19) {
+  var toast = _ref19.toast,
+    onDismiss = _ref19.onDismiss;
   if (!toast) return null;
   return React.createElement("div", {
     role: "status",
@@ -2835,49 +3296,59 @@ const ToastBanner = ({
     className: "w-3.5 h-3.5"
   })));
 };
-const FerScannerModal = ({
-  isOpen,
-  onClose,
-  companionName,
-  cameraActive,
-  cameraFacing,
-  liveScanActive,
-  onToggleLiveScan,
-  onToggleFacing,
-  ferBusy,
-  ferPreviewUrl,
-  ferError,
-  ferResult,
-  videoRef,
-  onStartCamera,
-  onStopCamera,
-  onAnalyze,
-  onClearScan,
-  onSyncChat
-}) => {
-  const handleFilePick = e => {
-    const file = e.target.files && e.target.files[0];
+var FerScannerModal = function FerScannerModal(_ref20) {
+  var isOpen = _ref20.isOpen,
+    onClose = _ref20.onClose,
+    companionName = _ref20.companionName,
+    cameraActive = _ref20.cameraActive,
+    cameraFacing = _ref20.cameraFacing,
+    liveScanActive = _ref20.liveScanActive,
+    onToggleLiveScan = _ref20.onToggleLiveScan,
+    onToggleFacing = _ref20.onToggleFacing,
+    ferBusy = _ref20.ferBusy,
+    ferPreviewUrl = _ref20.ferPreviewUrl,
+    ferError = _ref20.ferError,
+    ferResult = _ref20.ferResult,
+    videoRef = _ref20.videoRef,
+    onStartCamera = _ref20.onStartCamera,
+    onStopCamera = _ref20.onStopCamera,
+    onAnalyze = _ref20.onAnalyze,
+    onClearScan = _ref20.onClearScan,
+    onSyncChat = _ref20.onSyncChat;
+  var handleFilePick = function handleFilePick(e) {
+    var file = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!file) return;
     onStopCamera();
-    const reader = new FileReader();
-    reader.onload = ev => {
-      if (typeof ev.target?.result === 'string') onAnalyze(ev.target.result, false);
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var _ev$target;
+      if (typeof ((_ev$target = ev.target) === null || _ev$target === void 0 ? void 0 : _ev$target.result) === 'string') onAnalyze(ev.target.result, false);
     };
     reader.readAsDataURL(file);
   };
-  const box = ferResult && ferResult.box ? ferResult.box : null;
-  const mirroredBox = box && cameraFacing === 'user' ? {
-    left: `${Math.max(0, 1 - (box.x + box.w)) * 100}%`,
-    top: `${box.y * 100}%`,
-    width: `${box.w * 100}%`,
-    height: `${box.h * 100}%`
-  } : box ? {
-    left: `${box.x * 100}%`,
-    top: `${box.y * 100}%`,
-    width: `${box.w * 100}%`,
-    height: `${box.h * 100}%`
-  } : null;
+  var box = ferResult && ferResult.box ? ferResult.box : null;
+  var mirroredBox = null;
+  if (box) {
+    var srcW = box.srcW || 1;
+    var srcH = box.srcH || 1;
+    var scale = Math.max(1 / srcW, 1 / srcH);
+    var renW = srcW * scale;
+    var renH = srcH * scale;
+    var offX = (renW - 1) / 2;
+    var offY = (renH - 1) / 2;
+    var rawX = cameraFacing === 'user' ? Math.max(0, 1 - (box.x + box.w)) : box.x;
+    var leftPct = Math.max(0, Math.min(95, (rawX * renW - offX) * 100));
+    var topPct = Math.max(0, Math.min(95, (box.y * renH - offY) * 100));
+    var widthPct = Math.max(5, Math.min(100 - leftPct, box.w * renW * 100));
+    var heightPct = Math.max(5, Math.min(100 - topPct, box.h * renH * 100));
+    mirroredBox = {
+      left: "".concat(leftPct, "%"),
+      top: "".concat(topPct, "%"),
+      width: "".concat(widthPct, "%"),
+      height: "".concat(heightPct, "%")
+    };
+  }
   return React.createElement(ModalDialog, {
     isOpen: isOpen,
     onClose: onClose,
@@ -2907,7 +3378,9 @@ const FerScannerModal = ({
     className: "grid grid-cols-3 gap-2"
   }, React.createElement("button", {
     type: "button",
-    onClick: () => onStartCamera(),
+    onClick: function onClick() {
+      return onStartCamera();
+    },
     className: "min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 px-2 btn-press"
   }, React.createElement(Icon, {
     name: "camera",
@@ -2931,15 +3404,17 @@ const FerScannerModal = ({
     className: "grid grid-cols-2 sm:grid-cols-4 gap-2"
   }, React.createElement("button", {
     type: "button",
-    onClick: () => onAnalyze(null, true, {
-      silent: false
-    }),
+    onClick: function onClick() {
+      return onAnalyze(null, true, {
+        silent: false
+      });
+    },
     disabled: ferBusy,
     className: "col-span-2 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold btn-press"
   }, ferBusy ? 'Scanning...' : 'Capture & Detect'), React.createElement("button", {
     type: "button",
     onClick: onToggleLiveScan,
-    className: `min-h-[44px] rounded-xl text-xs font-bold border btn-press ${liveScanActive ? 'bg-pastelPink-500 text-white border-pastelPink-500' : 'border-pastelPink-300 dark:border-plum-600 text-slate-700 dark:text-plum-100'}`
+    className: "min-h-[44px] rounded-xl text-xs font-bold border btn-press ".concat(liveScanActive ? 'bg-pastelPink-500 text-white border-pastelPink-500' : 'border-pastelPink-300 dark:border-plum-600 text-slate-700 dark:text-plum-100')
   }, liveScanActive ? 'Auto: ON' : 'Auto: OFF'), React.createElement("div", {
     className: "flex gap-1.5"
   }, React.createElement("button", {
@@ -3009,21 +3484,28 @@ const FerScannerModal = ({
     className: "text-xs font-mono font-bold text-pastelPink-700 dark:text-plum-200"
   }, Math.round(ferResult.confidence * 100), "% conf")), React.createElement("div", {
     className: "space-y-1.5"
-  }, Object.entries(ferResult.probabilities || {}).sort((a, b) => b[1] - a[1]).map(([lbl, prob]) => React.createElement("div", {
-    key: lbl,
-    className: "flex items-center gap-2 text-xs"
-  }, React.createElement("span", {
-    className: "w-20 capitalize text-slate-800 dark:text-plum-100"
-  }, lbl), React.createElement("div", {
-    className: "flex-1 h-2 bg-white dark:bg-plum-950 rounded-full overflow-hidden"
-  }, React.createElement("div", {
-    className: "h-full bg-pastelPink-500 dark:bg-plum-400 transition-all duration-150",
-    style: {
-      width: `${Math.round(prob * 100)}%`
-    }
-  })), React.createElement("span", {
-    className: "w-10 text-right font-mono text-[11px]"
-  }, Math.round(prob * 100), "%")))), React.createElement("div", {
+  }, Object.entries(ferResult.probabilities || {}).sort(function (a, b) {
+    return b[1] - a[1];
+  }).map(function (_ref21) {
+    var _ref22 = _slicedToArray(_ref21, 2),
+      lbl = _ref22[0],
+      prob = _ref22[1];
+    return React.createElement("div", {
+      key: lbl,
+      className: "flex items-center gap-2 text-xs"
+    }, React.createElement("span", {
+      className: "w-20 capitalize text-slate-800 dark:text-plum-100"
+    }, lbl), React.createElement("div", {
+      className: "flex-1 h-2 bg-white dark:bg-plum-950 rounded-full overflow-hidden"
+    }, React.createElement("div", {
+      className: "h-full bg-pastelPink-500 dark:bg-plum-400 transition-all duration-150",
+      style: {
+        width: "".concat(Math.round(prob * 100), "%")
+      }
+    })), React.createElement("span", {
+      className: "w-10 text-right font-mono text-[11px]"
+    }, Math.round(prob * 100), "%"));
+  })), React.createElement("div", {
     className: "flex gap-2"
   }, React.createElement("button", {
     type: "button",
@@ -3035,370 +3517,403 @@ const FerScannerModal = ({
     className: "px-3.5 min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-bold text-slate-700 dark:text-plum-100 btn-press"
   }, "Clear")))));
 };
-const GiftTrayModal = ({
-  isOpen,
-  onClose,
-  companionName,
-  giftNote,
-  onChangeGiftNote,
-  onSendGift
-}) => React.createElement(ModalDialog, {
-  isOpen: isOpen,
-  onClose: onClose,
-  titleId: "gift-modal-title",
-  maxWidth: "max-w-md"
-}, React.createElement("div", {
-  className: "flex items-center justify-between border-b border-pastelPink-200/40 dark:border-plum-800 pb-3 mb-4 shrink-0"
-}, React.createElement("h2", {
-  id: "gift-modal-title",
-  className: "font-heading font-bold text-lg text-slate-900 dark:text-white"
-}, "Send a Gift to ", companionName), React.createElement("button", {
-  type: "button",
-  onClick: onClose,
-  className: "touch-target flex items-center justify-center rounded-full hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
-  "aria-label": "Close gifts"
-}, React.createElement(Icon, {
-  name: "x",
-  className: "w-5 h-5"
-}))), React.createElement("div", {
-  className: "space-y-4 overflow-y-auto pr-1"
-}, React.createElement("input", {
-  type: "text",
-  value: giftNote,
-  onChange: e => onChangeGiftNote(e.target.value),
-  placeholder: "Add an optional sweet note...",
-  "aria-label": "Gift note",
-  className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
-}), React.createElement("div", {
-  className: "grid grid-cols-2 sm:grid-cols-3 gap-2"
-}, GIFTS.map(g => React.createElement("button", {
-  key: g.id,
-  type: "button",
-  onClick: () => onSendGift(g),
-  className: "p-3 rounded-2xl border border-pastelPink-200/80 dark:border-plum-700 bg-cream-50 dark:bg-plum-900/60 hover:border-pastelPink-500 flex flex-col items-center gap-1 min-h-[76px] btn-press"
-}, React.createElement("span", {
-  className: "text-2xl",
-  "aria-hidden": "true"
-}, g.emoji), React.createElement("span", {
-  className: "text-xs font-bold text-slate-900 dark:text-plum-100"
-}, g.label), React.createElement("span", {
-  className: "text-[11px] font-medium text-pastelPink-600 dark:text-plum-300"
-}, "+", g.points, " pts"))))));
-const SettingsModal = ({
-  isOpen,
-  onClose,
-  tempTheme,
-  setTempTheme,
-  tempMode,
-  setTempMode,
-  tempBackendUrl,
-  setTempBackendUrl,
-  tempApiProvider,
-  setTempApiProvider,
-  tempPollinationsModel,
-  setTempPollinationsModel,
-  tempGroqKey,
-  setTempGroqKey,
-  tempGroqModel,
-  setTempGroqModel,
-  tempOpenrouterKey,
-  setTempOpenrouterKey,
-  tempOpenrouterModel,
-  setTempOpenrouterModel,
-  tempOpencodeZenKey,
-  setTempOpencodeZenKey,
-  tempOpencodeZenModel,
-  setTempOpencodeZenModel,
-  tempThinkingMode,
-  setTempThinkingMode,
-  backendProvidersInfo,
-  apiTestStatus,
-  onTestConnection,
-  onOpenTinyAi,
-  tinyAiStatus,
-  onOpenTinyTts,
-  tinyTtsStatus,
-  onSave
-}) => React.createElement(ModalDialog, {
-  isOpen: isOpen,
-  onClose: onClose,
-  titleId: "settings-modal-title",
-  maxWidth: "max-w-lg"
-}, React.createElement("div", {
-  className: "flex items-center justify-between border-b border-pastelPink-200/40 dark:border-plum-800 pb-3 mb-4 shrink-0"
-}, React.createElement("div", null, React.createElement("h2", {
-  id: "settings-modal-title",
-  className: "font-heading font-bold text-lg text-slate-900 dark:text-white"
-}, "Settings & Free AI"), React.createElement("p", {
-  className: "text-xs",
-  style: {
-    color: 'var(--color-text-muted)'
-  }
-}, "Local Server, Direct Cloud (APK), or Offline Brain")), React.createElement("button", {
-  type: "button",
-  onClick: onClose,
-  className: "touch-target flex items-center justify-center rounded-full hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
-  "aria-label": "Close settings"
-}, React.createElement(Icon, {
-  name: "x",
-  className: "w-5 h-5"
-}))), React.createElement("div", {
-  className: "space-y-4 overflow-y-auto pr-1 flex-1"
-}, React.createElement("div", null, React.createElement("span", {
-  className: "text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-plum-200 block mb-1.5"
-}, "Theme"), React.createElement("div", {
-  className: "grid grid-cols-2 gap-1.5 bg-cream-200/80 dark:bg-plum-900 p-1 rounded-xl"
-}, ['light', 'dark'].map(t => React.createElement("button", {
-  key: t,
-  type: "button",
-  onClick: () => setTempTheme(t),
-  className: `min-h-[42px] rounded-lg text-xs font-bold capitalize btn-press ${tempTheme === t ? 'bg-white dark:bg-plum-600 text-pastelPink-600 dark:text-white shadow-sm' : 'text-slate-700 dark:text-plum-200'}`
-}, t, " Mode")))), React.createElement("div", null, React.createElement("span", {
-  className: "text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-plum-200 block mb-1.5"
-}, "Execution Mode"), React.createElement("div", {
-  className: "grid grid-cols-2 gap-1.5 bg-cream-200/80 dark:bg-plum-900 p-1 rounded-xl"
-}, [{
-  id: 'direct',
-  label: 'Direct Cloud'
-}, {
-  id: 'tiny_local',
-  label: 'Tiny AI (10M–500M)'
-}, {
-  id: 'backend',
-  label: 'Local Server'
-}, {
-  id: 'local',
-  label: 'Offline Rules'
-}].map(m => React.createElement("button", {
-  key: m.id,
-  type: "button",
-  onClick: () => setTempMode(m.id),
-  className: `min-h-[42px] px-2 rounded-lg text-xs font-bold btn-press ${tempMode === m.id ? 'bg-white dark:bg-plum-600 text-pastelPink-600 dark:text-white shadow-sm' : 'text-slate-700 dark:text-plum-200'}`
-}, m.label)))), tempMode === 'tiny_local' && React.createElement("div", {
-  className: "p-3.5 rounded-2xl bg-pastelPink-50/70 dark:bg-plum-900/60 border border-pastelPink-200 dark:border-plum-700 space-y-2.5"
-}, React.createElement("div", {
-  className: "flex items-center justify-between gap-2"
-}, React.createElement("div", null, React.createElement("p", {
-  className: "text-xs font-bold text-slate-900 dark:text-white"
-}, "On-Device Tiny GGUF Engine"), React.createElement("p", {
-  className: "text-xs",
-  style: {
-    color: 'var(--color-text-muted)'
-  }
-}, tinyAiStatus?.loaded ? `Active: ${tinyAiStatus.name}` : tinyAiStatus?.savedUrl ? 'Cached model available — tap to load' : 'Download a 10M–500M model inside APK'))), React.createElement("button", {
-  type: "button",
-  onClick: onOpenTinyAi,
-  className: "w-full min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white text-xs font-bold flex items-center justify-center gap-2 btn-press"
-}, React.createElement(Icon, {
-  name: "download",
-  className: "w-4 h-4"
-}), React.createElement("span", null, "Open Tiny AI Model Downloader"))), tempMode === 'backend' && React.createElement("div", null, React.createElement("label", {
-  htmlFor: "cfg-backend-url",
-  className: "text-xs font-semibold text-slate-800 dark:text-plum-100 block mb-1"
-}, "FastAPI Server URL"), React.createElement("input", {
-  id: "cfg-backend-url",
-  type: "url",
-  value: tempBackendUrl,
-  onChange: e => setTempBackendUrl(e.target.value),
-  className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
-})), (tempMode === 'direct' || tempMode === 'backend') && React.createElement("div", {
-  className: "space-y-3 p-3.5 rounded-2xl bg-pastelPink-50/70 dark:bg-plum-900/60 border border-pastelPink-200 dark:border-plum-700"
-}, React.createElement("span", {
-  className: "text-xs font-bold uppercase tracking-wider text-pastelPink-700 dark:text-plum-200 block"
-}, "Free API Provider"), React.createElement("div", {
-  className: "grid grid-cols-2 gap-1.5"
-}, Object.values(FREE_PROVIDERS).map(p => React.createElement("button", {
-  key: p.id,
-  type: "button",
-  onClick: () => setTempApiProvider(p.id),
-  className: `min-h-[46px] px-3 py-2 rounded-xl border text-left btn-press ${tempApiProvider === p.id ? 'border-pastelPink-500 bg-white dark:bg-plum-700 text-pastelPink-700 dark:text-white shadow-sm' : 'border-pastelPink-200/70 dark:border-plum-800 text-slate-800 dark:text-plum-200'}`
-}, React.createElement("div", {
-  className: "text-xs font-bold"
-}, p.name), React.createElement("div", {
-  className: "text-[11px] opacity-85"
-}, p.badge)))), tempApiProvider === 'pollinations' && React.createElement("div", {
-  className: "space-y-2"
-}, React.createElement("p", {
-  className: "text-xs text-emerald-800 dark:text-emerald-300 font-medium"
-}, "Keyless free AI \u2014 works inside the Android APK without configuring an API key."), React.createElement("label", {
-  htmlFor: "cfg-poll-model",
-  className: "text-xs font-semibold block"
-}, "Pollinations Model"), React.createElement("select", {
-  id: "cfg-poll-model",
-  value: tempPollinationsModel,
-  onChange: e => setTempPollinationsModel(e.target.value),
-  className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
-}, FREE_PROVIDERS.pollinations.models.map(m => React.createElement("option", {
-  key: m.id,
-  value: m.id
-}, m.label)))), tempApiProvider === 'groq' && React.createElement("div", {
-  className: "space-y-2"
-}, React.createElement("label", {
-  htmlFor: "cfg-groq-key",
-  className: "text-xs font-semibold block"
-}, "Groq API Key ", backendProvidersInfo?.configured?.groq && tempMode === 'backend' ? '(Configured on server)' : ''), React.createElement("input", {
-  id: "cfg-groq-key",
-  type: "password",
-  value: tempGroqKey,
-  onChange: e => setTempGroqKey(e.target.value),
-  placeholder: "gsk_...",
-  className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
-}), React.createElement("label", {
-  htmlFor: "cfg-groq-model",
-  className: "text-xs font-semibold block"
-}, "Groq Model"), React.createElement("select", {
-  id: "cfg-groq-model",
-  value: tempGroqModel,
-  onChange: e => setTempGroqModel(e.target.value),
-  className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
-}, FREE_PROVIDERS.groq.models.map(m => React.createElement("option", {
-  key: m.id,
-  value: m.id
-}, m.label)))), tempApiProvider === 'openrouter' && React.createElement("div", {
-  className: "space-y-2"
-}, React.createElement("label", {
-  htmlFor: "cfg-or-key",
-  className: "text-xs font-semibold block"
-}, "OpenRouter API Key"), React.createElement("input", {
-  id: "cfg-or-key",
-  type: "password",
-  value: tempOpenrouterKey,
-  onChange: e => setTempOpenrouterKey(e.target.value),
-  placeholder: "sk-or-...",
-  className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
-}), React.createElement("label", {
-  htmlFor: "cfg-or-model",
-  className: "text-xs font-semibold block"
-}, "OpenRouter Free Model"), React.createElement("select", {
-  id: "cfg-or-model",
-  value: tempOpenrouterModel,
-  onChange: e => setTempOpenrouterModel(e.target.value),
-  className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
-}, FREE_PROVIDERS.openrouter.models.map(m => React.createElement("option", {
-  key: m.id,
-  value: m.id
-}, m.label)))), tempApiProvider === 'opencode_zen' && React.createElement("div", {
-  className: "space-y-2"
-}, React.createElement("label", {
-  htmlFor: "cfg-oc-key",
-  className: "text-xs font-semibold block"
-}, "OpenCode Zen API Key"), React.createElement("input", {
-  id: "cfg-oc-key",
-  type: "password",
-  value: tempOpencodeZenKey,
-  onChange: e => setTempOpencodeZenKey(e.target.value),
-  placeholder: "oc_...",
-  className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
-}), React.createElement("label", {
-  htmlFor: "cfg-oc-model",
-  className: "text-xs font-semibold block"
-}, "OpenCode Zen Free Model"), React.createElement("select", {
-  id: "cfg-oc-model",
-  value: tempOpencodeZenModel,
-  onChange: e => setTempOpencodeZenModel(e.target.value),
-  className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
-}, FREE_PROVIDERS.opencode_zen.models.map(m => React.createElement("option", {
-  key: m.id,
-  value: m.id
-}, m.label)))), React.createElement("div", {
-  className: "flex items-center justify-between pt-1"
-}, React.createElement("span", {
-  className: "text-xs font-semibold text-slate-800 dark:text-plum-100"
-}, "Deep Reasoning Mode"), React.createElement("button", {
-  type: "button",
-  role: "switch",
-  "aria-checked": tempThinkingMode,
-  onClick: () => setTempThinkingMode(!tempThinkingMode),
-  "aria-label": "Toggle thinking mode",
-  className: `w-12 h-7 rounded-full p-1 transition-colors ${tempThinkingMode ? 'bg-pastelPink-500 dark:bg-plum-500' : 'bg-slate-300 dark:bg-plum-800'}`
-}, React.createElement("div", {
-  className: `w-5 h-5 rounded-full bg-white transition-transform ${tempThinkingMode ? 'translate-x-5' : 'translate-x-0'}`
-}))), React.createElement("div", {
-  className: "pt-1"
-}, React.createElement("button", {
-  type: "button",
-  onClick: onTestConnection,
-  className: "w-full min-h-[44px] rounded-xl border border-pastelPink-400 dark:border-plum-500 text-xs font-bold text-pastelPink-700 dark:text-plum-100 hover:bg-white dark:hover:bg-plum-800 btn-press"
-}, "Test Connection"), apiTestStatus && React.createElement("p", {
-  role: "status",
-  className: `mt-1.5 text-xs font-medium ${apiTestStatus.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`
-}, apiTestStatus.msg))), React.createElement("div", {
-  className: "p-3.5 rounded-2xl bg-pastelPink-50/70 dark:bg-plum-900/60 border border-pastelPink-200 dark:border-plum-700 space-y-2.5"
-}, React.createElement("div", {
-  className: "flex items-center justify-between gap-2"
-}, React.createElement("div", null, React.createElement("p", {
-  className: "text-xs font-bold text-slate-900 dark:text-white"
-}, "Offline Voice Models (Tiny TTS)"), React.createElement("p", {
-  className: "text-xs",
-  style: {
-    color: 'var(--color-text-muted)'
-  }
-}, tinyTtsStatus?.loaded ? `Active offline voice: ${tinyTtsStatus.name}` : 'Hindi, Hinglish & English neural voices with device recommender'))), React.createElement("button", {
-  type: "button",
-  onClick: onOpenTinyTts,
-  className: "w-full min-h-[44px] rounded-xl border border-pastelPink-400 dark:border-plum-500 text-xs font-bold text-pastelPink-700 dark:text-plum-100 hover:bg-white dark:hover:bg-plum-800 flex items-center justify-center gap-2 btn-press"
-}, React.createElement(Icon, {
-  name: "volume2",
-  className: "w-4 h-4"
-}), React.createElement("span", null, "Manage Offline Voice Models (6 Variants)")))), React.createElement("div", {
-  className: "flex gap-2 pt-4 shrink-0"
-}, React.createElement("button", {
-  type: "button",
-  onClick: onClose,
-  className: "flex-1 min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-700 text-xs font-bold btn-press"
-}, "Cancel"), React.createElement("button", {
-  type: "button",
-  onClick: onSave,
-  className: "flex-1 min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-500 text-white text-xs font-bold shadow-sm btn-press"
-}, "Save Settings")));
-function compressAvatarFile(file, maxDim = 256) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read selected image file.'));
-    reader.onload = ev => {
-      const dataUrl = ev.target?.result;
-      if (typeof dataUrl !== 'string') {
-        reject(new Error('Invalid image data.'));
-        return;
-      }
-      const img = new Image();
-      img.onerror = () => reject(new Error('Unsupported image format.'));
-      img.onload = () => {
-        try {
-          const scale = Math.min(1, maxDim / Math.max(img.width || maxDim, img.height || maxDim));
-          const w = Math.max(1, Math.round((img.width || maxDim) * scale));
-          const h = Math.max(1, Math.round((img.height || maxDim) * scale));
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
-        } catch (err) {
-          resolve(dataUrl.length < 350000 ? dataUrl : dataUrl.slice(0, 0));
-        }
-      };
-      img.src = dataUrl;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-const EditProfileModal = ({
-  isOpen,
-  onClose,
-  tempCompanionAvatar,
-  setTempCompanionAvatar,
-  tempCompanionName,
-  setTempCompanionName,
-  tempCompanionBio,
-  setTempCompanionBio,
-  tempUserName,
-  setTempUserName,
-  tempUserBio,
-  setTempUserBio,
-  onSave
-}) => {
-  const [avatarError, setAvatarError] = useState('');
+var GiftTrayModal = function GiftTrayModal(_ref23) {
+  var isOpen = _ref23.isOpen,
+    onClose = _ref23.onClose,
+    companionName = _ref23.companionName,
+    giftNote = _ref23.giftNote,
+    onChangeGiftNote = _ref23.onChangeGiftNote,
+    onSendGift = _ref23.onSendGift;
+  return React.createElement(ModalDialog, {
+    isOpen: isOpen,
+    onClose: onClose,
+    titleId: "gift-modal-title",
+    maxWidth: "max-w-md"
+  }, React.createElement("div", {
+    className: "flex items-center justify-between border-b border-pastelPink-200/40 dark:border-plum-800 pb-3 mb-4 shrink-0"
+  }, React.createElement("h2", {
+    id: "gift-modal-title",
+    className: "font-heading font-bold text-lg text-slate-900 dark:text-white"
+  }, "Send a Gift to ", companionName), React.createElement("button", {
+    type: "button",
+    onClick: onClose,
+    className: "touch-target flex items-center justify-center rounded-full hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
+    "aria-label": "Close gifts"
+  }, React.createElement(Icon, {
+    name: "x",
+    className: "w-5 h-5"
+  }))), React.createElement("div", {
+    className: "space-y-4 overflow-y-auto pr-1"
+  }, React.createElement("input", {
+    type: "text",
+    value: giftNote,
+    onChange: function onChange(e) {
+      return onChangeGiftNote(e.target.value);
+    },
+    placeholder: "Add an optional sweet note...",
+    "aria-label": "Gift note",
+    className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
+  }), React.createElement("div", {
+    className: "grid grid-cols-2 sm:grid-cols-3 gap-2"
+  }, GIFTS.map(function (g) {
+    return React.createElement("button", {
+      key: g.id,
+      type: "button",
+      onClick: function onClick() {
+        return onSendGift(g);
+      },
+      className: "p-3 rounded-2xl border border-pastelPink-200/80 dark:border-plum-700 bg-cream-50 dark:bg-plum-900/60 hover:border-pastelPink-500 flex flex-col items-center gap-1 min-h-[76px] btn-press"
+    }, React.createElement("span", {
+      className: "text-2xl",
+      "aria-hidden": "true"
+    }, g.emoji), React.createElement("span", {
+      className: "text-xs font-bold text-slate-900 dark:text-plum-100"
+    }, g.label), React.createElement("span", {
+      className: "text-[11px] font-medium text-pastelPink-600 dark:text-plum-300"
+    }, "+", g.points, " pts"));
+  }))));
+};
+var SettingsModal = function SettingsModal(_ref24) {
+  var _backendProvidersInfo;
+  var isOpen = _ref24.isOpen,
+    onClose = _ref24.onClose,
+    tempTheme = _ref24.tempTheme,
+    setTempTheme = _ref24.setTempTheme,
+    tempMode = _ref24.tempMode,
+    setTempMode = _ref24.setTempMode,
+    tempBackendUrl = _ref24.tempBackendUrl,
+    setTempBackendUrl = _ref24.setTempBackendUrl,
+    tempAuthToken = _ref24.tempAuthToken,
+    setTempAuthToken = _ref24.setTempAuthToken,
+    tempApiProvider = _ref24.tempApiProvider,
+    setTempApiProvider = _ref24.setTempApiProvider,
+    tempPollinationsModel = _ref24.tempPollinationsModel,
+    setTempPollinationsModel = _ref24.setTempPollinationsModel,
+    tempGroqKey = _ref24.tempGroqKey,
+    setTempGroqKey = _ref24.setTempGroqKey,
+    tempGroqModel = _ref24.tempGroqModel,
+    setTempGroqModel = _ref24.setTempGroqModel,
+    tempOpenrouterKey = _ref24.tempOpenrouterKey,
+    setTempOpenrouterKey = _ref24.setTempOpenrouterKey,
+    tempOpenrouterModel = _ref24.tempOpenrouterModel,
+    setTempOpenrouterModel = _ref24.setTempOpenrouterModel,
+    tempOpencodeZenKey = _ref24.tempOpencodeZenKey,
+    setTempOpencodeZenKey = _ref24.setTempOpencodeZenKey,
+    tempOpencodeZenModel = _ref24.tempOpencodeZenModel,
+    setTempOpencodeZenModel = _ref24.setTempOpencodeZenModel,
+    tempThinkingMode = _ref24.tempThinkingMode,
+    setTempThinkingMode = _ref24.setTempThinkingMode,
+    backendProvidersInfo = _ref24.backendProvidersInfo,
+    apiTestStatus = _ref24.apiTestStatus,
+    onTestConnection = _ref24.onTestConnection,
+    onOpenTinyAi = _ref24.onOpenTinyAi,
+    tinyAiStatus = _ref24.tinyAiStatus,
+    onOpenTinyTts = _ref24.onOpenTinyTts,
+    tinyTtsStatus = _ref24.tinyTtsStatus,
+    onSave = _ref24.onSave;
+  return React.createElement(ModalDialog, {
+    isOpen: isOpen,
+    onClose: onClose,
+    titleId: "settings-modal-title",
+    maxWidth: "max-w-lg"
+  }, React.createElement("div", {
+    className: "flex items-center justify-between border-b border-pastelPink-200/40 dark:border-plum-800 pb-3 mb-4 shrink-0"
+  }, React.createElement("div", null, React.createElement("h2", {
+    id: "settings-modal-title",
+    className: "font-heading font-bold text-lg text-slate-900 dark:text-white"
+  }, "Settings & Free AI"), React.createElement("p", {
+    className: "text-xs",
+    style: {
+      color: 'var(--color-text-muted)'
+    }
+  }, "Local Server, Direct Cloud (APK), or Offline Brain")), React.createElement("button", {
+    type: "button",
+    onClick: onClose,
+    className: "touch-target flex items-center justify-center rounded-full hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
+    "aria-label": "Close settings"
+  }, React.createElement(Icon, {
+    name: "x",
+    className: "w-5 h-5"
+  }))), React.createElement("div", {
+    className: "space-y-4 overflow-y-auto pr-1 flex-1"
+  }, React.createElement("div", null, React.createElement("span", {
+    className: "text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-plum-200 block mb-1.5"
+  }, "Theme"), React.createElement("div", {
+    className: "grid grid-cols-2 gap-1.5 bg-cream-200/80 dark:bg-plum-900 p-1 rounded-xl"
+  }, ['light', 'dark'].map(function (t) {
+    return React.createElement("button", {
+      key: t,
+      type: "button",
+      onClick: function onClick() {
+        return setTempTheme(t);
+      },
+      className: "min-h-[42px] rounded-lg text-xs font-bold capitalize btn-press ".concat(tempTheme === t ? 'bg-white dark:bg-plum-600 text-pastelPink-600 dark:text-white shadow-sm' : 'text-slate-700 dark:text-plum-200')
+    }, t, " Mode");
+  }))), React.createElement("div", null, React.createElement("span", {
+    className: "text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-plum-200 block mb-1.5"
+  }, "Execution Mode"), React.createElement("div", {
+    className: "grid grid-cols-2 gap-1.5 bg-cream-200/80 dark:bg-plum-900 p-1 rounded-xl"
+  }, [{
+    id: 'direct',
+    label: 'Direct Cloud'
+  }, {
+    id: 'tiny_local',
+    label: 'Tiny AI (10M–500M)'
+  }, {
+    id: 'backend',
+    label: 'Local Server'
+  }, {
+    id: 'local',
+    label: 'Offline Rules'
+  }].map(function (m) {
+    return React.createElement("button", {
+      key: m.id,
+      type: "button",
+      onClick: function onClick() {
+        return setTempMode(m.id);
+      },
+      className: "min-h-[42px] px-2 rounded-lg text-xs font-bold btn-press ".concat(tempMode === m.id ? 'bg-white dark:bg-plum-600 text-pastelPink-600 dark:text-white shadow-sm' : 'text-slate-700 dark:text-plum-200')
+    }, m.label);
+  }))), tempMode === 'tiny_local' && React.createElement("div", {
+    className: "p-3.5 rounded-2xl bg-pastelPink-50/70 dark:bg-plum-900/60 border border-pastelPink-200 dark:border-plum-700 space-y-2.5"
+  }, React.createElement("div", {
+    className: "flex items-center justify-between gap-2"
+  }, React.createElement("div", null, React.createElement("p", {
+    className: "text-xs font-bold text-slate-900 dark:text-white"
+  }, "On-Device Tiny GGUF Engine"), React.createElement("p", {
+    className: "text-xs",
+    style: {
+      color: 'var(--color-text-muted)'
+    }
+  }, tinyAiStatus !== null && tinyAiStatus !== void 0 && tinyAiStatus.loaded ? "Active: ".concat(tinyAiStatus.name) : tinyAiStatus !== null && tinyAiStatus !== void 0 && tinyAiStatus.savedUrl ? 'Cached model available — tap to load' : 'Download a 10M–500M model inside APK'))), React.createElement("button", {
+    type: "button",
+    onClick: onOpenTinyAi,
+    className: "w-full min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white text-xs font-bold flex items-center justify-center gap-2 btn-press"
+  }, React.createElement(Icon, {
+    name: "download",
+    className: "w-4 h-4"
+  }), React.createElement("span", null, "Open Tiny AI Model Downloader"))), tempMode === 'backend' && React.createElement("div", {
+    className: "space-y-2"
+  }, React.createElement("div", null, React.createElement("label", {
+    htmlFor: "cfg-backend-url",
+    className: "text-xs font-semibold text-slate-800 dark:text-plum-100 block mb-1"
+  }, "FastAPI Server URL"), React.createElement("input", {
+    id: "cfg-backend-url",
+    type: "url",
+    value: tempBackendUrl,
+    onChange: function onChange(e) {
+      return setTempBackendUrl(e.target.value);
+    },
+    className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
+  })), React.createElement("div", null, React.createElement("label", {
+    htmlFor: "cfg-auth-token",
+    className: "text-xs font-semibold text-slate-800 dark:text-plum-100 block mb-1"
+  }, "Server Auth Token (Optional for LAN)"), React.createElement("input", {
+    id: "cfg-auth-token",
+    type: "password",
+    value: tempAuthToken || '',
+    onChange: function onChange(e) {
+      return setTempAuthToken && setTempAuthToken(e.target.value);
+    },
+    placeholder: "APP_AUTH_TOKEN if set on server",
+    className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
+  }))), (tempMode === 'direct' || tempMode === 'backend') && React.createElement("div", {
+    className: "space-y-3 p-3.5 rounded-2xl bg-pastelPink-50/70 dark:bg-plum-900/60 border border-pastelPink-200 dark:border-plum-700"
+  }, React.createElement("span", {
+    className: "text-xs font-bold uppercase tracking-wider text-pastelPink-700 dark:text-plum-200 block"
+  }, "Free API Provider"), React.createElement("div", {
+    className: "grid grid-cols-2 gap-1.5"
+  }, Object.values(FREE_PROVIDERS).map(function (p) {
+    return React.createElement("button", {
+      key: p.id,
+      type: "button",
+      onClick: function onClick() {
+        return setTempApiProvider(p.id);
+      },
+      className: "min-h-[46px] px-3 py-2 rounded-xl border text-left btn-press ".concat(tempApiProvider === p.id ? 'border-pastelPink-500 bg-white dark:bg-plum-700 text-pastelPink-700 dark:text-white shadow-sm' : 'border-pastelPink-200/70 dark:border-plum-800 text-slate-800 dark:text-plum-200')
+    }, React.createElement("div", {
+      className: "text-xs font-bold"
+    }, p.name), React.createElement("div", {
+      className: "text-[11px] opacity-85"
+    }, p.badge));
+  })), tempApiProvider === 'pollinations' && React.createElement("div", {
+    className: "space-y-2"
+  }, React.createElement("p", {
+    className: "text-xs text-emerald-800 dark:text-emerald-300 font-medium"
+  }, "Keyless free AI \u2014 works inside the Android APK without configuring an API key."), React.createElement("label", {
+    htmlFor: "cfg-poll-model",
+    className: "text-xs font-semibold block"
+  }, "Pollinations Model"), React.createElement("select", {
+    id: "cfg-poll-model",
+    value: tempPollinationsModel,
+    onChange: function onChange(e) {
+      return setTempPollinationsModel(e.target.value);
+    },
+    className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
+  }, FREE_PROVIDERS.pollinations.models.map(function (m) {
+    return React.createElement("option", {
+      key: m.id,
+      value: m.id
+    }, m.label);
+  }))), tempApiProvider === 'groq' && React.createElement("div", {
+    className: "space-y-2"
+  }, React.createElement("label", {
+    htmlFor: "cfg-groq-key",
+    className: "text-xs font-semibold block"
+  }, "Groq API Key ", backendProvidersInfo !== null && backendProvidersInfo !== void 0 && (_backendProvidersInfo = backendProvidersInfo.configured) !== null && _backendProvidersInfo !== void 0 && _backendProvidersInfo.groq && tempMode === 'backend' ? '(Configured on server)' : ''), React.createElement("input", {
+    id: "cfg-groq-key",
+    type: "password",
+    value: tempGroqKey,
+    onChange: function onChange(e) {
+      return setTempGroqKey(e.target.value);
+    },
+    placeholder: "gsk_...",
+    className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
+  }), React.createElement("label", {
+    htmlFor: "cfg-groq-model",
+    className: "text-xs font-semibold block"
+  }, "Groq Model"), React.createElement("select", {
+    id: "cfg-groq-model",
+    value: tempGroqModel,
+    onChange: function onChange(e) {
+      return setTempGroqModel(e.target.value);
+    },
+    className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
+  }, FREE_PROVIDERS.groq.models.map(function (m) {
+    return React.createElement("option", {
+      key: m.id,
+      value: m.id
+    }, m.label);
+  }))), tempApiProvider === 'openrouter' && React.createElement("div", {
+    className: "space-y-2"
+  }, React.createElement("label", {
+    htmlFor: "cfg-or-key",
+    className: "text-xs font-semibold block"
+  }, "OpenRouter API Key"), React.createElement("input", {
+    id: "cfg-or-key",
+    type: "password",
+    value: tempOpenrouterKey,
+    onChange: function onChange(e) {
+      return setTempOpenrouterKey(e.target.value);
+    },
+    placeholder: "sk-or-...",
+    className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
+  }), React.createElement("label", {
+    htmlFor: "cfg-or-model",
+    className: "text-xs font-semibold block"
+  }, "OpenRouter Free Model"), React.createElement("select", {
+    id: "cfg-or-model",
+    value: tempOpenrouterModel,
+    onChange: function onChange(e) {
+      return setTempOpenrouterModel(e.target.value);
+    },
+    className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
+  }, FREE_PROVIDERS.openrouter.models.map(function (m) {
+    return React.createElement("option", {
+      key: m.id,
+      value: m.id
+    }, m.label);
+  }))), tempApiProvider === 'opencode_zen' && React.createElement("div", {
+    className: "space-y-2"
+  }, React.createElement("label", {
+    htmlFor: "cfg-oc-key",
+    className: "text-xs font-semibold block"
+  }, "OpenCode Zen API Key"), React.createElement("input", {
+    id: "cfg-oc-key",
+    type: "password",
+    value: tempOpencodeZenKey,
+    onChange: function onChange(e) {
+      return setTempOpencodeZenKey(e.target.value);
+    },
+    placeholder: "oc_...",
+    className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
+  }), React.createElement("label", {
+    htmlFor: "cfg-oc-model",
+    className: "text-xs font-semibold block"
+  }, "OpenCode Zen Free Model"), React.createElement("select", {
+    id: "cfg-oc-model",
+    value: tempOpencodeZenModel,
+    onChange: function onChange(e) {
+      return setTempOpencodeZenModel(e.target.value);
+    },
+    className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
+  }, FREE_PROVIDERS.opencode_zen.models.map(function (m) {
+    return React.createElement("option", {
+      key: m.id,
+      value: m.id
+    }, m.label);
+  }))), React.createElement("div", {
+    className: "flex items-center justify-between pt-1"
+  }, React.createElement("span", {
+    className: "text-xs font-semibold text-slate-800 dark:text-plum-100"
+  }, "Deep Reasoning Mode"), React.createElement("button", {
+    type: "button",
+    role: "switch",
+    "aria-checked": tempThinkingMode,
+    onClick: function onClick() {
+      return setTempThinkingMode(!tempThinkingMode);
+    },
+    "aria-label": "Toggle thinking mode",
+    className: "w-12 h-7 rounded-full p-1 transition-colors ".concat(tempThinkingMode ? 'bg-pastelPink-500 dark:bg-plum-500' : 'bg-slate-300 dark:bg-plum-800')
+  }, React.createElement("div", {
+    className: "w-5 h-5 rounded-full bg-white transition-transform ".concat(tempThinkingMode ? 'translate-x-5' : 'translate-x-0')
+  }))), React.createElement("div", {
+    className: "pt-1"
+  }, React.createElement("button", {
+    type: "button",
+    onClick: onTestConnection,
+    className: "w-full min-h-[44px] rounded-xl border border-pastelPink-400 dark:border-plum-500 text-xs font-bold text-pastelPink-700 dark:text-plum-100 hover:bg-white dark:hover:bg-plum-800 btn-press"
+  }, "Test Connection"), apiTestStatus && React.createElement("p", {
+    role: "status",
+    className: "mt-1.5 text-xs font-medium ".concat(apiTestStatus.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300')
+  }, apiTestStatus.msg))), React.createElement("div", {
+    className: "p-3.5 rounded-2xl bg-pastelPink-50/70 dark:bg-plum-900/60 border border-pastelPink-200 dark:border-plum-700 space-y-2.5"
+  }, React.createElement("div", {
+    className: "flex items-center justify-between gap-2"
+  }, React.createElement("div", null, React.createElement("p", {
+    className: "text-xs font-bold text-slate-900 dark:text-white"
+  }, "Offline Voice Models (Tiny TTS)"), React.createElement("p", {
+    className: "text-xs",
+    style: {
+      color: 'var(--color-text-muted)'
+    }
+  }, tinyTtsStatus !== null && tinyTtsStatus !== void 0 && tinyTtsStatus.loaded ? "Active offline voice: ".concat(tinyTtsStatus.name) : 'Hindi, Hinglish & English neural voices with device recommender'))), React.createElement("button", {
+    type: "button",
+    onClick: onOpenTinyTts,
+    className: "w-full min-h-[44px] rounded-xl border border-pastelPink-400 dark:border-plum-500 text-xs font-bold text-pastelPink-700 dark:text-plum-100 hover:bg-white dark:hover:bg-plum-800 flex items-center justify-center gap-2 btn-press"
+  }, React.createElement(Icon, {
+    name: "volume2",
+    className: "w-4 h-4"
+  }), React.createElement("span", null, "Manage Offline Voice Models (6 Variants)")))), React.createElement("div", {
+    className: "flex gap-2 pt-4 shrink-0"
+  }, React.createElement("button", {
+    type: "button",
+    onClick: onClose,
+    className: "flex-1 min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-700 text-xs font-bold btn-press"
+  }, "Cancel"), React.createElement("button", {
+    type: "button",
+    onClick: onSave,
+    className: "flex-1 min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-500 text-white text-xs font-bold shadow-sm btn-press"
+  }, "Save Settings")));
+};
+var EditProfileModal = function EditProfileModal(_ref25) {
+  var isOpen = _ref25.isOpen,
+    onClose = _ref25.onClose,
+    tempCompanionAvatar = _ref25.tempCompanionAvatar,
+    setTempCompanionAvatar = _ref25.setTempCompanionAvatar,
+    tempCompanionName = _ref25.tempCompanionName,
+    setTempCompanionName = _ref25.setTempCompanionName,
+    tempCompanionBio = _ref25.tempCompanionBio,
+    setTempCompanionBio = _ref25.setTempCompanionBio,
+    tempUserName = _ref25.tempUserName,
+    setTempUserName = _ref25.setTempUserName,
+    tempUserBio = _ref25.tempUserBio,
+    setTempUserBio = _ref25.setTempUserBio,
+    onSave = _ref25.onSave;
+  var _useState39 = useState(''),
+    _useState40 = _slicedToArray(_useState39, 2),
+    avatarError = _useState40[0],
+    setAvatarError = _useState40[1];
   return React.createElement(ModalDialog, {
     isOpen: isOpen,
     onClose: onClose,
@@ -3428,7 +3943,7 @@ const EditProfileModal = ({
   }, React.createElement("img", {
     src: tempCompanionAvatar || 'sofia_avatar.jpg',
     alt: "Companion avatar",
-    onError: e => {
+    onError: function onError(e) {
       e.currentTarget.src = 'sofia_avatar.jpg';
     },
     className: "w-full h-full object-cover"
@@ -3436,20 +3951,53 @@ const EditProfileModal = ({
     type: "file",
     accept: "image/*",
     className: "hidden",
-    onChange: async e => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      setAvatarError('');
-      try {
-        const compressed = await compressAvatarFile(f, 256);
-        if (!compressed) throw new Error('Image too large — choose a smaller photo.');
-        setTempCompanionAvatar(compressed);
-      } catch (err) {
-        setAvatarError(err?.message || 'Could not load image.');
-      } finally {
-        e.target.value = '';
-      }
-    }
+    onChange: function () {
+      var _ref26 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee5(e) {
+        var _e$target$files;
+        var f, compressed;
+        return _regeneratorRuntime().wrap(function _callee5$(_context5) {
+          while (1) switch (_context5.prev = _context5.next) {
+            case 0:
+              f = (_e$target$files = e.target.files) === null || _e$target$files === void 0 ? void 0 : _e$target$files[0];
+              if (f) {
+                _context5.next = 3;
+                break;
+              }
+              return _context5.abrupt("return");
+            case 3:
+              setAvatarError('');
+              _context5.prev = 4;
+              _context5.next = 7;
+              return compressImageFile(f, 256);
+            case 7:
+              compressed = _context5.sent;
+              if (compressed) {
+                _context5.next = 10;
+                break;
+              }
+              throw new Error('Image too large — choose a smaller photo.');
+            case 10:
+              setTempCompanionAvatar(compressed);
+              _context5.next = 16;
+              break;
+            case 13:
+              _context5.prev = 13;
+              _context5.t0 = _context5["catch"](4);
+              setAvatarError((_context5.t0 === null || _context5.t0 === void 0 ? void 0 : _context5.t0.message) || 'Could not load image.');
+            case 16:
+              _context5.prev = 16;
+              e.target.value = '';
+              return _context5.finish(16);
+            case 19:
+            case "end":
+              return _context5.stop();
+          }
+        }, _callee5, null, [[4, 13, 16, 19]]);
+      }));
+      return function (_x4) {
+        return _ref26.apply(this, arguments);
+      };
+    }()
   })), React.createElement("span", {
     className: "text-xs",
     style: {
@@ -3465,7 +4013,9 @@ const EditProfileModal = ({
     id: "prof-partner-name",
     type: "text",
     value: tempCompanionName || '',
-    onChange: e => setTempCompanionName(e.target.value),
+    onChange: function onChange(e) {
+      return setTempCompanionName(e.target.value);
+    },
     className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
   })), React.createElement("div", null, React.createElement("label", {
     htmlFor: "prof-partner-bio",
@@ -3474,7 +4024,9 @@ const EditProfileModal = ({
     id: "prof-partner-bio",
     rows: "2",
     value: tempCompanionBio || '',
-    onChange: e => setTempCompanionBio(e.target.value),
+    onChange: function onChange(e) {
+      return setTempCompanionBio(e.target.value);
+    },
     className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white resize-none"
   })), React.createElement("div", null, React.createElement("label", {
     htmlFor: "prof-user-name",
@@ -3483,7 +4035,9 @@ const EditProfileModal = ({
     id: "prof-user-name",
     type: "text",
     value: tempUserName || '',
-    onChange: e => setTempUserName(e.target.value),
+    onChange: function onChange(e) {
+      return setTempUserName(e.target.value);
+    },
     placeholder: "What should they call you?",
     className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
   })), React.createElement("div", null, React.createElement("label", {
@@ -3493,7 +4047,9 @@ const EditProfileModal = ({
     id: "prof-user-bio",
     rows: "2",
     value: tempUserBio || '',
-    onChange: e => setTempUserBio(e.target.value),
+    onChange: function onChange(e) {
+      return setTempUserBio(e.target.value);
+    },
     placeholder: "Your hobbies, daily routine, likes...",
     className: "w-full text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white resize-none"
   }))), React.createElement("div", {
@@ -3508,46 +4064,52 @@ const EditProfileModal = ({
     className: "flex-1 min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-500 text-white text-xs font-bold btn-press"
   }, "Save Profile")));
 };
-const CallOverlayModal = ({
-  activeCall,
-  companionAvatar,
-  companionName,
-  callStatus,
-  callPhase,
-  callTime,
-  isMuted,
-  speakerOn,
-  videoOn,
-  micLevel,
-  liveTranscript,
-  companionLine,
-  speechAvailable,
-  speechStatusMsg,
-  speechLang,
-  onChangeSpeechLang,
-  onTapOrb,
-  callVideoRef,
-  onToggleMute,
-  onToggleSpeaker,
-  onToggleVideo,
-  onSendCallText,
-  onEndCall
-}) => {
-  const [quickSay, setQuickSay] = useState('');
+var CallOverlayModal = function CallOverlayModal(_ref27) {
+  var activeCall = _ref27.activeCall,
+    companionAvatar = _ref27.companionAvatar,
+    companionName = _ref27.companionName,
+    callStatus = _ref27.callStatus,
+    callPhase = _ref27.callPhase,
+    callTime = _ref27.callTime,
+    isMuted = _ref27.isMuted,
+    speakerOn = _ref27.speakerOn,
+    videoOn = _ref27.videoOn,
+    micLevel = _ref27.micLevel,
+    liveTranscript = _ref27.liveTranscript,
+    companionLine = _ref27.companionLine,
+    speechAvailable = _ref27.speechAvailable,
+    speechStatusMsg = _ref27.speechStatusMsg,
+    speechLang = _ref27.speechLang,
+    onChangeSpeechLang = _ref27.onChangeSpeechLang,
+    onTapOrb = _ref27.onTapOrb,
+    callVideoRef = _ref27.callVideoRef,
+    onToggleMute = _ref27.onToggleMute,
+    onToggleSpeaker = _ref27.onToggleSpeaker,
+    onToggleVideo = _ref27.onToggleVideo,
+    onSendCallText = _ref27.onSendCallText,
+    onEndCall = _ref27.onEndCall;
+  var _useState41 = useState(''),
+    _useState42 = _slicedToArray(_useState41, 2),
+    quickSay = _useState42[0],
+    setQuickSay = _useState42[1];
+  var callPanelRef = useRef(null);
+  useFocusTrap(!!activeCall, callPanelRef, onEndCall);
   if (!activeCall) return null;
-  const formatted = `${String(Math.floor(callTime / 60)).padStart(2, '0')}:${String(callTime % 60).padStart(2, '0')}`;
-  const phaseLabel = callStatus !== 'Connected' ? callStatus : callPhase === 'speaking' ? `${companionName} speaking · tap orb to interrupt` : callPhase === 'thinking' ? `${companionName} thinking...` : callPhase === 'muted' ? 'Microphone muted' : callPhase === 'permission_needed' ? 'Mic permission needed · tap orb' : callPhase === 'unavailable' ? 'Voice mic unavailable · type below' : callPhase === 'paused' ? 'Listening paused · tap orb to speak' : 'Listening... speak naturally';
-  const orbRingClass = callStatus !== 'Connected' ? 'border-white/30' : callPhase === 'speaking' ? 'border-pastelPink-400 scale-105 shadow-[0_0_28px_rgba(244,63,94,0.45)]' : callPhase === 'listening' ? 'border-emerald-400 shadow-[0_0_28px_rgba(52,211,153,0.4)]' : callPhase === 'permission_needed' || callPhase === 'unavailable' || callPhase === 'paused' ? 'border-amber-400 border-dashed' : 'border-white/30';
-  const handleQuickSend = () => {
-    const clean = quickSay.trim();
+  var formatted = "".concat(String(Math.floor(callTime / 60)).padStart(2, '0'), ":").concat(String(callTime % 60).padStart(2, '0'));
+  var phaseLabel = callStatus !== 'Connected' ? callStatus : callPhase === 'speaking' ? "".concat(companionName, " speaking \xB7 tap orb to interrupt") : callPhase === 'thinking' ? "".concat(companionName, " thinking...") : callPhase === 'muted' ? 'Microphone muted' : callPhase === 'permission_needed' ? 'Mic permission needed · tap orb' : callPhase === 'unavailable' ? 'Voice mic unavailable · type below' : callPhase === 'paused' ? 'Listening paused · tap orb to speak' : 'Listening... speak naturally';
+  var orbRingClass = callStatus !== 'Connected' ? 'border-white/30' : callPhase === 'speaking' ? 'border-pastelPink-400 scale-105 shadow-[0_0_28px_rgba(244,63,94,0.45)]' : callPhase === 'listening' ? 'border-emerald-400 shadow-[0_0_28px_rgba(52,211,153,0.4)]' : callPhase === 'permission_needed' || callPhase === 'unavailable' || callPhase === 'paused' ? 'border-amber-400 border-dashed' : 'border-white/30';
+  var handleQuickSend = function handleQuickSend() {
+    var clean = quickSay.trim();
     if (!clean) return;
     setQuickSay('');
     onSendCallText(clean);
   };
   return React.createElement("div", {
+    ref: callPanelRef,
+    tabIndex: -1,
     role: "dialog",
     "aria-modal": "true",
-    "aria-label": `${companionName} ${activeCall} call`,
+    "aria-label": "".concat(companionName, " ").concat(activeCall, " call"),
     className: "fixed inset-0 z-50 flex flex-col items-center justify-between bg-gradient-to-b from-[#160B29] via-[#0B0616] to-black text-white p-5 sm:p-6 animate-fade-in",
     style: {
       paddingTop: 'calc(1.5rem + env(safe-area-inset-top, 0px))',
@@ -3560,17 +4122,21 @@ const CallOverlayModal = ({
   }, React.createElement("span", {
     className: "inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-pastelPink-200 font-semibold"
   }, React.createElement("span", {
-    className: `w-2 h-2 rounded-full ${callStatus === 'Connected' ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}`
+    className: "w-2 h-2 rounded-full ".concat(callStatus === 'Connected' ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse')
   }), React.createElement("span", null, activeCall, " Call \xB7 ", callStatus === 'Connected' ? formatted : 'Ringing')), React.createElement("div", {
     className: "inline-flex rounded-full bg-white/10 p-0.5",
     role: "group",
     "aria-label": "Speech language"
-  }, SPEECH_LANG_OPTIONS.map(opt => React.createElement("button", {
-    key: opt.id,
-    type: "button",
-    onClick: () => onChangeSpeechLang(opt.id),
-    className: `px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors ${speechLang === opt.id ? 'bg-pastelPink-500 text-white' : 'text-white/70 hover:text-white'}`
-  }, opt.label)))), videoOn && React.createElement("div", {
+  }, SPEECH_LANG_OPTIONS.map(function (opt) {
+    return React.createElement("button", {
+      key: opt.id,
+      type: "button",
+      onClick: function onClick() {
+        return onChangeSpeechLang(opt.id);
+      },
+      className: "px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors ".concat(speechLang === opt.id ? 'bg-pastelPink-500 text-white' : 'text-white/70 hover:text-white')
+    }, opt.label);
+  }))), videoOn && React.createElement("div", {
     className: "w-24 h-32 rounded-2xl overflow-hidden border-2 border-white/25 bg-black shadow-lg shrink-0"
   }, React.createElement("video", {
     ref: callVideoRef,
@@ -3584,14 +4150,14 @@ const CallOverlayModal = ({
     type: "button",
     onClick: onTapOrb,
     disabled: callStatus !== 'Connected' || callPhase === 'thinking',
-    "aria-label": callPhase === 'speaking' ? `Interrupt ${companionName} and speak` : 'Tap to speak or resume microphone',
+    "aria-label": callPhase === 'speaking' ? "Interrupt ".concat(companionName, " and speak") : 'Tap to speak or resume microphone',
     className: "relative rounded-full focus-visible:ring-2 focus-visible:ring-emerald-400 btn-press"
   }, React.createElement("div", {
-    className: `w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 transition-all ${orbRingClass}`
+    className: "w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 transition-all ".concat(orbRingClass)
   }, React.createElement("img", {
     src: companionAvatar || 'sofia_avatar.jpg',
     alt: companionName,
-    onError: e => {
+    onError: function onError(e) {
       e.currentTarget.src = 'sofia_avatar.jpg';
     },
     className: "w-full h-full object-cover"
@@ -3601,18 +4167,18 @@ const CallOverlayModal = ({
   })), React.createElement("div", null, React.createElement("h2", {
     className: "font-heading font-bold text-2xl"
   }, companionName), React.createElement("p", {
-    className: `text-xs mt-1 font-medium ${callPhase === 'listening' ? 'text-emerald-300' : callPhase === 'permission_needed' || callPhase === 'unavailable' || callPhase === 'paused' ? 'text-amber-300' : 'text-plum-200'}`
+    className: "text-xs mt-1 font-medium ".concat(callPhase === 'listening' ? 'text-emerald-300' : callPhase === 'permission_needed' || callPhase === 'unavailable' || callPhase === 'paused' ? 'text-amber-300' : 'text-plum-200')
   }, phaseLabel)), React.createElement("div", {
     className: "flex items-end justify-center gap-1 h-7",
     "aria-hidden": "true"
-  }, [35, 62, 85, 50, 92, 68, 40].map((base, idx) => {
-    const boost = callPhase === 'speaking' ? base : callPhase === 'listening' ? Math.max(20, Math.min(100, base * 0.38 + micLevel * 0.72)) : 18;
+  }, [35, 62, 85, 50, 92, 68, 40].map(function (base, idx) {
+    var boost = callPhase === 'speaking' ? base : callPhase === 'listening' ? Math.max(20, Math.min(100, base * 0.38 + micLevel * 0.72)) : 18;
     return React.createElement("span", {
       key: idx,
-      className: `w-1.5 rounded-full transition-all duration-150 ${callPhase === 'speaking' ? 'bg-pastelPink-400 waveform-bar-active' : callPhase === 'listening' ? 'bg-emerald-400' : 'bg-white/25'}`,
+      className: "w-1.5 rounded-full transition-all duration-150 ".concat(callPhase === 'speaking' ? 'bg-pastelPink-400 waveform-bar-active' : callPhase === 'listening' ? 'bg-emerald-400' : 'bg-white/25'),
       style: {
-        height: `${boost}%`,
-        animationDelay: `${idx * 0.08}s`
+        height: "".concat(boost, "%"),
+        animationDelay: "".concat(idx * 0.08, "s")
       }
     });
   })), React.createElement("div", {
@@ -3629,18 +4195,24 @@ const CallOverlayModal = ({
     className: "text-[11px] text-white/60"
   }, "Quick lines & text still trigger voice replies:"), React.createElement("div", {
     className: "flex flex-wrap justify-center gap-1.5"
-  }, ['Hey babe', 'Miss me?', 'Kya chal raha hai?', 'Love you'].map(chip => React.createElement("button", {
-    key: chip,
-    type: "button",
-    onClick: () => onSendCallText(chip),
-    className: "px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium text-white/90 btn-press"
-  }, chip))), React.createElement("div", {
+  }, ['Hey babe', 'Miss me?', 'Kya chal raha hai?', 'Love you'].map(function (chip) {
+    return React.createElement("button", {
+      key: chip,
+      type: "button",
+      onClick: function onClick() {
+        return onSendCallText(chip);
+      },
+      className: "px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium text-white/90 btn-press"
+    }, chip);
+  })), React.createElement("div", {
     className: "flex gap-2"
   }, React.createElement("input", {
     type: "text",
     value: quickSay,
-    onChange: e => setQuickSay(e.target.value),
-    onKeyDown: e => {
+    onChange: function onChange(e) {
+      return setQuickSay(e.target.value);
+    },
+    onKeyDown: function onKeyDown(e) {
       if (e.key === 'Enter') handleQuickSend();
     },
     placeholder: "Type to say during call...",
@@ -3662,7 +4234,7 @@ const CallOverlayModal = ({
     onClick: onToggleMute,
     "aria-pressed": isMuted,
     "aria-label": isMuted ? 'Unmute microphone' : 'Mute microphone',
-    className: `w-12 h-12 rounded-full border flex items-center justify-center btn-press ${isMuted ? 'bg-red-500/35 border-red-400 text-white' : 'bg-white/15 border-white/25 text-white'}`
+    className: "w-12 h-12 rounded-full border flex items-center justify-center btn-press ".concat(isMuted ? 'bg-red-500/35 border-red-400 text-white' : 'bg-white/15 border-white/25 text-white')
   }, React.createElement(Icon, {
     name: isMuted ? 'micOff' : 'mic',
     className: "w-5 h-5"
@@ -3671,7 +4243,7 @@ const CallOverlayModal = ({
     onClick: onToggleSpeaker,
     "aria-pressed": speakerOn,
     "aria-label": speakerOn ? 'Mute speaker voice' : 'Unmute speaker voice',
-    className: `w-12 h-12 rounded-full border flex items-center justify-center btn-press ${!speakerOn ? 'bg-amber-500/35 border-amber-400 text-white' : 'bg-white/15 border-white/25 text-white'}`
+    className: "w-12 h-12 rounded-full border flex items-center justify-center btn-press ".concat(!speakerOn ? 'bg-amber-500/35 border-amber-400 text-white' : 'bg-white/15 border-white/25 text-white')
   }, React.createElement(Icon, {
     name: speakerOn ? 'volume2' : 'volumeX',
     className: "w-5 h-5"
@@ -3680,7 +4252,7 @@ const CallOverlayModal = ({
     onClick: onToggleVideo,
     "aria-pressed": videoOn,
     "aria-label": videoOn ? 'Turn camera off' : 'Turn camera on',
-    className: `w-12 h-12 rounded-full border flex items-center justify-center btn-press ${videoOn ? 'bg-pastelPink-500 border-pastelPink-400 text-white' : 'bg-white/15 border-white/25 text-white'}`
+    className: "w-12 h-12 rounded-full border flex items-center justify-center btn-press ".concat(videoOn ? 'bg-pastelPink-500 border-pastelPink-400 text-white' : 'bg-white/15 border-white/25 text-white')
   }, React.createElement(Icon, {
     name: videoOn ? 'video' : 'videoOff',
     className: "w-5 h-5"
@@ -3694,48 +4266,53 @@ const CallOverlayModal = ({
     className: "w-6 h-6"
   }))));
 };
-const LightboxModal = ({
-  imageUrl,
-  onClose
-}) => React.createElement(ModalDialog, {
-  isOpen: !!imageUrl,
-  onClose: onClose,
-  titleId: "lightbox-title",
-  maxWidth: "max-w-md"
-}, React.createElement("div", {
-  className: "flex items-center justify-between mb-3"
-}, React.createElement("h2", {
-  id: "lightbox-title",
-  className: "text-sm font-bold text-slate-900 dark:text-white"
-}, "Shared Photo"), React.createElement("button", {
-  type: "button",
-  onClick: onClose,
-  className: "touch-target flex items-center justify-center rounded-full hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
-  "aria-label": "Close photo"
-}, React.createElement(Icon, {
-  name: "x",
-  className: "w-5 h-5"
-}))), imageUrl && React.createElement("img", {
-  src: imageUrl,
-  alt: "Shared preview",
-  className: "w-full rounded-2xl object-contain lightbox-max-h"
-}));
-const TinyAiModal = ({
-  isOpen,
-  onClose,
-  tinyAiStatus,
-  cachedModels,
-  downloadProgress,
-  downloadingId,
-  tinyError,
-  onDownloadModel,
-  onCancelDownload,
-  onDeleteModel,
-  onLoadLocalFile
-}) => {
-  const [customUrl, setCustomUrl] = useState('');
-  const catalog = window.LocalTinyAI && window.LocalTinyAI.CATALOG || [];
-  const cachedSet = new Set((cachedModels || []).map(c => c.url));
+var LightboxModal = function LightboxModal(_ref28) {
+  var imageUrl = _ref28.imageUrl,
+    onClose = _ref28.onClose;
+  return React.createElement(ModalDialog, {
+    isOpen: !!imageUrl,
+    onClose: onClose,
+    titleId: "lightbox-title",
+    maxWidth: "max-w-md"
+  }, React.createElement("div", {
+    className: "flex items-center justify-between mb-3"
+  }, React.createElement("h2", {
+    id: "lightbox-title",
+    className: "text-sm font-bold text-slate-900 dark:text-white"
+  }, "Shared Photo"), React.createElement("button", {
+    type: "button",
+    onClick: onClose,
+    className: "touch-target flex items-center justify-center rounded-full hover:bg-pastelPink-100/70 dark:hover:bg-plum-800 btn-press",
+    "aria-label": "Close photo"
+  }, React.createElement(Icon, {
+    name: "x",
+    className: "w-5 h-5"
+  }))), imageUrl && React.createElement("img", {
+    src: imageUrl,
+    alt: "Shared preview",
+    className: "w-full rounded-2xl object-contain lightbox-max-h"
+  }));
+};
+var TinyAiModal = function TinyAiModal(_ref29) {
+  var isOpen = _ref29.isOpen,
+    onClose = _ref29.onClose,
+    tinyAiStatus = _ref29.tinyAiStatus,
+    cachedModels = _ref29.cachedModels,
+    downloadProgress = _ref29.downloadProgress,
+    downloadingId = _ref29.downloadingId,
+    tinyError = _ref29.tinyError,
+    onDownloadModel = _ref29.onDownloadModel,
+    onCancelDownload = _ref29.onCancelDownload,
+    onDeleteModel = _ref29.onDeleteModel,
+    onLoadLocalFile = _ref29.onLoadLocalFile;
+  var _useState43 = useState(''),
+    _useState44 = _slicedToArray(_useState43, 2),
+    customUrl = _useState44[0],
+    setCustomUrl = _useState44[1];
+  var catalog = window.LocalTinyAI && window.LocalTinyAI.CATALOG || [];
+  var cachedSet = new Set((cachedModels || []).map(function (c) {
+    return c.url;
+  }));
   return React.createElement(ModalDialog, {
     isOpen: isOpen,
     onClose: onClose,
@@ -3769,22 +4346,22 @@ const TinyAiModal = ({
     className: "text-xs font-bold uppercase tracking-wider text-pastelPink-700 dark:text-plum-200"
   }, "Engine Status"), React.createElement("div", {
     className: "text-xs font-semibold text-slate-900 dark:text-white truncate mt-0.5"
-  }, tinyAiStatus?.loaded ? `Loaded & Active: ${tinyAiStatus.name}` : 'No tiny model loaded in RAM yet')), React.createElement("span", {
-    className: `shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ${tinyAiStatus?.loaded ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'bg-cream-200 dark:bg-plum-800 text-slate-700 dark:text-plum-200'}`
-  }, tinyAiStatus?.loaded ? 'Ready Offline' : 'Idle')), downloadProgress && React.createElement("div", {
+  }, tinyAiStatus !== null && tinyAiStatus !== void 0 && tinyAiStatus.loaded ? "Loaded & Active: ".concat(tinyAiStatus.name) : 'No tiny model loaded in RAM yet')), React.createElement("span", {
+    className: "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ".concat(tinyAiStatus !== null && tinyAiStatus !== void 0 && tinyAiStatus.loaded ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'bg-cream-200 dark:bg-plum-800 text-slate-700 dark:text-plum-200')
+  }, tinyAiStatus !== null && tinyAiStatus !== void 0 && tinyAiStatus.loaded ? 'Ready Offline' : 'Idle')), downloadProgress && React.createElement("div", {
     role: "status",
     "aria-live": "polite",
     className: "rounded-2xl p-3.5 surface-card space-y-2"
   }, React.createElement("div", {
     className: "flex items-center justify-between text-xs font-semibold text-slate-900 dark:text-white"
-  }, React.createElement("span", null, downloadProgress.stage === 'loading' ? 'Initializing WebAssembly weights...' : `Downloading model (${downloadProgress.percent}%)`), downloadProgress.total > 0 && React.createElement("span", {
+  }, React.createElement("span", null, downloadProgress.stage === 'loading' ? 'Initializing WebAssembly weights...' : "Downloading model (".concat(downloadProgress.percent, "%)")), downloadProgress.total > 0 && React.createElement("span", {
     className: "font-mono text-[11px]"
   }, (downloadProgress.loaded / 1048576).toFixed(1), " / ", (downloadProgress.total / 1048576).toFixed(1), " MB")), React.createElement("div", {
     className: "w-full h-2.5 bg-cream-200 dark:bg-plum-900 rounded-full overflow-hidden"
   }, React.createElement("div", {
     className: "h-full bg-pastelPink-500 dark:bg-plum-400 transition-all duration-150",
     style: {
-      width: `${downloadProgress.percent}%`
+      width: "".concat(downloadProgress.percent, "%")
     }
   })), downloadingId && React.createElement("button", {
     type: "button",
@@ -3797,13 +4374,13 @@ const TinyAiModal = ({
     className: "space-y-2.5"
   }, React.createElement("div", {
     className: "text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-plum-200"
-  }, "Verified Tiny Models (10M\u2013500M Parameters)"), catalog.map(m => {
-    const isCached = cachedSet.has(m.url);
-    const isLoaded = tinyAiStatus?.loaded && tinyAiStatus?.url === m.url;
-    const isBusy = downloadingId === m.id;
+  }, "Verified Tiny Models (10M\u2013500M Parameters)"), catalog.map(function (m) {
+    var isCached = cachedSet.has(m.url);
+    var isLoaded = (tinyAiStatus === null || tinyAiStatus === void 0 ? void 0 : tinyAiStatus.loaded) && (tinyAiStatus === null || tinyAiStatus === void 0 ? void 0 : tinyAiStatus.url) === m.url;
+    var isBusy = downloadingId === m.id;
     return React.createElement("div", {
       key: m.id,
-      className: `p-3.5 rounded-2xl border transition-colors ${isLoaded ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-900/50'}`
+      className: "p-3.5 rounded-2xl border transition-colors ".concat(isLoaded ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-900/50')
     }, React.createElement("div", {
       className: "flex items-start justify-between gap-2"
     }, React.createElement("div", {
@@ -3826,16 +4403,20 @@ const TinyAiModal = ({
     }, React.createElement("button", {
       type: "button",
       disabled: !!downloadingId || isLoaded,
-      onClick: () => onDownloadModel(m),
-      className: `flex-1 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 btn-press ${isLoaded ? 'bg-emerald-600 text-white cursor-default' : downloadingId ? 'bg-cream-200 dark:bg-plum-800 text-slate-500 cursor-not-allowed' : 'bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white'}`
+      onClick: function onClick() {
+        return onDownloadModel(m);
+      },
+      className: "flex-1 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 btn-press ".concat(isLoaded ? 'bg-emerald-600 text-white cursor-default' : downloadingId ? 'bg-cream-200 dark:bg-plum-800 text-slate-500 cursor-not-allowed' : 'bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white')
     }, React.createElement(Icon, {
       name: isLoaded ? 'check' : 'download',
       className: "w-4 h-4"
-    }), React.createElement("span", null, isLoaded ? 'Active in Chat' : isBusy ? 'Working...' : isCached ? 'Load & Activate' : `Download (${m.sizeMB} MB)`)), isCached && React.createElement("button", {
+    }), React.createElement("span", null, isLoaded ? 'Active in Chat' : isBusy ? 'Working...' : isCached ? 'Load & Activate' : "Download (".concat(m.sizeMB, " MB)"))), isCached && React.createElement("button", {
       type: "button",
       disabled: !!downloadingId,
-      onClick: () => onDeleteModel(m.url),
-      "aria-label": `Delete cached ${m.name}`,
+      onClick: function onClick() {
+        return onDeleteModel(m.url);
+      },
+      "aria-label": "Delete cached ".concat(m.name),
       className: "touch-target rounded-xl border border-pastelPink-300 dark:border-plum-700 text-red-600 dark:text-red-300 flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-950/40 btn-press"
     }, React.createElement(Icon, {
       name: "trash",
@@ -3852,48 +4433,84 @@ const TinyAiModal = ({
     id: "custom-gguf-url",
     type: "url",
     value: customUrl,
-    onChange: e => setCustomUrl(e.target.value),
+    onChange: function onChange(e) {
+      return setCustomUrl(e.target.value);
+    },
     placeholder: "https://huggingface.co/.../model-q4_k_m.gguf",
     className: "flex-1 text-base sm:text-xs px-3 py-2.5 rounded-xl border border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-950 text-slate-900 dark:text-white"
   }), React.createElement("button", {
     type: "button",
     disabled: !customUrl.trim() || !!downloadingId,
-    onClick: () => onDownloadModel(customUrl.trim()),
+    onClick: function onClick() {
+      return onDownloadModel(customUrl.trim());
+    },
     className: "touch-target px-3.5 rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white text-xs font-bold btn-press disabled:opacity-50"
   }, "Get")), React.createElement("label", {
-    className: "w-full min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-bold text-pastelPink-700 dark:text-plum-100 flex items-center justify-center gap-2 cursor-pointer hover:bg-pastelPink-50 dark:hover:bg-plum-800 btn-press"
+    className: "w-full min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-bold text-pastelPink-700 dark:text-plum-100 flex items-center justify-center gap-2 btn-press ".concat(downloadingId ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-pastelPink-50 dark:hover:bg-plum-800')
   }, React.createElement(Icon, {
     name: "download",
     className: "w-4 h-4"
   }), React.createElement("span", null, "Import .gguf File from Phone Storage"), React.createElement("input", {
     type: "file",
     accept: ".gguf",
+    disabled: !!downloadingId,
     className: "hidden",
-    onChange: e => {
-      const file = e.target.files?.[0];
+    onChange: function onChange(e) {
+      var _e$target$files2;
+      var file = (_e$target$files2 = e.target.files) === null || _e$target$files2 === void 0 ? void 0 : _e$target$files2[0];
       e.target.value = '';
       if (file) onLoadLocalFile(file);
     }
-  })))));
+  })), function () {
+    var catalogUrls = new Set(catalog.map(function (m) {
+      return m.url;
+    }));
+    var customCached = (cachedModels || []).filter(function (c) {
+      return !catalogUrls.has(c.url);
+    });
+    if (customCached.length === 0) return null;
+    return React.createElement("div", {
+      className: "pt-2 border-t border-pastelPink-200/50 dark:border-plum-800 space-y-1.5"
+    }, React.createElement("div", {
+      className: "text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-plum-300"
+    }, "Cached Custom Models"), customCached.map(function (c) {
+      return React.createElement("div", {
+        key: c.url,
+        className: "flex items-center justify-between gap-2 text-xs bg-cream-50 dark:bg-plum-950/60 px-2.5 py-1.5 rounded-xl border border-pastelPink-200/70 dark:border-plum-800"
+      }, React.createElement("span", {
+        className: "truncate font-medium text-slate-800 dark:text-plum-100"
+      }, c.url.split('/').pop(), " (", c.sizeMB, " MB)"), React.createElement("button", {
+        type: "button",
+        disabled: !!downloadingId,
+        onClick: function onClick() {
+          return onDeleteModel(c.url);
+        },
+        "aria-label": "Delete cached ".concat(c.url.split('/').pop()),
+        className: "touch-target shrink-0 text-red-600 dark:text-red-300 flex items-center justify-center btn-press"
+      }, React.createElement(Icon, {
+        name: "trash",
+        className: "w-4 h-4"
+      })));
+    }));
+  }())));
 };
-const TinyTtsModal = ({
-  isOpen,
-  onClose,
-  tinyTtsStatus,
-  cachedVoices,
-  downloadProgress,
-  downloadingId,
-  ttsError,
-  currentGenderMode,
-  speechLang,
-  onDownloadVoice,
-  onCancelDownload,
-  onDeleteVoice,
-  onTestVoice
-}) => {
-  const rec = typeof window !== 'undefined' && window.LocalTinyTTS ? window.LocalTinyTTS.recommendVoices({
+var TinyTtsModal = function TinyTtsModal(_ref30) {
+  var isOpen = _ref30.isOpen,
+    onClose = _ref30.onClose,
+    tinyTtsStatus = _ref30.tinyTtsStatus,
+    cachedVoices = _ref30.cachedVoices,
+    downloadProgress = _ref30.downloadProgress,
+    downloadingId = _ref30.downloadingId,
+    ttsError = _ref30.ttsError,
+    currentGenderMode = _ref30.currentGenderMode,
+    speechLang = _ref30.speechLang,
+    onDownloadVoice = _ref30.onDownloadVoice,
+    onCancelDownload = _ref30.onCancelDownload,
+    onDeleteVoice = _ref30.onDeleteVoice,
+    onTestVoice = _ref30.onTestVoice;
+  var rec = typeof window !== 'undefined' && window.LocalTinyTTS ? window.LocalTinyTTS.recommendVoices({
     genderMode: currentGenderMode,
-    speechLang
+    speechLang: speechLang
   }) : {
     device: {
       ramGB: 3,
@@ -3904,7 +4521,9 @@ const TinyTtsModal = ({
     voices: [],
     bestMatch: null
   };
-  const cachedSet = new Set((cachedVoices || []).map(v => v.id));
+  var cachedSet = new Set((cachedVoices || []).map(function (v) {
+    return v.id;
+  }));
   return React.createElement(ModalDialog, {
     isOpen: isOpen,
     onClose: onClose,
@@ -3940,9 +4559,9 @@ const TinyTtsModal = ({
     className: "text-xs font-bold uppercase tracking-wider text-pastelPink-700 dark:text-plum-200"
   }, "Voice Engine \xB7 ", rec.device.ramGB, " GB RAM \xB7 ", rec.device.cores, " Cores ", rec.device.wasmSimd ? '· SIMD' : ''), React.createElement("div", {
     className: "text-xs font-semibold text-slate-900 dark:text-white truncate mt-0.5"
-  }, tinyTtsStatus?.loaded ? `Active Offline: ${tinyTtsStatus.name}` : 'Using Android / Browser System Voice (no model loaded)')), React.createElement("span", {
-    className: `shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ${tinyTtsStatus?.loaded ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'bg-cream-200 dark:bg-plum-800 text-slate-700 dark:text-plum-200'}`
-  }, tinyTtsStatus?.loaded ? 'Offline Ready' : rec.device.tier.toUpperCase())), tinyTtsStatus?.loaded && React.createElement("button", {
+  }, tinyTtsStatus !== null && tinyTtsStatus !== void 0 && tinyTtsStatus.loaded ? "Active Offline: ".concat(tinyTtsStatus.name) : 'Using Android / Browser System Voice (no model loaded)')), React.createElement("span", {
+    className: "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ".concat(tinyTtsStatus !== null && tinyTtsStatus !== void 0 && tinyTtsStatus.loaded ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'bg-cream-200 dark:bg-plum-800 text-slate-700 dark:text-plum-200')
+  }, tinyTtsStatus !== null && tinyTtsStatus !== void 0 && tinyTtsStatus.loaded ? 'Offline Ready' : rec.device.tier.toUpperCase())), (tinyTtsStatus === null || tinyTtsStatus === void 0 ? void 0 : tinyTtsStatus.loaded) && React.createElement("button", {
     type: "button",
     onClick: onTestVoice,
     className: "w-full min-h-[38px] rounded-xl bg-white dark:bg-plum-800 border border-pastelPink-300 dark:border-plum-600 text-xs font-bold text-pastelPink-700 dark:text-white flex items-center justify-center gap-1.5 btn-press"
@@ -3955,14 +4574,14 @@ const TinyTtsModal = ({
     className: "rounded-2xl p-3.5 surface-card space-y-2"
   }, React.createElement("div", {
     className: "flex items-center justify-between text-xs font-semibold text-slate-900 dark:text-white"
-  }, React.createElement("span", null, downloadProgress.stage === 'engine' ? `Downloading ONNX engine (${downloadProgress.percent}%)` : downloadProgress.stage === 'phonemes' ? `Caching Hindi/English phonemes (${downloadProgress.percent}%)` : downloadProgress.stage === 'loading' ? 'Initializing voice model...' : `Downloading voice weights (${downloadProgress.percent}%)`), downloadProgress.total > 0 && React.createElement("span", {
+  }, React.createElement("span", null, downloadProgress.stage === 'engine' ? "Downloading ONNX engine (".concat(downloadProgress.percent, "%)") : downloadProgress.stage === 'phonemes' ? "Caching Hindi/English phonemes (".concat(downloadProgress.percent, "%)") : downloadProgress.stage === 'loading' ? 'Initializing voice model...' : "Downloading voice weights (".concat(downloadProgress.percent, "%)")), downloadProgress.total > 0 && React.createElement("span", {
     className: "font-mono text-[11px]"
   }, (downloadProgress.loaded / 1048576).toFixed(1), " / ", (downloadProgress.total / 1048576).toFixed(1), " MB")), React.createElement("div", {
     className: "w-full h-2.5 bg-cream-200 dark:bg-plum-900 rounded-full overflow-hidden"
   }, React.createElement("div", {
     className: "h-full bg-pastelPink-500 dark:bg-plum-400 transition-all duration-150",
     style: {
-      width: `${downloadProgress.percent}%`
+      width: "".concat(downloadProgress.percent, "%")
     }
   })), downloadingId && React.createElement("button", {
     type: "button",
@@ -3975,13 +4594,13 @@ const TinyTtsModal = ({
     className: "space-y-2.5"
   }, React.createElement("div", {
     className: "text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-plum-200"
-  }, "Tiny Neural Voices (Sorted for Your Device)"), rec.voices.map(v => {
-    const isCached = cachedSet.has(v.id);
-    const isLoaded = tinyTtsStatus?.loaded && tinyTtsStatus?.voiceId === v.id;
-    const isBusy = downloadingId === v.id;
+  }, "Tiny Neural Voices (Sorted for Your Device)"), rec.voices.map(function (v) {
+    var isCached = cachedSet.has(v.id);
+    var isLoaded = (tinyTtsStatus === null || tinyTtsStatus === void 0 ? void 0 : tinyTtsStatus.loaded) && (tinyTtsStatus === null || tinyTtsStatus === void 0 ? void 0 : tinyTtsStatus.voiceId) === v.id;
+    var isBusy = downloadingId === v.id;
     return React.createElement("div", {
       key: v.id,
-      className: `p-3.5 rounded-2xl border transition-colors ${isLoaded ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20' : v.recommended ? 'border-pastelPink-400 dark:border-plum-400 bg-white dark:bg-plum-900/70' : 'border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-900/50'}`
+      className: "p-3.5 rounded-2xl border transition-colors ".concat(isLoaded ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20' : v.recommended ? 'border-pastelPink-400 dark:border-plum-400 bg-white dark:bg-plum-900/70' : 'border-pastelPink-200 dark:border-plum-700 bg-white dark:bg-plum-900/50')
     }, React.createElement("div", {
       className: "flex items-start justify-between gap-2"
     }, React.createElement("div", {
@@ -4006,16 +4625,20 @@ const TinyTtsModal = ({
     }, React.createElement("button", {
       type: "button",
       disabled: !!downloadingId || isLoaded,
-      onClick: () => onDownloadVoice(v),
-      className: `flex-1 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 btn-press ${isLoaded ? 'bg-emerald-600 text-white cursor-default' : downloadingId ? 'bg-cream-200 dark:bg-plum-800 text-slate-500 cursor-not-allowed' : 'bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white'}`
+      onClick: function onClick() {
+        return onDownloadVoice(v);
+      },
+      className: "flex-1 min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 btn-press ".concat(isLoaded ? 'bg-emerald-600 text-white cursor-default' : downloadingId ? 'bg-cream-200 dark:bg-plum-800 text-slate-500 cursor-not-allowed' : 'bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white')
     }, React.createElement(Icon, {
       name: isLoaded ? 'check' : 'download',
       className: "w-4 h-4"
-    }), React.createElement("span", null, isLoaded ? 'Active Offline Voice' : isBusy ? 'Preparing...' : isCached ? 'Load & Activate' : `Download (${v.sizeMB} MB)`)), isCached && React.createElement("button", {
+    }), React.createElement("span", null, isLoaded ? 'Active Offline Voice' : isBusy ? 'Preparing...' : isCached ? 'Load & Activate' : "Download (".concat(v.sizeMB, " MB)"))), isCached && React.createElement("button", {
       type: "button",
       disabled: !!downloadingId,
-      onClick: () => onDeleteVoice(v.id),
-      "aria-label": `Delete cached ${v.name}`,
+      onClick: function onClick() {
+        return onDeleteVoice(v.id);
+      },
+      "aria-label": "Delete cached ".concat(v.name),
       className: "touch-target rounded-xl border border-pastelPink-300 dark:border-plum-700 text-red-600 dark:text-red-300 flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-950/40 btn-press"
     }, React.createElement(Icon, {
       name: "trash",
@@ -4023,222 +4646,582 @@ const TinyTtsModal = ({
     }))));
   }))));
 };
-const App = () => {
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
-  const [mode, setMode] = useState(() => localStorage.getItem('mode') || detectDefaultEngineMode());
-  const [currentMod, setCurrentMod] = useState(() => localStorage.getItem('currentMod') || 'friendly');
-  const [currentGenderMode, setCurrentGenderMode] = useState(() => localStorage.getItem('genderMode') || 'girlfriend');
-  const [messages, setMessages] = useState(() => {
-    try {
-      const saved = localStorage.getItem('localChatHistory');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+var App = function App() {
+  var _useState45 = useState(function () {
+      return localStorage.getItem('theme') || 'light';
+    }),
+    _useState46 = _slicedToArray(_useState45, 2),
+    theme = _useState46[0],
+    setTheme = _useState46[1];
+  var _useState47 = useState(function () {
+      return localStorage.getItem('mode') || detectDefaultEngineMode();
+    }),
+    _useState48 = _slicedToArray(_useState47, 2),
+    mode = _useState48[0],
+    setMode = _useState48[1];
+  var _useState49 = useState(function () {
+      return localStorage.getItem('currentMod') || 'friendly';
+    }),
+    _useState50 = _slicedToArray(_useState49, 2),
+    currentMod = _useState50[0],
+    setCurrentMod = _useState50[1];
+  var _useState51 = useState(function () {
+      return localStorage.getItem('genderMode') || 'girlfriend';
+    }),
+    _useState52 = _slicedToArray(_useState51, 2),
+    currentGenderMode = _useState52[0],
+    setCurrentGenderMode = _useState52[1];
+  var _useState53 = useState(function () {
+      try {
+        var saved = localStorage.getItem('localChatHistory');
+        if (saved) {
+          var parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }),
+    _useState54 = _slicedToArray(_useState53, 2),
+    messages = _useState54[0],
+    setMessages = _useState54[1];
+  var _useState55 = useState(''),
+    _useState56 = _slicedToArray(_useState55, 2),
+    inputValue = _useState56[0],
+    setInputValue = _useState56[1];
+  var _useState57 = useState(false),
+    _useState58 = _slicedToArray(_useState57, 2),
+    isTyping = _useState58[0],
+    setIsTyping = _useState58[1];
+  var _useState59 = useState(false),
+    _useState60 = _slicedToArray(_useState59, 2),
+    sidebarOpen = _useState60[0],
+    setSidebarOpen = _useState60[1];
+  var _useState61 = useState('Ready'),
+    _useState62 = _slicedToArray(_useState61, 2),
+    lastActiveModeLabel = _useState62[0],
+    setLastActiveModeLabel = _useState62[1];
+  var _useState63 = useState(false),
+    _useState64 = _slicedToArray(_useState63, 2),
+    showScrollBottom = _useState64[0],
+    setShowScrollBottom = _useState64[1];
+  var _useState65 = useState(''),
+    _useState66 = _slicedToArray(_useState65, 2),
+    toastMsg = _useState66[0],
+    setToastMsg = _useState66[1];
+  var _useState67 = useState(false),
+    _useState68 = _slicedToArray(_useState67, 2),
+    showSettingsModal = _useState68[0],
+    setShowSettingsModal = _useState68[1];
+  var _useState69 = useState(false),
+    _useState70 = _slicedToArray(_useState69, 2),
+    showEditProfile = _useState70[0],
+    setShowEditProfile = _useState70[1];
+  var _useState71 = useState(false),
+    _useState72 = _slicedToArray(_useState71, 2),
+    showGiftModal = _useState72[0],
+    setShowGiftModal = _useState72[1];
+  var _useState73 = useState(false),
+    _useState74 = _slicedToArray(_useState73, 2),
+    showFerModal = _useState74[0],
+    setShowFerModal = _useState74[1];
+  var _useState75 = useState(false),
+    _useState76 = _slicedToArray(_useState75, 2),
+    showTinyAiModal = _useState76[0],
+    setShowTinyAiModal = _useState76[1];
+  var _useState77 = useState(false),
+    _useState78 = _slicedToArray(_useState77, 2),
+    showTinyTtsModal = _useState78[0],
+    setShowTinyTtsModal = _useState78[1];
+  var _useState79 = useState(null),
+    _useState80 = _slicedToArray(_useState79, 2),
+    activeLightboxImage = _useState80[0],
+    setActiveLightboxImage = _useState80[1];
+  var _useState81 = useState(false),
+    _useState82 = _slicedToArray(_useState81, 2),
+    showEmojiPicker = _useState82[0],
+    setShowEmojiPicker = _useState82[1];
+  var _useState83 = useState(function () {
+      return window.LocalTinyAI ? window.LocalTinyAI.getStatus() : {
+        loaded: false,
+        url: '',
+        name: '',
+        savedUrl: ''
+      };
+    }),
+    _useState84 = _slicedToArray(_useState83, 2),
+    tinyAiStatus = _useState84[0],
+    setTinyAiStatus = _useState84[1];
+  var _useState85 = useState([]),
+    _useState86 = _slicedToArray(_useState85, 2),
+    cachedTinyModels = _useState86[0],
+    setCachedTinyModels = _useState86[1];
+  var _useState87 = useState(null),
+    _useState88 = _slicedToArray(_useState87, 2),
+    tinyDownloadProgress = _useState88[0],
+    setTinyDownloadProgress = _useState88[1];
+  var _useState89 = useState(''),
+    _useState90 = _slicedToArray(_useState89, 2),
+    tinyDownloadingId = _useState90[0],
+    setTinyDownloadingId = _useState90[1];
+  var _useState91 = useState(''),
+    _useState92 = _slicedToArray(_useState91, 2),
+    tinyError = _useState92[0],
+    setTinyError = _useState92[1];
+  var _useState93 = useState(function () {
+      return window.LocalTinyTTS ? window.LocalTinyTTS.getStatus() : {
+        loaded: false,
+        voiceId: '',
+        name: '',
+        savedId: ''
+      };
+    }),
+    _useState94 = _slicedToArray(_useState93, 2),
+    tinyTtsStatus = _useState94[0],
+    setTinyTtsStatus = _useState94[1];
+  var _useState95 = useState([]),
+    _useState96 = _slicedToArray(_useState95, 2),
+    cachedTtsVoices = _useState96[0],
+    setCachedTtsVoices = _useState96[1];
+  var _useState97 = useState(null),
+    _useState98 = _slicedToArray(_useState97, 2),
+    ttsDownloadProgress = _useState98[0],
+    setTtsDownloadProgress = _useState98[1];
+  var _useState99 = useState(''),
+    _useState100 = _slicedToArray(_useState99, 2),
+    ttsDownloadingId = _useState100[0],
+    setTtsDownloadingId = _useState100[1];
+  var _useState101 = useState(''),
+    _useState102 = _slicedToArray(_useState101, 2),
+    ttsError = _useState102[0],
+    setTtsError = _useState102[1];
+  var _useState103 = useState(function () {
+      return localStorage.getItem('backendUrl') || window.location.origin;
+    }),
+    _useState104 = _slicedToArray(_useState103, 2),
+    backendUrl = _useState104[0],
+    setBackendUrl = _useState104[1];
+  var _useState105 = useState(function () {
+      return localStorage.getItem('appAuthToken') || '';
+    }),
+    _useState106 = _slicedToArray(_useState105, 2),
+    authToken = _useState106[0],
+    setAuthToken = _useState106[1];
+  var _useState107 = useState(function () {
+      return localStorage.getItem('apiProvider') || 'pollinations';
+    }),
+    _useState108 = _slicedToArray(_useState107, 2),
+    apiProvider = _useState108[0],
+    setApiProvider = _useState108[1];
+  var _useState109 = useState(function () {
+      return localStorage.getItem('thinkingMode') === 'true';
+    }),
+    _useState110 = _slicedToArray(_useState109, 2),
+    thinkingMode = _useState110[0],
+    setThinkingMode = _useState110[1];
+  var _useState111 = useState(function () {
+      return localStorage.getItem('pollinationsModel') || 'openai-fast';
+    }),
+    _useState112 = _slicedToArray(_useState111, 2),
+    pollinationsModel = _useState112[0],
+    setPollinationsModel = _useState112[1];
+  var _useState113 = useState(function () {
+      return localStorage.getItem('groqKey') || '';
+    }),
+    _useState114 = _slicedToArray(_useState113, 2),
+    groqKey = _useState114[0],
+    setGroqKey = _useState114[1];
+  var _useState115 = useState(function () {
+      return localStorage.getItem('groqModel') || 'qwen/qwen3.8-27b';
+    }),
+    _useState116 = _slicedToArray(_useState115, 2),
+    groqModel = _useState116[0],
+    setGroqModel = _useState116[1];
+  var _useState117 = useState(function () {
+      return localStorage.getItem('openrouterKey') || '';
+    }),
+    _useState118 = _slicedToArray(_useState117, 2),
+    openrouterKey = _useState118[0],
+    setOpenrouterKey = _useState118[1];
+  var _useState119 = useState(function () {
+      return localStorage.getItem('openrouterModel') || 'google/gemma-4-31b-it:free';
+    }),
+    _useState120 = _slicedToArray(_useState119, 2),
+    openrouterModel = _useState120[0],
+    setOpenrouterModel = _useState120[1];
+  var _useState121 = useState(function () {
+      return localStorage.getItem('opencodeZenKey') || '';
+    }),
+    _useState122 = _slicedToArray(_useState121, 2),
+    opencodeZenKey = _useState122[0],
+    setOpencodeZenKey = _useState122[1];
+  var _useState123 = useState(function () {
+      return localStorage.getItem('opencodeZenModel') || 'deepseek-v4.1-flash-free';
+    }),
+    _useState124 = _slicedToArray(_useState123, 2),
+    opencodeZenModel = _useState124[0],
+    setOpencodeZenModel = _useState124[1];
+  var _useState125 = useState(null),
+    _useState126 = _slicedToArray(_useState125, 2),
+    backendProvidersInfo = _useState126[0],
+    setBackendProvidersInfo = _useState126[1];
+  var _useState127 = useState(null),
+    _useState128 = _slicedToArray(_useState127, 2),
+    apiTestStatus = _useState128[0],
+    setApiTestStatus = _useState128[1];
+  var _useState129 = useState(backendUrl),
+    _useState130 = _slicedToArray(_useState129, 2),
+    tempBackendUrl = _useState130[0],
+    setTempBackendUrl = _useState130[1];
+  var _useState131 = useState(authToken),
+    _useState132 = _slicedToArray(_useState131, 2),
+    tempAuthToken = _useState132[0],
+    setTempAuthToken = _useState132[1];
+  var _useState133 = useState(apiProvider),
+    _useState134 = _slicedToArray(_useState133, 2),
+    tempApiProvider = _useState134[0],
+    setTempApiProvider = _useState134[1];
+  var _useState135 = useState(thinkingMode),
+    _useState136 = _slicedToArray(_useState135, 2),
+    tempThinkingMode = _useState136[0],
+    setTempThinkingMode = _useState136[1];
+  var _useState137 = useState(pollinationsModel),
+    _useState138 = _slicedToArray(_useState137, 2),
+    tempPollinationsModel = _useState138[0],
+    setTempPollinationsModel = _useState138[1];
+  var _useState139 = useState(groqKey),
+    _useState140 = _slicedToArray(_useState139, 2),
+    tempGroqKey = _useState140[0],
+    setTempGroqKey = _useState140[1];
+  var _useState141 = useState(groqModel),
+    _useState142 = _slicedToArray(_useState141, 2),
+    tempGroqModel = _useState142[0],
+    setTempGroqModel = _useState142[1];
+  var _useState143 = useState(openrouterKey),
+    _useState144 = _slicedToArray(_useState143, 2),
+    tempOpenrouterKey = _useState144[0],
+    setTempOpenrouterKey = _useState144[1];
+  var _useState145 = useState(openrouterModel),
+    _useState146 = _slicedToArray(_useState145, 2),
+    tempOpenrouterModel = _useState146[0],
+    setTempOpenrouterModel = _useState146[1];
+  var _useState147 = useState(opencodeZenKey),
+    _useState148 = _slicedToArray(_useState147, 2),
+    tempOpencodeZenKey = _useState148[0],
+    setTempOpencodeZenKey = _useState148[1];
+  var _useState149 = useState(opencodeZenModel),
+    _useState150 = _slicedToArray(_useState149, 2),
+    tempOpencodeZenModel = _useState150[0],
+    setTempOpencodeZenModel = _useState150[1];
+  var _useState151 = useState(mode),
+    _useState152 = _slicedToArray(_useState151, 2),
+    tempMode = _useState152[0],
+    setTempMode = _useState152[1];
+  var _useState153 = useState(theme),
+    _useState154 = _slicedToArray(_useState153, 2),
+    tempTheme = _useState154[0],
+    setTempTheme = _useState154[1];
+  var _useState155 = useState(function () {
+      try {
+        var saved = localStorage.getItem('userMemories');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return ['Masala chai', 'Late-night drives'];
+    }),
+    _useState156 = _slicedToArray(_useState155, 2),
+    memories = _useState156[0],
+    setMemories = _useState156[1];
+  var _useState157 = useState(function () {
+      return localStorage.getItem('responseStyle') || 'cozy';
+    }),
+    _useState158 = _slicedToArray(_useState157, 2),
+    responseStyle = _useState158[0],
+    setResponseStyle = _useState158[1];
+  var _useState159 = useState(function () {
+      return localStorage.getItem('ttsEnabled') === 'true';
+    }),
+    _useState160 = _slicedToArray(_useState159, 2),
+    ttsEnabled = _useState160[0],
+    setTtsEnabled = _useState160[1];
+  var _useState161 = useState(function () {
+      return localStorage.getItem('userName') || '';
+    }),
+    _useState162 = _slicedToArray(_useState161, 2),
+    userName = _useState162[0],
+    setUserName = _useState162[1];
+  var _useState163 = useState(function () {
+      return localStorage.getItem('userBio') || '';
+    }),
+    _useState164 = _slicedToArray(_useState163, 2),
+    userBio = _useState164[0],
+    setUserBio = _useState164[1];
+  var _useState165 = useState(function () {
+      return localStorage.getItem('companionName') || 'Sofia';
+    }),
+    _useState166 = _slicedToArray(_useState165, 2),
+    companionName = _useState166[0],
+    setCompanionName = _useState166[1];
+  var _useState167 = useState(function () {
+      return localStorage.getItem('companionBio') || '22 · Design student, masala chai & late-night banter ✨';
+    }),
+    _useState168 = _slicedToArray(_useState167, 2),
+    companionBio = _useState168[0],
+    setCompanionBio = _useState168[1];
+  var _useState169 = useState(function () {
+      return localStorage.getItem('companionGreeting') || '';
+    }),
+    _useState170 = _slicedToArray(_useState169, 2),
+    companionGreeting = _useState170[0],
+    setCompanionGreeting = _useState170[1];
+  var _useState171 = useState(function () {
+      return localStorage.getItem('companionAvatar') || 'sofia_avatar.jpg';
+    }),
+    _useState172 = _slicedToArray(_useState171, 2),
+    companionAvatar = _useState172[0],
+    setCompanionAvatar = _useState172[1];
+  var _useState173 = useState(userName),
+    _useState174 = _slicedToArray(_useState173, 2),
+    tempUserName = _useState174[0],
+    setTempUserName = _useState174[1];
+  var _useState175 = useState(userBio),
+    _useState176 = _slicedToArray(_useState175, 2),
+    tempUserBio = _useState176[0],
+    setTempUserBio = _useState176[1];
+  var _useState177 = useState(companionName),
+    _useState178 = _slicedToArray(_useState177, 2),
+    tempCompanionName = _useState178[0],
+    setTempCompanionName = _useState178[1];
+  var _useState179 = useState(companionBio),
+    _useState180 = _slicedToArray(_useState179, 2),
+    tempCompanionBio = _useState180[0],
+    setTempCompanionBio = _useState180[1];
+  var _useState181 = useState(companionAvatar),
+    _useState182 = _slicedToArray(_useState181, 2),
+    tempCompanionAvatar = _useState182[0],
+    setTempCompanionAvatar = _useState182[1];
+  var _useState183 = useState(0),
+    _useState184 = _slicedToArray(_useState183, 2),
+    moodVal = _useState184[0],
+    setMoodVal = _useState184[1];
+  var _useState185 = useState(null),
+    _useState186 = _slicedToArray(_useState185, 2),
+    ferResult = _useState186[0],
+    setFerResult = _useState186[1];
+  var _useState187 = useState(false),
+    _useState188 = _slicedToArray(_useState187, 2),
+    ferBusy = _useState188[0],
+    setFerBusy = _useState188[1];
+  var _useState189 = useState(''),
+    _useState190 = _slicedToArray(_useState189, 2),
+    ferError = _useState190[0],
+    setFerError = _useState190[1];
+  var _useState191 = useState(''),
+    _useState192 = _slicedToArray(_useState191, 2),
+    ferPreviewUrl = _useState192[0],
+    setFerPreviewUrl = _useState192[1];
+  var _useState193 = useState(false),
+    _useState194 = _slicedToArray(_useState193, 2),
+    cameraActive = _useState194[0],
+    setCameraActive = _useState194[1];
+  var _useState195 = useState('user'),
+    _useState196 = _slicedToArray(_useState195, 2),
+    cameraFacing = _useState196[0],
+    setCameraFacing = _useState196[1];
+  var _useState197 = useState(false),
+    _useState198 = _slicedToArray(_useState197, 2),
+    liveScanActive = _useState198[0],
+    setLiveScanActive = _useState198[1];
+  var ferEmaRef = useRef(null);
+  var _useState199 = useState(''),
+    _useState200 = _slicedToArray(_useState199, 2),
+    giftNote = _useState200[0],
+    setGiftNote = _useState200[1];
+  var _useState201 = useState(function () {
+      try {
+        var saved = localStorage.getItem('localState');
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return {
+        affection: 0,
+        level: 1,
+        xp: 0,
+        streak: 1,
+        messagesCount: 0,
+        achievements: []
+      };
+    }),
+    _useState202 = _slicedToArray(_useState201, 2),
+    localState = _useState202[0],
+    setLocalState = _useState202[1];
+  var chatContainerRef = useRef(null);
+  var textareaRef = useRef(null);
+  var videoRef = useRef(null);
+  var streamRef = useRef(null);
+  var typingIntervals = useRef({});
+  var seenAchievementsRef = useRef(new Set(localState.achievements || []));
+  var toastTimerRef = useRef(null);
+  var camSeqRef = useRef(0);
+  var isSendingRef = useRef(false);
+  var ferModalOpenRef = useRef(false);
+  ferModalOpenRef.current = showFerModal;
+  var getAuthHeaders = useCallback(function () {
+    var extra = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
+    var tokenOverride = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : null;
+    var tok = (tokenOverride !== null ? tokenOverride : authToken || '').trim();
+    var h = _objectSpread({}, extra);
+    if (tok) h.Authorization = "Bearer ".concat(tok);
+    return h;
+  }, [authToken]);
+  useEffect(function () {
+    return function () {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(function (t) {
+          try {
+            t.stop();
+          } catch (e) {}
+        });
+        streamRef.current = null;
       }
-    } catch (e) {}
-    return [];
-  });
-  const [inputValue, setInputValue] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [lastActiveModeLabel, setLastActiveModeLabel] = useState('Ready');
-  const [showScrollBottom, setShowScrollBottom] = useState(false);
-  const [toastMsg, setToastMsg] = useState('');
-  const [showSettingsModal, setShowSettingsModal] = useState(false);
-  const [showEditProfile, setShowEditProfile] = useState(false);
-  const [showGiftModal, setShowGiftModal] = useState(false);
-  const [showFerModal, setShowFerModal] = useState(false);
-  const [showTinyAiModal, setShowTinyAiModal] = useState(false);
-  const [showTinyTtsModal, setShowTinyTtsModal] = useState(false);
-  const [activeLightboxImage, setActiveLightboxImage] = useState(null);
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const [tinyAiStatus, setTinyAiStatus] = useState(() => window.LocalTinyAI ? window.LocalTinyAI.getStatus() : {
-    loaded: false,
-    url: '',
-    name: '',
-    savedUrl: ''
-  });
-  const [cachedTinyModels, setCachedTinyModels] = useState([]);
-  const [tinyDownloadProgress, setTinyDownloadProgress] = useState(null);
-  const [tinyDownloadingId, setTinyDownloadingId] = useState('');
-  const [tinyError, setTinyError] = useState('');
-  const [tinyTtsStatus, setTinyTtsStatus] = useState(() => window.LocalTinyTTS ? window.LocalTinyTTS.getStatus() : {
-    loaded: false,
-    voiceId: '',
-    name: '',
-    savedId: ''
-  });
-  const [cachedTtsVoices, setCachedTtsVoices] = useState([]);
-  const [ttsDownloadProgress, setTtsDownloadProgress] = useState(null);
-  const [ttsDownloadingId, setTtsDownloadingId] = useState('');
-  const [ttsError, setTtsError] = useState('');
-  const [backendUrl, setBackendUrl] = useState(() => localStorage.getItem('backendUrl') || window.location.origin);
-  const [apiProvider, setApiProvider] = useState(() => localStorage.getItem('apiProvider') || 'pollinations');
-  const [thinkingMode, setThinkingMode] = useState(() => localStorage.getItem('thinkingMode') === 'true');
-  const [pollinationsModel, setPollinationsModel] = useState(() => localStorage.getItem('pollinationsModel') || 'openai-fast');
-  const [groqKey, setGroqKey] = useState(() => localStorage.getItem('groqKey') || '');
-  const [groqModel, setGroqModel] = useState(() => localStorage.getItem('groqModel') || 'qwen/qwen3.8-27b');
-  const [openrouterKey, setOpenrouterKey] = useState(() => localStorage.getItem('openrouterKey') || '');
-  const [openrouterModel, setOpenrouterModel] = useState(() => localStorage.getItem('openrouterModel') || 'google/gemma-4-31b-it:free');
-  const [opencodeZenKey, setOpencodeZenKey] = useState(() => localStorage.getItem('opencodeZenKey') || '');
-  const [opencodeZenModel, setOpencodeZenModel] = useState(() => localStorage.getItem('opencodeZenModel') || 'deepseek-v4.1-flash-free');
-  const [backendProvidersInfo, setBackendProvidersInfo] = useState(null);
-  const [apiTestStatus, setApiTestStatus] = useState(null);
-  const [tempBackendUrl, setTempBackendUrl] = useState(backendUrl);
-  const [tempApiProvider, setTempApiProvider] = useState(apiProvider);
-  const [tempThinkingMode, setTempThinkingMode] = useState(thinkingMode);
-  const [tempPollinationsModel, setTempPollinationsModel] = useState(pollinationsModel);
-  const [tempGroqKey, setTempGroqKey] = useState(groqKey);
-  const [tempGroqModel, setTempGroqModel] = useState(groqModel);
-  const [tempOpenrouterKey, setTempOpenrouterKey] = useState(openrouterKey);
-  const [tempOpenrouterModel, setTempOpenrouterModel] = useState(openrouterModel);
-  const [tempOpencodeZenKey, setTempOpencodeZenKey] = useState(opencodeZenKey);
-  const [tempOpencodeZenModel, setTempOpencodeZenModel] = useState(opencodeZenModel);
-  const [tempMode, setTempMode] = useState(mode);
-  const [tempTheme, setTempTheme] = useState(theme);
-  const [memories, setMemories] = useState(() => {
-    try {
-      const saved = localStorage.getItem('userMemories');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {}
-    return ['Masala chai', 'Late-night drives'];
-  });
-  const [responseStyle, setResponseStyle] = useState(() => localStorage.getItem('responseStyle') || 'cozy');
-  const [ttsEnabled, setTtsEnabled] = useState(() => localStorage.getItem('ttsEnabled') === 'true');
-  const [userName, setUserName] = useState(() => localStorage.getItem('userName') || '');
-  const [userBio, setUserBio] = useState(() => localStorage.getItem('userBio') || '');
-  const [companionName, setCompanionName] = useState(() => localStorage.getItem('companionName') || 'Sofia');
-  const [companionBio, setCompanionBio] = useState(() => localStorage.getItem('companionBio') || '22 · Design student, masala chai & late-night banter ✨');
-  const [companionGreeting, setCompanionGreeting] = useState(() => localStorage.getItem('companionGreeting') || '');
-  const [companionAvatar, setCompanionAvatar] = useState(() => localStorage.getItem('companionAvatar') || 'sofia_avatar.jpg');
-  const [tempUserName, setTempUserName] = useState(userName);
-  const [tempUserBio, setTempUserBio] = useState(userBio);
-  const [tempCompanionName, setTempCompanionName] = useState(companionName);
-  const [tempCompanionBio, setTempCompanionBio] = useState(companionBio);
-  const [tempCompanionAvatar, setTempCompanionAvatar] = useState(companionAvatar);
-  const [moodVal, setMoodVal] = useState(0);
-  const [ferResult, setFerResult] = useState(null);
-  const [ferBusy, setFerBusy] = useState(false);
-  const [ferError, setFerError] = useState('');
-  const [ferPreviewUrl, setFerPreviewUrl] = useState('');
-  const [cameraActive, setCameraActive] = useState(false);
-  const [cameraFacing, setCameraFacing] = useState('user');
-  const [liveScanActive, setLiveScanActive] = useState(false);
-  const ferEmaRef = useRef(null);
-  const [giftNote, setGiftNote] = useState('');
-  const [localState, setLocalState] = useState(() => {
-    try {
-      const saved = localStorage.getItem('localState');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {}
-    return {
-      affection: 0,
-      level: 1,
-      xp: 0,
-      streak: 1,
-      messagesCount: 0,
-      achievements: []
-    };
-  });
-  const chatContainerRef = useRef(null);
-  const textareaRef = useRef(null);
-  const videoRef = useRef(null);
-  const streamRef = useRef(null);
-  const typingIntervals = useRef({});
-  const seenAchievementsRef = useRef(new Set(localState.achievements || []));
-  const toastTimerRef = useRef(null);
-  const voiceTimersRef = useRef([]);
-  useEffect(() => {
-    return () => {
-      voiceTimersRef.current.forEach(id => clearTimeout(id));
-      voiceTimersRef.current = [];
     };
   }, []);
-  const showToast = useCallback(msg => {
+  var showToast = useCallback(function (msg) {
     setToastMsg(msg);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToastMsg(''), 3800);
+    toastTimerRef.current = setTimeout(function () {
+      return setToastMsg('');
+    }, 3800);
   }, []);
-  useEffect(() => {
+  useEffect(function () {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     localStorage.setItem('theme', theme);
   }, [theme]);
-  useEffect(() => {
+  useEffect(function () {
     localStorage.setItem('localState', JSON.stringify(localState));
-    const current = localState.achievements || [];
-    const newlyUnlocked = current.filter(k => !seenAchievementsRef.current.has(k));
+    var current = localState.achievements || [];
+    var newlyUnlocked = current.filter(function (k) {
+      return !seenAchievementsRef.current.has(k);
+    });
     if (newlyUnlocked.length > 0) {
-      newlyUnlocked.forEach(k => seenAchievementsRef.current.add(k));
-      const meta = ACHIEVEMENT_META[newlyUnlocked[0]];
-      showToast(`Milestone unlocked: ${meta ? meta.title : newlyUnlocked[0]}`);
+      newlyUnlocked.forEach(function (k) {
+        return seenAchievementsRef.current.add(k);
+      });
+      var meta = ACHIEVEMENT_META[newlyUnlocked[0]];
+      showToast("Milestone unlocked: ".concat(meta ? meta.title : newlyUnlocked[0]));
     }
   }, [localState, showToast]);
-  useEffect(() => {
+  useEffect(function () {
     localStorage.setItem('userMemories', JSON.stringify(memories));
   }, [memories]);
-  useEffect(() => {
+  useEffect(function () {
     localStorage.setItem('currentMod', currentMod);
   }, [currentMod]);
-  useEffect(() => {
+  useEffect(function () {
     localStorage.setItem('genderMode', currentGenderMode);
   }, [currentGenderMode]);
-  useEffect(() => {
+  useEffect(function () {
     localStorage.setItem('responseStyle', responseStyle);
     localStorage.setItem('ttsEnabled', ttsEnabled ? 'true' : 'false');
   }, [responseStyle, ttsEnabled]);
-  useEffect(() => {
+  useEffect(function () {
+    var slice = messages.slice(-80);
     try {
-      localStorage.setItem('localChatHistory', JSON.stringify(messages.slice(-80)));
-    } catch (e) {}
+      localStorage.setItem('localChatHistory', JSON.stringify(slice));
+    } catch (e) {
+      try {
+        var textOnly = slice.map(function (m) {
+          return m.mediaUrl ? _objectSpread(_objectSpread({}, m), {}, {
+            mediaUrl: null
+          }) : m;
+        });
+        localStorage.setItem('localChatHistory', JSON.stringify(textOnly));
+      } catch (inner) {}
+    }
   }, [messages]);
-  const refreshTinyCache = useCallback(async () => {
-    if (!window.LocalTinyAI) return;
-    const list = await window.LocalTinyAI.listCachedModels();
-    setCachedTinyModels(list);
-    setTinyAiStatus(window.LocalTinyAI.getStatus());
-  }, []);
-  const refreshTinyTtsCache = useCallback(async () => {
-    if (!window.LocalTinyTTS) return;
-    const list = await window.LocalTinyTTS.listCachedVoices();
-    setCachedTtsVoices(list);
-    setTinyTtsStatus(window.LocalTinyTTS.getStatus());
-  }, []);
-  useEffect(() => {
+  var refreshTinyCache = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee6() {
+    var list;
+    return _regeneratorRuntime().wrap(function _callee6$(_context6) {
+      while (1) switch (_context6.prev = _context6.next) {
+        case 0:
+          if (window.LocalTinyAI) {
+            _context6.next = 2;
+            break;
+          }
+          return _context6.abrupt("return");
+        case 2:
+          _context6.next = 4;
+          return window.LocalTinyAI.listCachedModels();
+        case 4:
+          list = _context6.sent;
+          setCachedTinyModels(list);
+          setTinyAiStatus(window.LocalTinyAI.getStatus());
+        case 7:
+        case "end":
+          return _context6.stop();
+      }
+    }, _callee6);
+  })), []);
+  var refreshTinyTtsCache = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee7() {
+    var list;
+    return _regeneratorRuntime().wrap(function _callee7$(_context7) {
+      while (1) switch (_context7.prev = _context7.next) {
+        case 0:
+          if (window.LocalTinyTTS) {
+            _context7.next = 2;
+            break;
+          }
+          return _context7.abrupt("return");
+        case 2:
+          _context7.next = 4;
+          return window.LocalTinyTTS.listCachedVoices();
+        case 4:
+          list = _context7.sent;
+          setCachedTtsVoices(list);
+          setTinyTtsStatus(window.LocalTinyTTS.getStatus());
+        case 7:
+        case "end":
+          return _context7.stop();
+      }
+    }, _callee7);
+  })), []);
+  useEffect(function () {
     syncDynamicAppIdentity(companionName, companionAvatar);
   }, [companionName, companionAvatar]);
-  useEffect(() => {
+  useEffect(function () {
     if (window.FEREngine) {
-      window.FEREngine.loadWeights('models/fer_weights.json').catch(() => {});
+      window.FEREngine.loadWeights('models/fer_weights.json').catch(function () {});
     }
     refreshTinyCache();
     refreshTinyTtsCache();
     if (window.LocalTinyTTS) {
-      window.LocalTinyTTS.ensureLoadedSavedVoice().then(ok => {
+      window.LocalTinyTTS.ensureLoadedSavedVoice().then(function (ok) {
         if (ok) refreshTinyTtsCache();
-      }).catch(() => {});
+      }).catch(function () {});
     }
     if (mode === 'tiny_local' && window.LocalTinyAI) {
-      window.LocalTinyAI.ensureLoadedSavedModel().then(ok => {
+      window.LocalTinyAI.ensureLoadedSavedModel().then(function (ok) {
         if (ok) refreshTinyCache();
-      }).catch(() => {});
+      }).catch(function () {});
     }
-    return () => Object.values(typingIntervals.current).forEach(clearInterval);
+    return function () {
+      return Object.values(typingIntervals.current).forEach(clearInterval);
+    };
   }, []);
-  useEffect(() => {
+  useEffect(function () {
     if (showTinyAiModal) {
       setTinyError('');
       refreshTinyCache();
     }
   }, [showTinyAiModal, refreshTinyCache]);
-  useEffect(() => {
+  useEffect(function () {
     if (showTinyTtsModal) {
       setTtsError('');
       refreshTinyTtsCache();
     }
   }, [showTinyTtsModal, refreshTinyTtsCache]);
-  useEffect(() => {
+  useEffect(function () {
     if (showSettingsModal) {
       setTempBackendUrl(backendUrl);
+      setTempAuthToken(authToken);
       setTempApiProvider(apiProvider);
       setTempThinkingMode(thinkingMode);
       setTempPollinationsModel(pollinationsModel);
@@ -4253,7 +5236,7 @@ const App = () => {
       setApiTestStatus(null);
     }
   }, [showSettingsModal]);
-  useEffect(() => {
+  useEffect(function () {
     if (showEditProfile) {
       setTempUserName(userName);
       setTempUserBio(userBio);
@@ -4262,82 +5245,203 @@ const App = () => {
       setTempCompanionAvatar(companionAvatar);
     }
   }, [showEditProfile]);
-  const fetchBackendState = useCallback(async url => {
-    try {
-      const res = await fetch(`${url}/state`);
-      if (res.ok) {
-        const data = await res.json();
-        setLocalState({
-          affection: data.affection,
-          level: data.level,
-          xp: data.xp % 100,
-          streak: data.streak,
-          messagesCount: data.messages_count,
-          achievements: data.achievements || []
-        });
-        if (data.mod) setCurrentMod(resolveClientModKey(data.mod));
-        if (data.gender_mode === 'girlfriend' || data.gender_mode === 'boyfriend') {
-          setCurrentGenderMode(data.gender_mode);
+  var fetchBackendState = useCallback(function () {
+    var _ref33 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee8(url) {
+      var res, data;
+      return _regeneratorRuntime().wrap(function _callee8$(_context8) {
+        while (1) switch (_context8.prev = _context8.next) {
+          case 0:
+            _context8.prev = 0;
+            _context8.next = 3;
+            return fetch("".concat(url, "/state"), {
+              headers: getAuthHeaders()
+            });
+          case 3:
+            res = _context8.sent;
+            if (!res.ok) {
+              _context8.next = 11;
+              break;
+            }
+            _context8.next = 7;
+            return res.json();
+          case 7:
+            data = _context8.sent;
+            setLocalState({
+              affection: data.affection,
+              level: data.level,
+              xp: data.xp % 100,
+              streak: data.streak,
+              messagesCount: data.messages_count,
+              achievements: data.achievements || []
+            });
+            if (data.mod) setCurrentMod(resolveClientModKey(data.mod));
+            if (data.gender_mode === 'girlfriend' || data.gender_mode === 'boyfriend') {
+              setCurrentGenderMode(data.gender_mode);
+            }
+          case 11:
+            _context8.next = 15;
+            break;
+          case 13:
+            _context8.prev = 13;
+            _context8.t0 = _context8["catch"](0);
+          case 15:
+          case "end":
+            return _context8.stop();
         }
-      }
-    } catch (e) {}
-  }, []);
-  const fetchBackendProviders = useCallback(async url => {
-    try {
-      const res = await fetch(`${url}/providers`);
-      if (res.ok) {
-        const data = await res.json();
-        setBackendProvidersInfo(data);
-        if (data.active_provider && !localStorage.getItem('apiProviderUserSet')) {
-          setApiProvider(data.active_provider);
+      }, _callee8, null, [[0, 13]]);
+    }));
+    return function (_x5) {
+      return _ref33.apply(this, arguments);
+    };
+  }(), [getAuthHeaders]);
+  var fetchBackendProviders = useCallback(function () {
+    var _ref34 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee9(url) {
+      var res, data;
+      return _regeneratorRuntime().wrap(function _callee9$(_context9) {
+        while (1) switch (_context9.prev = _context9.next) {
+          case 0:
+            _context9.prev = 0;
+            _context9.next = 3;
+            return fetch("".concat(url, "/providers"), {
+              headers: getAuthHeaders()
+            });
+          case 3:
+            res = _context9.sent;
+            if (!res.ok) {
+              _context9.next = 11;
+              break;
+            }
+            _context9.next = 7;
+            return res.json();
+          case 7:
+            data = _context9.sent;
+            setBackendProvidersInfo(data);
+            if (data.active_provider && !localStorage.getItem('apiProviderUserSet')) {
+              setApiProvider(data.active_provider);
+            }
+            if (data.selected_models) {
+              if (data.selected_models.groq) setGroqModel(data.selected_models.groq);
+              if (data.selected_models.openrouter) setOpenrouterModel(data.selected_models.openrouter);
+              if (data.selected_models.opencode_zen) setOpencodeZenModel(data.selected_models.opencode_zen);
+              if (data.selected_models.pollinations) setPollinationsModel(data.selected_models.pollinations);
+            }
+          case 11:
+            _context9.next = 15;
+            break;
+          case 13:
+            _context9.prev = 13;
+            _context9.t0 = _context9["catch"](0);
+          case 15:
+          case "end":
+            return _context9.stop();
         }
-        if (data.selected_models) {
-          if (data.selected_models.groq) setGroqModel(data.selected_models.groq);
-          if (data.selected_models.openrouter) setOpenrouterModel(data.selected_models.openrouter);
-          if (data.selected_models.opencode_zen) setOpencodeZenModel(data.selected_models.opencode_zen);
-          if (data.selected_models.pollinations) setPollinationsModel(data.selected_models.pollinations);
+      }, _callee9, null, [[0, 13]]);
+    }));
+    return function (_x6) {
+      return _ref34.apply(this, arguments);
+    };
+  }(), [getAuthHeaders]);
+  var loadChatHistory = useCallback(function () {
+    var _ref35 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee10(url) {
+      var res, data;
+      return _regeneratorRuntime().wrap(function _callee10$(_context10) {
+        while (1) switch (_context10.prev = _context10.next) {
+          case 0:
+            _context10.prev = 0;
+            _context10.next = 3;
+            return fetch("".concat(url, "/history"), {
+              headers: getAuthHeaders()
+            });
+          case 3:
+            res = _context10.sent;
+            if (!res.ok) {
+              _context10.next = 11;
+              break;
+            }
+            _context10.next = 7;
+            return res.json();
+          case 7:
+            data = _context10.sent;
+            if (!(data.history && data.history.length > 0)) {
+              _context10.next = 11;
+              break;
+            }
+            setMessages(data.history.map(function (entry, i) {
+              return {
+                id: "hist-".concat(i, "-").concat(entry.timestamp || i),
+                role: entry.role === 'user' ? 'user' : 'ai',
+                text: entry.content,
+                type: 'text',
+                timestamp: new Date(entry.timestamp || Date.now())
+              };
+            }));
+            return _context10.abrupt("return", true);
+          case 11:
+            _context10.next = 15;
+            break;
+          case 13:
+            _context10.prev = 13;
+            _context10.t0 = _context10["catch"](0);
+          case 15:
+            return _context10.abrupt("return", false);
+          case 16:
+          case "end":
+            return _context10.stop();
         }
-      }
-    } catch (e) {}
-  }, []);
-  const loadChatHistory = useCallback(async url => {
-    try {
-      const res = await fetch(`${url}/history`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.history && data.history.length > 0) {
-          setMessages(data.history.map((entry, i) => ({
-            id: `hist-${i}-${entry.timestamp || i}`,
-            role: entry.role === 'user' ? 'user' : 'ai',
-            text: entry.content,
-            type: 'text',
-            timestamp: new Date(entry.timestamp || Date.now())
-          })));
-          return true;
+      }, _callee10, null, [[0, 13]]);
+    }));
+    return function (_x7) {
+      return _ref35.apply(this, arguments);
+    };
+  }(), [getAuthHeaders]);
+  var fetchProfile = useCallback(function () {
+    var _ref36 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee11(url) {
+      var res, data;
+      return _regeneratorRuntime().wrap(function _callee11$(_context11) {
+        while (1) switch (_context11.prev = _context11.next) {
+          case 0:
+            _context11.prev = 0;
+            _context11.next = 3;
+            return fetch("".concat(url, "/profile/me"), {
+              headers: getAuthHeaders()
+            });
+          case 3:
+            res = _context11.sent;
+            if (!res.ok) {
+              _context11.next = 10;
+              break;
+            }
+            _context11.next = 7;
+            return res.json();
+          case 7:
+            data = _context11.sent;
+            if (data.user) {
+              setUserName(data.user.user_name || '');
+              setUserBio(data.user.bio || '');
+            }
+            if (data.companion) {
+              if (data.companion.name) setCompanionName(data.companion.name);
+              if (data.companion.bio !== undefined) setCompanionBio(data.companion.bio);
+              if (data.companion.greeting !== undefined) setCompanionGreeting(data.companion.greeting);
+              if (data.companion.avatar) setCompanionAvatar(data.companion.avatar.replace(/^\//, ''));
+            }
+          case 10:
+            _context11.next = 14;
+            break;
+          case 12:
+            _context11.prev = 12;
+            _context11.t0 = _context11["catch"](0);
+          case 14:
+          case "end":
+            return _context11.stop();
         }
-      }
-    } catch (e) {}
-    return false;
-  }, []);
-  const fetchProfile = useCallback(async url => {
-    try {
-      const res = await fetch(`${url}/profile/me`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.user) {
-          if (data.user.user_name) setUserName(data.user.user_name);
-          if (data.user.bio) setUserBio(data.user.bio);
-        }
-        if (data.companion) {
-          if (data.companion.name) setCompanionName(data.companion.name);
-          if (data.companion.bio) setCompanionBio(data.companion.bio);
-          if (data.companion.greeting) setCompanionGreeting(data.companion.greeting);
-          if (data.companion.avatar) setCompanionAvatar(data.companion.avatar.replace(/^\//, ''));
-        }
-      }
-    } catch (e) {}
-  }, []);
-  useEffect(() => {
+      }, _callee11, null, [[0, 12]]);
+    }));
+    return function (_x8) {
+      return _ref36.apply(this, arguments);
+    };
+  }(), [getAuthHeaders]);
+  useEffect(function () {
     if (mode === 'backend') {
       fetchBackendState(backendUrl);
       fetchBackendProviders(backendUrl);
@@ -4345,10 +5449,10 @@ const App = () => {
       fetchProfile(backendUrl);
     }
   }, [mode, backendUrl, fetchBackendState, fetchBackendProviders, loadChatHistory, fetchProfile]);
-  useEffect(() => {
+  useEffect(function () {
     if (messages.length === 0) {
-      const hasCustomBfGreeting = companionGreeting && !/miss kar rahi thi|chill kar rahi/i.test(companionGreeting);
-      const welcome = currentGenderMode === 'girlfriend' ? companionGreeting || 'Heyy! Kahan gayab the aaj? Miss kar rahi thi tumhe 👀' : hasCustomBfGreeting ? companionGreeting : 'Heyy! Just finished coffee—kaisa chal raha hai din? ☕';
+      var hasCustomBfGreeting = companionGreeting && !/miss kar rahi thi|chill kar rahi/i.test(companionGreeting);
+      var welcome = currentGenderMode === 'girlfriend' ? companionGreeting || 'Heyy! Kahan gayab the aaj? Miss kar rahi thi tumhe 👀' : hasCustomBfGreeting ? companionGreeting : 'Heyy! Just finished coffee—kaisa chal raha hai din? ☕';
       setMessages([{
         id: 'welcome-msg',
         role: 'ai',
@@ -4358,48 +5462,55 @@ const App = () => {
       }]);
     }
   }, [currentGenderMode, messages.length, companionGreeting]);
-  const scrollToBottom = useCallback((smooth = true) => {
-    const el = chatContainerRef.current;
+  var scrollToBottom = useCallback(function () {
+    var smooth = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : true;
+    var el = chatContainerRef.current;
     if (!el) return;
     el.scrollTo({
       top: el.scrollHeight,
       behavior: smooth ? 'smooth' : 'auto'
     });
   }, []);
-  useEffect(() => {
+  useEffect(function () {
     if (!showScrollBottom) {
-      requestAnimationFrame(() => scrollToBottom(false));
+      requestAnimationFrame(function () {
+        return scrollToBottom(false);
+      });
     }
   }, [messages, isTyping, showScrollBottom, scrollToBottom]);
-  useEffect(() => {
+  useEffect(function () {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(128, textareaRef.current.scrollHeight)}px`;
+      textareaRef.current.style.height = "".concat(Math.min(128, textareaRef.current.scrollHeight), "px");
     }
   }, [inputValue]);
-  const speakText = useCallback((text, forceSpeak = false) => {
+  var speakText = useCallback(function (text) {
+    var forceSpeak = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
     if (!ttsEnabled && !forceSpeak) return;
-    const clean = (text || '').replace(/\[Thinking:[\s\S]*?\]\s*/g, '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/[*_`~#]/g, '').replace(/\(\+\d+\s*affection\)/gi, '').replace(/\s+/g, ' ').trim();
+    var clean = (text || '').replace(/\[Thinking:[\s\S]*?\]\s*/g, '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').replace(/(?:[\u2600-\u27BF]|\uD83C[\uDF00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDEFF])/g, '').replace(/[*_`~#]/g, '').replace(/\(\+\d+\s*affection\)/gi, '').replace(/\s+/g, ' ').trim();
     if (!clean) return;
-    const fallbackSysSpeak = () => {
+    var fallbackSysSpeak = function fallbackSysSpeak() {
+      var pitch = currentGenderMode === 'boyfriend' ? 0.94 : 1.12;
+      var lang = isHinglishTextClient(clean) ? 'hi-IN' : 'en-IN';
       try {
         if (window.SofiaAndroid && typeof window.SofiaAndroid.speakNative === 'function') {
-          if (window.SofiaAndroid.speakNative(clean)) return;
+          var started = window.SofiaAndroid.speakNative.length >= 3 ? window.SofiaAndroid.speakNative(clean, pitch, lang) : window.SofiaAndroid.speakNative(clean);
+          if (started) return;
         }
       } catch (e) {}
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = isHinglishTextClient(clean) ? 'hi-IN' : 'en-IN';
-        utter.pitch = currentGenderMode === 'boyfriend' ? 0.94 : 1.12;
+        var utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = lang;
+        utter.pitch = pitch;
         utter.rate = 1.02;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
     };
     if (window.LocalTinyTTS && window.LocalTinyTTS.isLoaded()) {
-      let fellBack = false;
-      const triggerOnce = () => {
+      var fellBack = false;
+      var triggerOnce = function triggerOnce() {
         if (!fellBack) {
           fellBack = true;
           fallbackSysSpeak();
@@ -4407,22 +5518,24 @@ const App = () => {
       };
       window.LocalTinyTTS.speak(clean, {
         onError: triggerOnce
-      }).then(ok => {
+      }).then(function (ok) {
         if (!ok) triggerOnce();
       });
       return;
     }
     fallbackSysSpeak();
   }, [ttsEnabled, currentGenderMode]);
-  const spokenTurnRef = useRef(false);
-  const simulateTypewriter = useCallback((text, msgId) => {
-    let idx = 0;
-    let typed = '';
+  var spokenTurnRef = useRef(false);
+  var simulateTypewriter = useCallback(function (text, msgId) {
+    var idx = 0;
+    var typed = '';
     if (typingIntervals.current[msgId]) clearInterval(typingIntervals.current[msgId]);
-    const step = text.length > 160 ? 3 : 2;
-    typingIntervals.current[msgId] = setInterval(() => {
-      setMessages(prev => {
-        if (!prev.some(m => m.id === msgId)) {
+    var step = text.length > 160 ? 3 : 2;
+    typingIntervals.current[msgId] = setInterval(function () {
+      setMessages(function (prev) {
+        if (!prev.some(function (m) {
+          return m.id === msgId;
+        })) {
           clearInterval(typingIntervals.current[msgId]);
           delete typingIntervals.current[msgId];
           return prev;
@@ -4430,10 +5543,11 @@ const App = () => {
         if (idx < text.length) {
           typed += text.slice(idx, idx + step);
           idx += step;
-          return prev.map(m => m.id === msgId ? {
-            ...m,
-            text: typed
-          } : m);
+          return prev.map(function (m) {
+            return m.id === msgId ? _objectSpread(_objectSpread({}, m), {}, {
+              text: typed
+            }) : m;
+          });
         }
         clearInterval(typingIntervals.current[msgId]);
         delete typingIntervals.current[msgId];
@@ -4441,58 +5555,59 @@ const App = () => {
       });
     }, 15);
   }, []);
-  const getActiveProviderConfig = useCallback((overrideProvider = null) => {
-    const def = FREE_PROVIDERS[overrideProvider || apiProvider] || FREE_PROVIDERS.pollinations;
-    const modelMap = {
+  var getActiveProviderConfig = useCallback(function () {
+    var overrideProvider = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
+    var def = FREE_PROVIDERS[overrideProvider || apiProvider] || FREE_PROVIDERS.pollinations;
+    var modelMap = {
       pollinations: pollinationsModel,
       groq: groqModel,
       openrouter: openrouterModel,
       opencode_zen: opencodeZenModel
     };
-    const keyMap = {
+    var keyMap = {
       pollinations: '',
       groq: groqKey,
       openrouter: openrouterKey,
       opencode_zen: opencodeZenKey
     };
-    return {
-      ...def,
+    return _objectSpread(_objectSpread({}, def), {}, {
       model: modelMap[def.id] || def.defaultModel,
       apiKey: (keyMap[def.id] || '').trim()
-    };
+    });
   }, [apiProvider, pollinationsModel, groqModel, openrouterModel, opencodeZenModel, groqKey, openrouterKey, opencodeZenKey]);
-  const computeLocalResponse = useCallback(text => {
-    const intent = detectLocalIntent(text);
-    const modKey = resolveClientModKey(currentMod);
-    const genderPools = LOCAL_RESPONSES[currentGenderMode] || LOCAL_RESPONSES.girlfriend;
-    let rawPool = genderPools[intent] || genderPools.default;
+  var computeLocalResponse = useCallback(function (text) {
+    var intent = detectLocalIntent(text);
+    var modKey = resolveClientModKey(currentMod);
+    var genderPools = LOCAL_RESPONSES[currentGenderMode] || LOCAL_RESPONSES.girlfriend;
+    var rawPool = genderPools[intent] || genderPools.default;
     if (modKey !== 'friendly' && genderPools[modKey]) {
       rawPool = genderPools[modKey][intent] || genderPools[modKey].default || rawPool;
     }
-    let pool = rawPool;
-    if (rawPool && !Array.isArray(rawPool) && typeof rawPool === 'object') {
-      const reg = isHinglishTextClient(text) ? 'hi' : 'en';
+    var pool = rawPool;
+    if (rawPool && !Array.isArray(rawPool) && _typeof(rawPool) === 'object') {
+      var reg = isHinglishTextClient(text) ? 'hi' : 'en';
       pool = rawPool[reg] || rawPool.en || rawPool.hi || ['Heyy, batao kya chal raha hai?'];
     }
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    const cleanName = userName && !/^(user|none|null)$/i.test(userName.trim()) ? userName.trim() : modKey === 'dere' || modKey === 'yandere' ? 'jaan' : 'babe';
+    var chosen = pool[Math.floor(Math.random() * pool.length)];
+    var cleanName = userName && !/^(user|none|null)$/i.test(userName.trim()) ? userName.trim() : modKey === 'dere' || modKey === 'yandere' ? 'jaan' : 'babe';
     return {
       response: chosen.replace(/\{name\}/g, cleanName),
-      intent
+      intent: intent
     };
   }, [currentGenderMode, currentMod, userName]);
-  const updateLocalMetrics = useCallback((intent, bonusAff = 0) => {
-    setLocalState(prev => {
-      let affGained = bonusAff;
+  var updateLocalMetrics = useCallback(function (intent) {
+    var bonusAff = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
+    setLocalState(function (prev) {
+      var affGained = bonusAff;
       if (bonusAff === 0) {
         if (['love', 'affection', 'flirty'].includes(intent)) affGained = 6;else if (intent === 'angry') affGained = -3;else if (['thanks', 'greeting'].includes(intent)) affGained = 3;else affGained = 2;
       }
-      const nextAffection = Math.min(10000, Math.max(0, prev.affection + affGained));
-      const nextMessagesCount = prev.messagesCount + 1;
-      const totalXp = prev.xp + (prev.level - 1) * 100 + 10;
-      const nextLevel = Math.floor(totalXp / 100) + 1;
-      const nextXp = totalXp % 100;
-      const nextAch = [...(prev.achievements || [])];
+      var nextAffection = Math.min(10000, Math.max(0, prev.affection + affGained));
+      var nextMessagesCount = prev.messagesCount + 1;
+      var totalXp = prev.xp + (prev.level - 1) * 100 + 10;
+      var nextLevel = Math.floor(totalXp / 100) + 1;
+      var nextXp = totalXp % 100;
+      var nextAch = _toConsumableArray(prev.achievements || []);
       if (nextMessagesCount >= 1 && !nextAch.includes('first_conversation')) nextAch.push('first_conversation');
       if (nextMessagesCount >= 100 && !nextAch.includes('chatty')) nextAch.push('chatty');
       if (nextAffection >= 100 && !nextAch.includes('friend')) nextAch.push('friend');
@@ -4510,493 +5625,945 @@ const App = () => {
       };
     });
   }, []);
-  const callDirectCloudProvider = useCallback(async (userText, historySnapshot, callOpts = {}) => {
-    const forceNoThink = !!callOpts.isCall;
-    const cfg = getActiveProviderConfig();
-    if (cfg.requiresKey && !cfg.apiKey) throw new Error(`${cfg.name} API key not configured`);
-    const headers = {
-      'Content-Type': 'application/json'
-    };
-    if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
-    if (cfg.id === 'openrouter') {
-      headers['HTTP-Referer'] = window.location.origin || 'https://sofia.app';
-      headers['X-Title'] = companionName || 'Sofia';
-    }
-    const recentMsgs = historySnapshot.filter(m => m.type === 'text' && m.text).slice(-16).map(m => ({
-      role: m.role === 'user' ? 'user' : 'assistant',
-      content: m.text
-    }));
-    const anchors = recentMsgs.length < 6 ? getDirectFewShotMessages(currentGenderMode, currentMod) : [];
-    const isReasoningModel = /gpt-oss|qwen|reasoning|big-pickle|r1/i.test(cfg.model || '');
-    const promptCtx = {
-      companionName,
-      companionBio,
-      currentMod,
-      currentGenderMode,
-      responseStyle,
-      moodLabel: MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label || 'Cozy',
-      affection: localState.affection,
-      memories,
-      ferResult,
-      userName,
-      userBio
-    };
-    const effectiveThinking = forceNoThink ? false : thinkingMode;
-    const runRequest = async sysPrompt => {
-      const payload = {
-        model: cfg.model,
-        messages: [{
-          role: 'system',
-          content: sysPrompt
-        }, ...anchors, ...recentMsgs, {
-          role: 'user',
-          content: userText
-        }],
-        temperature: effectiveThinking ? 0.7 : 0.85,
-        max_tokens: effectiveThinking ? 1200 : isReasoningModel ? 520 : 160
-      };
-      if (effectiveThinking && (cfg.id === 'openrouter' || cfg.id === 'opencode_zen')) payload.reasoning = {
-        enabled: true
-      };
-      const res = await fetch(cfg.url, {
-        method: 'POST',
+  var callDirectCloudProvider = useCallback(function () {
+    var _ref37 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee13(userText, historySnapshot) {
+      var callOpts,
+        forceNoThink,
+        cfg,
         headers,
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error(`${cfg.name} HTTP ${res.status}`);
-      const data = await res.json();
-      const msg = data?.choices?.[0]?.message || {};
-      let content = (msg.content || '').trim();
-      let reasoning = (msg.reasoning || msg.reasoning_content || '').trim();
-      const inlineThink = content.match(/<think>([\s\S]*?)<\/think>/i);
-      if (inlineThink) {
-        if (!reasoning) reasoning = inlineThink[1].trim();
-        content = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-      }
-      content = content.replace(/<think>[\s\S]*$/gi, '').trim();
-      if (effectiveThinking && reasoning && content) return `[Thinking: ${reasoning}]\n\n${content}`;
-      return content;
-    };
-    let rawReply = await runRequest(buildDirectSystemPrompt(promptCtx));
-    const guard = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
-    if (guard.needsRewrite) {
-      const genderHint = currentGenderMode === 'girlfriend' ? "Use strictly FEMININE Hindi verbs (karti/rehti/rahi, NEVER karta/rehta/raha)." : "Use strictly MASCULINE Hindi verbs (karta/rehta/raha, NEVER karti/rehti/rahi).";
-      rawReply = await runRequest(buildDirectSystemPrompt({
-        ...promptCtx,
-        rewriteFeedback: `Your draft failed persona check ("${rawReply.slice(0, 120)}"). Rewrite in MAX 1-2 short WhatsApp sentences matching partner language, using 'tum'. ${genderHint} Zero anime/AI tone.`
-      }));
-      const guard2 = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
-      if (!guard2.needsRewrite && guard2.clean) return guard2.clean;
-      return computeLocalResponse(userText).response;
-    }
-    return guard.clean;
-  }, [getActiveProviderConfig, currentGenderMode, companionName, companionBio, currentMod, responseStyle, moodVal, localState.affection, memories, ferResult, userName, userBio, thinkingMode, computeLocalResponse]);
-  const callTinyLocalAI = useCallback(async (userText, historySnapshot) => {
-    if (!window.LocalTinyAI) throw new Error('Tiny AI engine not available');
-    const sys = buildDirectSystemPrompt({
-      companionName,
-      companionBio,
-      currentMod,
-      currentGenderMode,
-      responseStyle,
-      moodLabel: MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label || 'Cozy',
-      affection: localState.affection,
-      memories: memories.slice(-3),
-      ferResult,
-      userName,
-      userBio
-    });
-    const recentMsgs = historySnapshot.filter(m => m.type === 'text' && m.text).slice(-6).map(m => ({
-      role: m.role === 'user' ? 'user' : 'assistant',
-      content: m.text
-    }));
-    const rawReply = await window.LocalTinyAI.generateReply([{
-      role: 'system',
-      content: sys
-    }, ...recentMsgs, {
-      role: 'user',
-      content: userText
-    }], {
-      nPredict: 72,
-      temperature: 0.72,
-      companionName,
-      genderMode: currentGenderMode
-    });
-    const guard = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
-    if (!guard.needsRewrite && guard.clean) return guard.clean;
-    return computeLocalResponse(userText).response;
-  }, [companionName, companionBio, currentMod, currentGenderMode, responseStyle, moodVal, localState.affection, memories, ferResult, userName, userBio, computeLocalResponse]);
-  const generateCallReply = useCallback(async spokenText => {
-    const callCue = `[Phone call: reply in 1 super short natural spoken sentence, under 15 words, zero emojis] ${spokenText}`;
-    if (mode === 'backend') {
-      try {
-        const cfg = getActiveProviderConfig();
-        const res = await fetch(`${backendUrl}/chat`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            message: spokenText,
-            mod: currentMod,
-            gender_mode: currentGenderMode,
-            api_provider: apiProvider,
-            model: cfg.model,
-            thinking_mode: false,
-            is_voice_call: true,
-            response_style: responseStyle,
-            mood_state: MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label || 'Cozy',
-            user_name: userName || 'User'
-          })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          await fetchBackendState(backendUrl);
-          if (data.response) return data.response;
+        recentMsgs,
+        anchors,
+        isReasoningModel,
+        promptCtx,
+        effectiveThinking,
+        runRequest,
+        rawReply,
+        guard,
+        genderHint,
+        guard2,
+        _args13 = arguments;
+      return _regeneratorRuntime().wrap(function _callee13$(_context13) {
+        while (1) switch (_context13.prev = _context13.next) {
+          case 0:
+            callOpts = _args13.length > 2 && _args13[2] !== undefined ? _args13[2] : {};
+            forceNoThink = !!callOpts.isCall;
+            cfg = getActiveProviderConfig();
+            if (!(cfg.requiresKey && !cfg.apiKey)) {
+              _context13.next = 5;
+              break;
+            }
+            throw new Error("".concat(cfg.name, " API key not configured"));
+          case 5:
+            headers = {
+              'Content-Type': 'application/json'
+            };
+            if (cfg.apiKey) headers.Authorization = "Bearer ".concat(cfg.apiKey);
+            if (cfg.id === 'openrouter') {
+              headers['HTTP-Referer'] = window.location.origin || 'https://sofia.app';
+              headers['X-Title'] = companionName || 'Sofia';
+            }
+            recentMsgs = historySnapshot.filter(function (m) {
+              return m.type === 'text' && m.text;
+            }).slice(-16).map(function (m) {
+              return {
+                role: m.role === 'user' ? 'user' : 'assistant',
+                content: m.text
+              };
+            });
+            anchors = recentMsgs.length < 6 ? getDirectFewShotMessages(currentGenderMode, currentMod) : [];
+            isReasoningModel = /gpt-oss|qwen|reasoning|big-pickle|r1/i.test(cfg.model || '');
+            promptCtx = {
+              companionName: companionName,
+              companionBio: companionBio,
+              currentMod: currentMod,
+              currentGenderMode: currentGenderMode,
+              responseStyle: responseStyle,
+              moodLabel: MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label || 'Cozy',
+              affection: localState.affection,
+              memories: memories,
+              ferResult: ferResult,
+              userName: userName,
+              userBio: userBio
+            };
+            effectiveThinking = forceNoThink ? false : thinkingMode;
+            runRequest = function () {
+              var _ref38 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee12(sysPrompt) {
+                var _data$choices, _data$choices$;
+                var payload, res, data, msg, content, reasoning, inlineThink;
+                return _regeneratorRuntime().wrap(function _callee12$(_context12) {
+                  while (1) switch (_context12.prev = _context12.next) {
+                    case 0:
+                      payload = {
+                        model: cfg.model,
+                        messages: [{
+                          role: 'system',
+                          content: sysPrompt
+                        }].concat(_toConsumableArray(anchors), _toConsumableArray(recentMsgs), [{
+                          role: 'user',
+                          content: userText
+                        }]),
+                        temperature: effectiveThinking ? 0.7 : 0.85,
+                        max_tokens: effectiveThinking ? 1200 : isReasoningModel ? 520 : 160
+                      };
+                      if (effectiveThinking && (cfg.id === 'openrouter' || cfg.id === 'opencode_zen')) payload.reasoning = {
+                        enabled: true
+                      };
+                      _context12.next = 4;
+                      return fetch(cfg.url, {
+                        method: 'POST',
+                        headers: headers,
+                        body: JSON.stringify(payload)
+                      });
+                    case 4:
+                      res = _context12.sent;
+                      if (res.ok) {
+                        _context12.next = 7;
+                        break;
+                      }
+                      throw new Error("".concat(cfg.name, " HTTP ").concat(res.status));
+                    case 7:
+                      _context12.next = 9;
+                      return res.json();
+                    case 9:
+                      data = _context12.sent;
+                      msg = (data === null || data === void 0 ? void 0 : (_data$choices = data.choices) === null || _data$choices === void 0 ? void 0 : (_data$choices$ = _data$choices[0]) === null || _data$choices$ === void 0 ? void 0 : _data$choices$.message) || {};
+                      content = (msg.content || '').trim();
+                      reasoning = (msg.reasoning || msg.reasoning_content || '').trim();
+                      inlineThink = content.match(/<think>([\s\S]*?)<\/think>/i);
+                      if (inlineThink) {
+                        if (!reasoning) reasoning = inlineThink[1].trim();
+                        content = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+                      }
+                      content = content.replace(/<think>[\s\S]*$/gi, '').trim();
+                      if (!(effectiveThinking && reasoning && content)) {
+                        _context12.next = 18;
+                        break;
+                      }
+                      return _context12.abrupt("return", "[Thinking: ".concat(reasoning, "]\n\n").concat(content));
+                    case 18:
+                      return _context12.abrupt("return", content);
+                    case 19:
+                    case "end":
+                      return _context12.stop();
+                  }
+                }, _callee12);
+              }));
+              return function runRequest(_x11) {
+                return _ref38.apply(this, arguments);
+              };
+            }();
+            _context13.next = 16;
+            return runRequest(buildDirectSystemPrompt(promptCtx));
+          case 16:
+            rawReply = _context13.sent;
+            guard = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
+            if (!guard.needsRewrite) {
+              _context13.next = 27;
+              break;
+            }
+            genderHint = currentGenderMode === 'girlfriend' ? "Use strictly FEMININE Hindi verbs (karti/rehti/rahi, NEVER karta/rehta/raha)." : "Use strictly MASCULINE Hindi verbs (karta/rehta/raha, NEVER karti/rehti/rahi).";
+            _context13.next = 22;
+            return runRequest(buildDirectSystemPrompt(_objectSpread(_objectSpread({}, promptCtx), {}, {
+              rewriteFeedback: "Your draft failed persona check (\"".concat(rawReply.slice(0, 120), "\"). Rewrite in MAX 1-2 short WhatsApp sentences matching partner language, using 'tum'. ").concat(genderHint, " Zero anime/AI tone.")
+            })));
+          case 22:
+            rawReply = _context13.sent;
+            guard2 = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
+            if (!(!guard2.needsRewrite && guard2.clean)) {
+              _context13.next = 26;
+              break;
+            }
+            return _context13.abrupt("return", guard2.clean);
+          case 26:
+            return _context13.abrupt("return", computeLocalResponse(userText).response);
+          case 27:
+            return _context13.abrupt("return", guard.clean);
+          case 28:
+          case "end":
+            return _context13.stop();
         }
-      } catch (e) {}
-    }
-    if (mode === 'tiny_local') {
-      try {
-        return await callTinyLocalAI(callCue, messages);
-      } catch (e) {}
-    }
-    if (mode === 'direct' || mode === 'backend') {
-      try {
-        return await callDirectCloudProvider(callCue, messages, {
-          isCall: true
-        });
-      } catch (e) {}
-    }
-    return computeLocalResponse(spokenText).response;
-  }, [mode, backendUrl, currentMod, currentGenderMode, apiProvider, responseStyle, moodVal, userName, getActiveProviderConfig, fetchBackendState, callTinyLocalAI, callDirectCloudProvider, messages, computeLocalResponse]);
-  const callSession = useCallSession({
-    companionName,
-    currentGenderMode,
+      }, _callee13);
+    }));
+    return function (_x9, _x10) {
+      return _ref37.apply(this, arguments);
+    };
+  }(), [getActiveProviderConfig, currentGenderMode, companionName, companionBio, currentMod, responseStyle, moodVal, localState.affection, memories, ferResult, userName, userBio, thinkingMode, computeLocalResponse]);
+  var callTinyLocalAI = useCallback(function () {
+    var _ref39 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee14(userText, historySnapshot) {
+      var sys, recentMsgs, rawReply, guard;
+      return _regeneratorRuntime().wrap(function _callee14$(_context14) {
+        while (1) switch (_context14.prev = _context14.next) {
+          case 0:
+            if (window.LocalTinyAI) {
+              _context14.next = 2;
+              break;
+            }
+            throw new Error('Tiny AI engine not available');
+          case 2:
+            sys = buildDirectSystemPrompt({
+              companionName: companionName,
+              companionBio: companionBio,
+              currentMod: currentMod,
+              currentGenderMode: currentGenderMode,
+              responseStyle: responseStyle,
+              moodLabel: MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label || 'Cozy',
+              affection: localState.affection,
+              memories: memories.slice(-3),
+              ferResult: ferResult,
+              userName: userName,
+              userBio: userBio
+            });
+            recentMsgs = historySnapshot.filter(function (m) {
+              return m.type === 'text' && m.text;
+            }).slice(-6).map(function (m) {
+              return {
+                role: m.role === 'user' ? 'user' : 'assistant',
+                content: m.text
+              };
+            });
+            _context14.next = 6;
+            return window.LocalTinyAI.generateReply([{
+              role: 'system',
+              content: sys
+            }].concat(_toConsumableArray(recentMsgs), [{
+              role: 'user',
+              content: userText
+            }]), {
+              nPredict: 72,
+              temperature: 0.72,
+              companionName: companionName,
+              genderMode: currentGenderMode
+            });
+          case 6:
+            rawReply = _context14.sent;
+            guard = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
+            if (!(!guard.needsRewrite && guard.clean)) {
+              _context14.next = 10;
+              break;
+            }
+            return _context14.abrupt("return", guard.clean);
+          case 10:
+            return _context14.abrupt("return", computeLocalResponse(userText).response);
+          case 11:
+          case "end":
+            return _context14.stop();
+        }
+      }, _callee14);
+    }));
+    return function (_x12, _x13) {
+      return _ref39.apply(this, arguments);
+    };
+  }(), [companionName, companionBio, currentMod, currentGenderMode, responseStyle, moodVal, localState.affection, memories, ferResult, userName, userBio, computeLocalResponse]);
+  var generateCallReply = useCallback(function () {
+    var _ref40 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee15(spokenText) {
+      var callCue, cfg, res, data;
+      return _regeneratorRuntime().wrap(function _callee15$(_context15) {
+        while (1) switch (_context15.prev = _context15.next) {
+          case 0:
+            callCue = "[Phone call: reply in 1 super short natural spoken sentence, under 15 words, zero emojis] ".concat(spokenText);
+            if (!(mode === 'backend')) {
+              _context15.next = 19;
+              break;
+            }
+            _context15.prev = 2;
+            cfg = getActiveProviderConfig();
+            _context15.next = 6;
+            return fetch("".concat(backendUrl, "/chat"), {
+              method: 'POST',
+              headers: getAuthHeaders({
+                'Content-Type': 'application/json'
+              }),
+              body: JSON.stringify({
+                message: spokenText,
+                mod: currentMod,
+                gender_mode: currentGenderMode,
+                api_provider: apiProvider,
+                model: cfg.model,
+                thinking_mode: false,
+                is_voice_call: true,
+                response_style: responseStyle,
+                mood_state: MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label || 'Cozy',
+                user_name: userName || 'User'
+              })
+            });
+          case 6:
+            res = _context15.sent;
+            if (!res.ok) {
+              _context15.next = 15;
+              break;
+            }
+            _context15.next = 10;
+            return res.json();
+          case 10:
+            data = _context15.sent;
+            _context15.next = 13;
+            return fetchBackendState(backendUrl);
+          case 13:
+            if (!data.response) {
+              _context15.next = 15;
+              break;
+            }
+            return _context15.abrupt("return", data.response);
+          case 15:
+            _context15.next = 19;
+            break;
+          case 17:
+            _context15.prev = 17;
+            _context15.t0 = _context15["catch"](2);
+          case 19:
+            if (!(mode === 'tiny_local')) {
+              _context15.next = 28;
+              break;
+            }
+            _context15.prev = 20;
+            _context15.next = 23;
+            return callTinyLocalAI(callCue, messages);
+          case 23:
+            return _context15.abrupt("return", _context15.sent);
+          case 26:
+            _context15.prev = 26;
+            _context15.t1 = _context15["catch"](20);
+          case 28:
+            if (!(mode === 'direct' || mode === 'backend')) {
+              _context15.next = 37;
+              break;
+            }
+            _context15.prev = 29;
+            _context15.next = 32;
+            return callDirectCloudProvider(callCue, messages, {
+              isCall: true
+            });
+          case 32:
+            return _context15.abrupt("return", _context15.sent);
+          case 35:
+            _context15.prev = 35;
+            _context15.t2 = _context15["catch"](29);
+          case 37:
+            return _context15.abrupt("return", computeLocalResponse(spokenText).response);
+          case 38:
+          case "end":
+            return _context15.stop();
+        }
+      }, _callee15, null, [[2, 17], [20, 26], [29, 35]]);
+    }));
+    return function (_x14) {
+      return _ref40.apply(this, arguments);
+    };
+  }(), [mode, backendUrl, currentMod, currentGenderMode, apiProvider, responseStyle, moodVal, userName, getActiveProviderConfig, fetchBackendState, callTinyLocalAI, callDirectCloudProvider, messages, computeLocalResponse]);
+  var callSession = useCallSession({
+    companionName: companionName,
+    currentGenderMode: currentGenderMode,
     onGenerateCallReply: generateCallReply,
-    onCallTranscriptTurn: useCallback((heard, reply) => {
-      setMessages(prev => [...prev, {
-        id: `cu-${Date.now()}`,
-        role: 'user',
-        text: heard,
-        type: 'text',
-        timestamp: new Date()
-      }, {
-        id: `ca-${Date.now() + 1}`,
-        role: 'ai',
-        text: reply,
-        type: 'text',
-        timestamp: new Date()
-      }]);
+    onCallTranscriptTurn: useCallback(function (heard, reply) {
+      setMessages(function (prev) {
+        return [].concat(_toConsumableArray(prev), [{
+          id: "cu-".concat(Date.now()),
+          role: 'user',
+          text: heard,
+          type: 'text',
+          timestamp: new Date()
+        }, {
+          id: "ca-".concat(Date.now() + 1),
+          role: 'ai',
+          text: reply,
+          type: 'text',
+          timestamp: new Date()
+        }]);
+      });
       if (mode !== 'backend') {
         updateLocalMetrics(detectLocalIntent(heard));
       }
     }, [mode, updateLocalMetrics]),
-    onCallSummary: useCallback(summaryText => {
+    onCallSummary: useCallback(function (summaryText) {
       showToast(summaryText);
-    }, [showToast])
+    }, [showToast]),
+    onErrorToast: showToast
   });
-  const handleDownloadTinyModel = useCallback(async modelEntryOrUrl => {
-    if (!window.LocalTinyAI) return;
-    const isStr = typeof modelEntryOrUrl === 'string';
-    const busyKey = isStr ? '__custom__' : modelEntryOrUrl.id;
-    setTinyError('');
-    setTinyDownloadingId(busyKey);
-    setTinyDownloadProgress({
-      loaded: 0,
-      total: 0,
-      percent: 0,
-      stage: 'downloading'
-    });
-    try {
-      const res = await window.LocalTinyAI.downloadAndLoadModel(modelEntryOrUrl, p => setTinyDownloadProgress(p));
-      await refreshTinyCache();
-      setMode('tiny_local');
-      setTempMode('tiny_local');
-      localStorage.setItem('mode', 'tiny_local');
-      setLastActiveModeLabel(`Tiny AI · ${res.name}`);
-      showToast(`Loaded offline: ${res.name}`);
-    } catch (err) {
-      if (err && err.name === 'AbortError') {
-        setTinyError('Download cancelled.');
-      } else {
-        setTinyError(err?.message || 'Failed to download/load model');
-      }
-    } finally {
-      setTinyDownloadingId('');
-      setTinyDownloadProgress(null);
-    }
-  }, [refreshTinyCache, showToast]);
-  const handleLoadLocalTinyFile = useCallback(async file => {
-    if (!window.LocalTinyAI) return;
-    setTinyError('');
-    setTinyDownloadingId('__file__');
-    setTinyDownloadProgress({
-      loaded: file.size,
-      total: file.size,
-      percent: 100,
-      stage: 'loading'
-    });
-    try {
-      const res = await window.LocalTinyAI.loadLocalGgufFile(file, p => setTinyDownloadProgress(p));
-      await refreshTinyCache();
-      setMode('tiny_local');
-      setTempMode('tiny_local');
-      localStorage.setItem('mode', 'tiny_local');
-      setLastActiveModeLabel(`Tiny AI · ${res.name}`);
-      showToast(`Loaded local file: ${res.name}`);
-    } catch (err) {
-      setTinyError(err?.message || 'Failed to load .gguf file');
-    } finally {
-      setTinyDownloadingId('');
-      setTinyDownloadProgress(null);
-    }
-  }, [refreshTinyCache, showToast]);
-  const handleDeleteTinyModel = useCallback(async url => {
-    if (!window.LocalTinyAI) return;
-    try {
-      await window.LocalTinyAI.deleteCachedModel(url);
-      await refreshTinyCache();
-      showToast('Cached tiny model removed');
-    } catch (err) {
-      setTinyError(err?.message || 'Could not remove cached model');
-    }
-  }, [refreshTinyCache, showToast]);
-  const handleDownloadTinyTtsVoice = useCallback(async voiceEntry => {
-    if (!window.LocalTinyTTS) return;
-    setTtsError('');
-    setTtsDownloadingId(voiceEntry.id);
-    setTtsDownloadProgress({
-      loaded: 0,
-      total: 0,
-      percent: 0,
-      stage: 'downloading'
-    });
-    try {
-      const res = await window.LocalTinyTTS.downloadAndLoadVoice(voiceEntry, p => setTtsDownloadProgress(p));
-      await refreshTinyTtsCache();
-      setTtsEnabled(true);
-      showToast(`Offline voice active: ${res.name}`);
-    } catch (err) {
-      if (err && err.name === 'AbortError') {
-        setTtsError('Voice download cancelled.');
-      } else {
-        setTtsError(err?.message || 'Failed to download/load offline voice');
-      }
-    } finally {
-      setTtsDownloadingId('');
-      setTtsDownloadProgress(null);
-    }
-  }, [refreshTinyTtsCache, showToast]);
-  const handleDeleteTinyTtsVoice = useCallback(async voiceId => {
-    if (!window.LocalTinyTTS) return;
-    try {
-      await window.LocalTinyTTS.deleteCachedVoice(voiceId);
-      await refreshTinyTtsCache();
-      showToast('Cached offline voice removed');
-    } catch (err) {
-      setTtsError(err?.message || 'Could not remove cached voice');
-    }
-  }, [refreshTinyTtsCache, showToast]);
-  const handleTestTinyTtsVoice = useCallback(() => {
-    if (!window.LocalTinyTTS) return;
-    const sample = currentGenderMode === 'boyfriend' ? 'Heyy, main Leo hoon! Aaj ka din kaisa raha, tell me everything?' : 'Heyy! Main Sofia hoon, tum kaisi ho? Let us talk offline together.';
-    window.LocalTinyTTS.speak(sample, {
-      onError: e => setTtsError(e?.message || 'Voice synthesis failed')
-    });
-  }, [currentGenderMode]);
-  const handleSendMessage = useCallback(async (textToSend, customType = 'text', customMedia = null) => {
-    const text = (textToSend !== undefined ? textToSend : inputValue).trim();
-    if (!text && !customMedia) return;
-    if (customType === 'text') setInputValue('');
-    setShowScrollBottom(false);
-    const newUserMessage = {
-      id: `u-${Date.now()}`,
-      role: 'user',
-      text,
-      type: customType,
-      mediaUrl: customMedia,
-      timestamp: new Date(),
-      duration: customType === 'voice' ? '0:04' : null
+  var handleDownloadTinyModel = useCallback(function () {
+    var _ref41 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee16(modelEntryOrUrl) {
+      var isStr, busyKey, res;
+      return _regeneratorRuntime().wrap(function _callee16$(_context16) {
+        while (1) switch (_context16.prev = _context16.next) {
+          case 0:
+            if (window.LocalTinyAI) {
+              _context16.next = 2;
+              break;
+            }
+            return _context16.abrupt("return");
+          case 2:
+            isStr = typeof modelEntryOrUrl === 'string';
+            busyKey = isStr ? '__custom__' : modelEntryOrUrl.id;
+            setTinyError('');
+            setTinyDownloadingId(busyKey);
+            setTinyDownloadProgress({
+              loaded: 0,
+              total: 0,
+              percent: 0,
+              stage: 'downloading'
+            });
+            _context16.prev = 7;
+            _context16.next = 10;
+            return window.LocalTinyAI.downloadAndLoadModel(modelEntryOrUrl, function (p) {
+              return setTinyDownloadProgress(p);
+            });
+          case 10:
+            res = _context16.sent;
+            _context16.next = 13;
+            return refreshTinyCache();
+          case 13:
+            setMode('tiny_local');
+            setTempMode('tiny_local');
+            localStorage.setItem('mode', 'tiny_local');
+            setLastActiveModeLabel("Tiny AI \xB7 ".concat(res.name));
+            showToast("Loaded offline: ".concat(res.name));
+            _context16.next = 23;
+            break;
+          case 20:
+            _context16.prev = 20;
+            _context16.t0 = _context16["catch"](7);
+            if (_context16.t0 && _context16.t0.name === 'AbortError') {
+              setTinyError('Download cancelled.');
+            } else {
+              setTinyError((_context16.t0 === null || _context16.t0 === void 0 ? void 0 : _context16.t0.message) || 'Failed to download/load model');
+            }
+          case 23:
+            _context16.prev = 23;
+            setTinyDownloadingId('');
+            setTinyDownloadProgress(null);
+            return _context16.finish(23);
+          case 27:
+          case "end":
+            return _context16.stop();
+        }
+      }, _callee16, null, [[7, 20, 23, 27]]);
+    }));
+    return function (_x15) {
+      return _ref41.apply(this, arguments);
     };
-    const historyBefore = [...messages];
-    setMessages(prev => [...prev, newUserMessage]);
-    setIsTyping(true);
-    try {
-      let responseText = '';
-      let companionType = 'text';
-      let companionMedia = null;
-      if (customType === 'image') {
-        responseText = 'Cute pic! Saved that straight to my mind 🥰';
-        setLastActiveModeLabel('Media');
-      } else if (customType === 'voice') {
-        responseText = 'Loved your voice note! Sending one back 🌸';
-        const timerId = setTimeout(() => {
-          voiceTimersRef.current = voiceTimersRef.current.filter(id => id !== timerId);
-          setMessages(prev => [...prev, {
-            id: `v-${Date.now()}`,
-            role: 'ai',
-            text: 'Here is a voice note for you',
-            type: 'voice',
-            duration: '0:08',
-            timestamp: new Date()
-          }]);
-        }, 700);
-        voiceTimersRef.current.push(timerId);
-        setLastActiveModeLabel('Voice');
-      } else if (mode === 'backend') {
-        try {
-          const cfg = getActiveProviderConfig();
-          const res = await fetch(`${backendUrl}/chat`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              message: text,
-              mod: currentMod,
-              gender_mode: currentGenderMode,
-              api_provider: apiProvider,
-              model: cfg.model,
-              thinking_mode: thinkingMode,
-              response_style: responseStyle,
-              mood_state: MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label || 'Cozy',
-              user_name: userName || 'User',
-              face_emotion: ferResult ? {
-                emotion: ferResult.emotion,
-                confidence: ferResult.confidence
-              } : null
-            })
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          responseText = data.response;
-          setLastActiveModeLabel(`Server · ${data.mode}`);
-          await fetchBackendState(backendUrl);
-        } catch (err) {
-          try {
-            responseText = await callDirectCloudProvider(text, historyBefore);
-            setLastActiveModeLabel(`Direct · ${getActiveProviderConfig().name}`);
+  }(), [refreshTinyCache, showToast]);
+  var handleLoadLocalTinyFile = useCallback(function () {
+    var _ref42 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee17(file) {
+      var res;
+      return _regeneratorRuntime().wrap(function _callee17$(_context17) {
+        while (1) switch (_context17.prev = _context17.next) {
+          case 0:
+            if (window.LocalTinyAI) {
+              _context17.next = 2;
+              break;
+            }
+            return _context17.abrupt("return");
+          case 2:
+            setTinyError('');
+            setTinyDownloadingId('__file__');
+            setTinyDownloadProgress({
+              loaded: file.size,
+              total: file.size,
+              percent: 100,
+              stage: 'loading'
+            });
+            _context17.prev = 5;
+            _context17.next = 8;
+            return window.LocalTinyAI.loadLocalGgufFile(file, function (p) {
+              return setTinyDownloadProgress(p);
+            });
+          case 8:
+            res = _context17.sent;
+            _context17.next = 11;
+            return refreshTinyCache();
+          case 11:
+            setMode('tiny_local');
+            setTempMode('tiny_local');
+            localStorage.setItem('mode', 'tiny_local');
+            setLastActiveModeLabel("Tiny AI \xB7 ".concat(res.name));
+            showToast("Loaded local file: ".concat(res.name));
+            _context17.next = 21;
+            break;
+          case 18:
+            _context17.prev = 18;
+            _context17.t0 = _context17["catch"](5);
+            setTinyError((_context17.t0 === null || _context17.t0 === void 0 ? void 0 : _context17.t0.message) || 'Failed to load .gguf file');
+          case 21:
+            _context17.prev = 21;
+            setTinyDownloadingId('');
+            setTinyDownloadProgress(null);
+            return _context17.finish(21);
+          case 25:
+          case "end":
+            return _context17.stop();
+        }
+      }, _callee17, null, [[5, 18, 21, 25]]);
+    }));
+    return function (_x16) {
+      return _ref42.apply(this, arguments);
+    };
+  }(), [refreshTinyCache, showToast]);
+  var handleDeleteTinyModel = useCallback(function () {
+    var _ref43 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee18(url) {
+      return _regeneratorRuntime().wrap(function _callee18$(_context18) {
+        while (1) switch (_context18.prev = _context18.next) {
+          case 0:
+            if (window.LocalTinyAI) {
+              _context18.next = 2;
+              break;
+            }
+            return _context18.abrupt("return");
+          case 2:
+            _context18.prev = 2;
+            _context18.next = 5;
+            return window.LocalTinyAI.deleteCachedModel(url);
+          case 5:
+            _context18.next = 7;
+            return refreshTinyCache();
+          case 7:
+            showToast('Cached tiny model removed');
+            _context18.next = 13;
+            break;
+          case 10:
+            _context18.prev = 10;
+            _context18.t0 = _context18["catch"](2);
+            setTinyError((_context18.t0 === null || _context18.t0 === void 0 ? void 0 : _context18.t0.message) || 'Could not remove cached model');
+          case 13:
+          case "end":
+            return _context18.stop();
+        }
+      }, _callee18, null, [[2, 10]]);
+    }));
+    return function (_x17) {
+      return _ref43.apply(this, arguments);
+    };
+  }(), [refreshTinyCache, showToast]);
+  var handleDownloadTinyTtsVoice = useCallback(function () {
+    var _ref44 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee19(voiceEntry) {
+      var res;
+      return _regeneratorRuntime().wrap(function _callee19$(_context19) {
+        while (1) switch (_context19.prev = _context19.next) {
+          case 0:
+            if (window.LocalTinyTTS) {
+              _context19.next = 2;
+              break;
+            }
+            return _context19.abrupt("return");
+          case 2:
+            setTtsError('');
+            setTtsDownloadingId(voiceEntry.id);
+            setTtsDownloadProgress({
+              loaded: 0,
+              total: 0,
+              percent: 0,
+              stage: 'downloading'
+            });
+            _context19.prev = 5;
+            _context19.next = 8;
+            return window.LocalTinyTTS.downloadAndLoadVoice(voiceEntry, function (p) {
+              return setTtsDownloadProgress(p);
+            });
+          case 8:
+            res = _context19.sent;
+            _context19.next = 11;
+            return refreshTinyTtsCache();
+          case 11:
+            setTtsEnabled(true);
+            showToast("Offline voice active: ".concat(res.name));
+            _context19.next = 18;
+            break;
+          case 15:
+            _context19.prev = 15;
+            _context19.t0 = _context19["catch"](5);
+            if (_context19.t0 && _context19.t0.name === 'AbortError') {
+              setTtsError('Voice download cancelled.');
+            } else {
+              setTtsError((_context19.t0 === null || _context19.t0 === void 0 ? void 0 : _context19.t0.message) || 'Failed to download/load offline voice');
+            }
+          case 18:
+            _context19.prev = 18;
+            setTtsDownloadingId('');
+            setTtsDownloadProgress(null);
+            return _context19.finish(18);
+          case 22:
+          case "end":
+            return _context19.stop();
+        }
+      }, _callee19, null, [[5, 15, 18, 22]]);
+    }));
+    return function (_x18) {
+      return _ref44.apply(this, arguments);
+    };
+  }(), [refreshTinyTtsCache, showToast]);
+  var handleDeleteTinyTtsVoice = useCallback(function () {
+    var _ref45 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee20(voiceId) {
+      return _regeneratorRuntime().wrap(function _callee20$(_context20) {
+        while (1) switch (_context20.prev = _context20.next) {
+          case 0:
+            if (window.LocalTinyTTS) {
+              _context20.next = 2;
+              break;
+            }
+            return _context20.abrupt("return");
+          case 2:
+            _context20.prev = 2;
+            _context20.next = 5;
+            return window.LocalTinyTTS.deleteCachedVoice(voiceId);
+          case 5:
+            _context20.next = 7;
+            return refreshTinyTtsCache();
+          case 7:
+            showToast('Cached offline voice removed');
+            _context20.next = 13;
+            break;
+          case 10:
+            _context20.prev = 10;
+            _context20.t0 = _context20["catch"](2);
+            setTtsError((_context20.t0 === null || _context20.t0 === void 0 ? void 0 : _context20.t0.message) || 'Could not remove cached voice');
+          case 13:
+          case "end":
+            return _context20.stop();
+        }
+      }, _callee20, null, [[2, 10]]);
+    }));
+    return function (_x19) {
+      return _ref45.apply(this, arguments);
+    };
+  }(), [refreshTinyTtsCache, showToast]);
+  var handleTestTinyTtsVoice = useCallback(function () {
+    if (!window.LocalTinyTTS) return;
+    var spk = (companionName || '').trim() || (currentGenderMode === 'boyfriend' ? 'Leo' : 'Sofia');
+    var sample = currentGenderMode === 'boyfriend' ? "Heyy, main ".concat(spk, " hoon! Tum kaisi ho, aaj ka din kaisa raha?") : "Heyy, main ".concat(spk, " hoon! Tum kaise ho, let us talk offline together.");
+    window.LocalTinyTTS.speak(sample, {
+      onError: function onError(e) {
+        return setTtsError((e === null || e === void 0 ? void 0 : e.message) || 'Voice synthesis failed');
+      }
+    });
+  }, [currentGenderMode, companionName]);
+  var handleSendMessage = useCallback(function () {
+    var _ref46 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee21(textToSend) {
+      var customType,
+        customMedia,
+        text,
+        newUserMessage,
+        historyBefore,
+        responseText,
+        companionType,
+        companionMedia,
+        cfg,
+        res,
+        data,
+        local,
+        curStatus,
+        _local,
+        _local2,
+        _local3,
+        companionMsgId,
+        shouldSpeak,
+        _args21 = arguments;
+      return _regeneratorRuntime().wrap(function _callee21$(_context21) {
+        while (1) switch (_context21.prev = _context21.next) {
+          case 0:
+            customType = _args21.length > 1 && _args21[1] !== undefined ? _args21[1] : 'text';
+            customMedia = _args21.length > 2 && _args21[2] !== undefined ? _args21[2] : null;
+            if (!isSendingRef.current) {
+              _context21.next = 4;
+              break;
+            }
+            return _context21.abrupt("return");
+          case 4:
+            text = (textToSend !== undefined ? textToSend : inputValue).trim();
+            if (!(!text && !customMedia)) {
+              _context21.next = 7;
+              break;
+            }
+            return _context21.abrupt("return");
+          case 7:
+            isSendingRef.current = true;
+            if (customType === 'text') setInputValue('');
+            setShowScrollBottom(false);
+            newUserMessage = {
+              id: "u-".concat(Date.now()),
+              role: 'user',
+              text: text,
+              type: customType,
+              mediaUrl: customMedia,
+              timestamp: new Date(),
+              duration: customType === 'voice' ? '0:04' : null
+            };
+            historyBefore = _toConsumableArray(messages);
+            setMessages(function (prev) {
+              return [].concat(_toConsumableArray(prev), [newUserMessage]);
+            });
+            setIsTyping(true);
+            _context21.prev = 14;
+            responseText = '';
+            companionType = 'text';
+            companionMedia = null;
+            if (!(customType === 'image')) {
+              _context21.next = 23;
+              break;
+            }
+            responseText = currentGenderMode === 'boyfriend' ? 'Nice click! Lookin good—saved this in mind 🥰' : 'Cute pic! Saved that straight to my mind 🥰';
+            setLastActiveModeLabel('Media');
+            _context21.next = 98;
+            break;
+          case 23:
+            if (!(mode === 'backend')) {
+              _context21.next = 58;
+              break;
+            }
+            _context21.prev = 24;
+            cfg = getActiveProviderConfig();
+            _context21.next = 28;
+            return fetch("".concat(backendUrl, "/chat"), {
+              method: 'POST',
+              headers: getAuthHeaders({
+                'Content-Type': 'application/json'
+              }),
+              body: JSON.stringify({
+                message: text,
+                mod: currentMod,
+                gender_mode: currentGenderMode,
+                api_provider: apiProvider,
+                model: cfg.model,
+                thinking_mode: thinkingMode,
+                response_style: responseStyle,
+                mood_state: MOOD_STATES[moodVal] && MOOD_STATES[moodVal].label || 'Cozy',
+                user_name: userName || 'User',
+                face_emotion: ferResult ? {
+                  emotion: ferResult.emotion,
+                  confidence: ferResult.confidence
+                } : null
+              })
+            });
+          case 28:
+            res = _context21.sent;
+            if (res.ok) {
+              _context21.next = 31;
+              break;
+            }
+            throw new Error("HTTP ".concat(res.status));
+          case 31:
+            _context21.next = 33;
+            return res.json();
+          case 33:
+            data = _context21.sent;
+            responseText = data.response;
+            setLastActiveModeLabel("Server \xB7 ".concat(data.mode));
+            _context21.next = 38;
+            return fetchBackendState(backendUrl);
+          case 38:
+            _context21.next = 56;
+            break;
+          case 40:
+            _context21.prev = 40;
+            _context21.t0 = _context21["catch"](24);
+            _context21.prev = 42;
+            _context21.next = 45;
+            return callDirectCloudProvider(text, historyBefore);
+          case 45:
+            responseText = _context21.sent;
+            setLastActiveModeLabel("Direct \xB7 ".concat(getActiveProviderConfig().name));
             updateLocalMetrics(detectLocalIntent(text));
-          } catch (directErr) {
-            const local = computeLocalResponse(text);
+            _context21.next = 56;
+            break;
+          case 50:
+            _context21.prev = 50;
+            _context21.t1 = _context21["catch"](42);
+            local = computeLocalResponse(text);
             responseText = local.response;
             setLastActiveModeLabel('Offline');
             updateLocalMetrics(local.intent);
-          }
+          case 56:
+            _context21.next = 98;
+            break;
+          case 58:
+            if (!(mode === 'tiny_local')) {
+              _context21.next = 77;
+              break;
+            }
+            _context21.prev = 59;
+            _context21.next = 62;
+            return callTinyLocalAI(text, historyBefore);
+          case 62:
+            responseText = _context21.sent;
+            curStatus = window.LocalTinyAI ? window.LocalTinyAI.getStatus() : tinyAiStatus;
+            setLastActiveModeLabel("Tiny AI \xB7 ".concat((curStatus === null || curStatus === void 0 ? void 0 : curStatus.name) || 'Local'));
+            updateLocalMetrics(detectLocalIntent(text));
+            _context21.next = 75;
+            break;
+          case 68:
+            _context21.prev = 68;
+            _context21.t2 = _context21["catch"](59);
+            _local = computeLocalResponse(text);
+            responseText = _local.response;
+            setLastActiveModeLabel('Offline Rules');
+            updateLocalMetrics(_local.intent);
+            showToast('Download a 10M–500M model in Tiny AI Manager first');
+          case 75:
+            _context21.next = 98;
+            break;
+          case 77:
+            if (!(mode === 'direct')) {
+              _context21.next = 94;
+              break;
+            }
+            _context21.prev = 78;
+            _context21.next = 81;
+            return callDirectCloudProvider(text, historyBefore);
+          case 81:
+            responseText = _context21.sent;
+            setLastActiveModeLabel("Direct \xB7 ".concat(getActiveProviderConfig().name));
+            updateLocalMetrics(detectLocalIntent(text));
+            _context21.next = 92;
+            break;
+          case 86:
+            _context21.prev = 86;
+            _context21.t3 = _context21["catch"](78);
+            _local2 = computeLocalResponse(text);
+            responseText = _local2.response;
+            setLastActiveModeLabel('Offline Fallback');
+            updateLocalMetrics(_local2.intent);
+          case 92:
+            _context21.next = 98;
+            break;
+          case 94:
+            _local3 = computeLocalResponse(text);
+            responseText = _local3.response;
+            setLastActiveModeLabel('Offline');
+            updateLocalMetrics(_local3.intent);
+          case 98:
+            companionMsgId = "a-".concat(Date.now() + 1);
+            setMessages(function (prev) {
+              return [].concat(_toConsumableArray(prev), [{
+                id: companionMsgId,
+                role: 'ai',
+                text: companionType === 'text' ? '' : responseText,
+                type: companionType,
+                mediaUrl: companionMedia,
+                timestamp: new Date()
+              }]);
+            });
+            setIsTyping(false);
+            if (companionType === 'text') {
+              shouldSpeak = spokenTurnRef.current;
+              spokenTurnRef.current = false;
+              simulateTypewriter(responseText, companionMsgId);
+              speakText(responseText, shouldSpeak);
+            } else {
+              spokenTurnRef.current = false;
+            }
+            _context21.next = 108;
+            break;
+          case 104:
+            _context21.prev = 104;
+            _context21.t4 = _context21["catch"](14);
+            spokenTurnRef.current = false;
+            setIsTyping(false);
+          case 108:
+            _context21.prev = 108;
+            isSendingRef.current = false;
+            return _context21.finish(108);
+          case 111:
+          case "end":
+            return _context21.stop();
         }
-      } else if (mode === 'tiny_local') {
-        try {
-          responseText = await callTinyLocalAI(text, historyBefore);
-          const curStatus = window.LocalTinyAI ? window.LocalTinyAI.getStatus() : tinyAiStatus;
-          setLastActiveModeLabel(`Tiny AI · ${curStatus?.name || 'Local'}`);
-          updateLocalMetrics(detectLocalIntent(text));
-        } catch (tinyErr) {
-          const local = computeLocalResponse(text);
-          responseText = local.response;
-          setLastActiveModeLabel('Offline Rules');
-          updateLocalMetrics(local.intent);
-          showToast('Download a 10M–500M model in Tiny AI Manager first');
-        }
-      } else if (mode === 'direct') {
-        try {
-          responseText = await callDirectCloudProvider(text, historyBefore);
-          setLastActiveModeLabel(`Direct · ${getActiveProviderConfig().name}`);
-          updateLocalMetrics(detectLocalIntent(text));
-        } catch (err) {
-          const local = computeLocalResponse(text);
-          responseText = local.response;
-          setLastActiveModeLabel('Offline Fallback');
-          updateLocalMetrics(local.intent);
-        }
-      } else {
-        const local = computeLocalResponse(text);
-        responseText = local.response;
-        setLastActiveModeLabel('Offline');
-        updateLocalMetrics(local.intent);
-      }
-      const companionMsgId = `a-${Date.now() + 1}`;
-      setMessages(prev => [...prev, {
-        id: companionMsgId,
-        role: 'ai',
-        text: companionType === 'text' ? '' : responseText,
-        type: companionType,
-        mediaUrl: companionMedia,
-        timestamp: new Date()
-      }]);
-      setIsTyping(false);
-      if (companionType === 'text') {
-        const shouldSpeak = spokenTurnRef.current;
-        spokenTurnRef.current = false;
-        simulateTypewriter(responseText, companionMsgId);
-        speakText(responseText, shouldSpeak);
-      } else {
-        spokenTurnRef.current = false;
-      }
-    } catch (e) {
-      spokenTurnRef.current = false;
-      setIsTyping(false);
-    }
-  }, [inputValue, messages, mode, backendUrl, currentMod, currentGenderMode, apiProvider, thinkingMode, userName, ferResult, tinyAiStatus, getActiveProviderConfig, fetchBackendState, callDirectCloudProvider, callTinyLocalAI, updateLocalMetrics, computeLocalResponse, simulateTypewriter, speakText, showToast]);
-  const chatDictation = useChatDictation({
+      }, _callee21, null, [[14, 104, 108, 111], [24, 40], [42, 50], [59, 68], [78, 86]]);
+    }));
+    return function (_x20) {
+      return _ref46.apply(this, arguments);
+    };
+  }(), [inputValue, messages, mode, backendUrl, currentMod, currentGenderMode, apiProvider, thinkingMode, userName, ferResult, tinyAiStatus, responseStyle, moodVal, getAuthHeaders, getActiveProviderConfig, fetchBackendState, callDirectCloudProvider, callTinyLocalAI, updateLocalMetrics, computeLocalResponse, simulateTypewriter, speakText, showToast]);
+  var chatDictation = useChatDictation({
     speechLang: callSession.speechLang,
-    onFinalTranscript: useCallback(spokenText => {
+    onFinalTranscript: useCallback(function (spokenText) {
       spokenTurnRef.current = true;
       handleSendMessage(spokenText, 'text');
     }, [handleSendMessage]),
     onErrorToast: showToast
   });
-  useEffect(() => {
+  useEffect(function () {
     if (callSession.activeCall) chatDictation.stopDictation();
   }, [callSession.activeCall, chatDictation.stopDictation]);
-  const handleSendGift = useCallback(async gift => {
-    setShowGiftModal(false);
-    let reply = `${gift.emoji} Thank you for the ${gift.label}! (+${gift.points} affection)`;
-    if (giftNote.trim()) reply += ` "${giftNote.trim()}"`;
-    if (mode === 'backend') {
-      try {
-        const res = await fetch(`${backendUrl}/gift`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            gift_type: gift.id,
-            message: giftNote.trim()
-          })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          reply = data.response;
-          await fetchBackendState(backendUrl);
+  var handleSendGift = useCallback(function () {
+    var _ref47 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee22(gift) {
+      var reply, res, data;
+      return _regeneratorRuntime().wrap(function _callee22$(_context22) {
+        while (1) switch (_context22.prev = _context22.next) {
+          case 0:
+            setShowGiftModal(false);
+            reply = "".concat(gift.emoji, " Thank you for the ").concat(gift.label, "! (+").concat(gift.points, " affection)");
+            if (giftNote.trim()) reply += " \"".concat(giftNote.trim(), "\"");
+            if (!(mode === 'backend')) {
+              _context22.next = 22;
+              break;
+            }
+            _context22.prev = 4;
+            _context22.next = 7;
+            return fetch("".concat(backendUrl, "/gift"), {
+              method: 'POST',
+              headers: getAuthHeaders({
+                'Content-Type': 'application/json'
+              }),
+              body: JSON.stringify({
+                gift_type: gift.id,
+                message: giftNote.trim()
+              })
+            });
+          case 7:
+            res = _context22.sent;
+            if (!res.ok) {
+              _context22.next = 15;
+              break;
+            }
+            _context22.next = 11;
+            return res.json();
+          case 11:
+            data = _context22.sent;
+            reply = data.response;
+            _context22.next = 15;
+            return fetchBackendState(backendUrl);
+          case 15:
+            _context22.next = 20;
+            break;
+          case 17:
+            _context22.prev = 17;
+            _context22.t0 = _context22["catch"](4);
+            updateLocalMetrics('gift', gift.points);
+          case 20:
+            _context22.next = 23;
+            break;
+          case 22:
+            updateLocalMetrics('gift', gift.points);
+          case 23:
+            setGiftNote('');
+            setMessages(function (prev) {
+              return [].concat(_toConsumableArray(prev), [{
+                id: "gu-".concat(Date.now()),
+                role: 'user',
+                text: "Sent a gift: ".concat(gift.emoji, " ").concat(gift.label),
+                type: 'text',
+                timestamp: new Date()
+              }, {
+                id: "ga-".concat(Date.now() + 1),
+                role: 'ai',
+                text: reply,
+                type: 'text',
+                timestamp: new Date()
+              }]);
+            });
+            speakText(reply);
+          case 26:
+          case "end":
+            return _context22.stop();
         }
-      } catch (e) {
-        updateLocalMetrics('gift', gift.points);
-      }
-    } else {
-      updateLocalMetrics('gift', gift.points);
-    }
-    setGiftNote('');
-    setMessages(prev => [...prev, {
-      id: `gu-${Date.now()}`,
-      role: 'user',
-      text: `Sent a gift: ${gift.emoji} ${gift.label}`,
-      type: 'text',
-      timestamp: new Date()
-    }, {
-      id: `ga-${Date.now() + 1}`,
-      role: 'ai',
-      text: reply,
-      type: 'text',
-      timestamp: new Date()
-    }]);
-    speakText(reply);
-  }, [giftNote, mode, backendUrl, fetchBackendState, updateLocalMetrics, speakText]);
-  const stopCamera = useCallback(() => {
+      }, _callee22, null, [[4, 17]]);
+    }));
+    return function (_x21) {
+      return _ref47.apply(this, arguments);
+    };
+  }(), [giftNote, mode, backendUrl, fetchBackendState, updateLocalMetrics, speakText]);
+  var stopCamera = useCallback(function () {
+    camSeqRef.current += 1;
     setLiveScanActive(false);
     ferEmaRef.current = null;
     if (streamRef.current) {
-      streamRef.current.getTracks().forEach(t => {
+      streamRef.current.getTracks().forEach(function (t) {
         try {
           t.stop();
         } catch (e) {}
@@ -5010,418 +6577,775 @@ const App = () => {
     }
     setCameraActive(false);
   }, []);
-  const startCamera = useCallback(async facingOverride => {
-    setFerError('');
-    const facing = typeof facingOverride === 'string' ? facingOverride : cameraFacing;
-    try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setFerError('Live camera unavailable here — tap Snap Photo or Upload Selfie below.');
-        return;
-      }
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(t => {
-          try {
-            t.stop();
-          } catch (e) {}
-        });
-        streamRef.current = null;
-      }
-      const attempts = [{
-        video: {
-          facingMode: {
-            ideal: facing
-          },
-          width: {
-            ideal: 480
-          },
-          height: {
-            ideal: 480
-          }
-        },
-        audio: false
-      }, {
-        video: {
-          facingMode: facing
-        },
-        audio: false
-      }, {
-        video: true,
-        audio: false
-      }];
-      let stream = null;
-      let lastErr = null;
-      for (const constraints of attempts) {
-        try {
-          stream = await navigator.mediaDevices.getUserMedia(constraints);
-          if (stream) break;
-        } catch (err) {
-          lastErr = err;
+  var startCamera = useCallback(function () {
+    var _ref48 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee23(facingOverride) {
+      var seq, facing, attempts, stream, lastErr, _i3, _attempts2, constraints, msg;
+      return _regeneratorRuntime().wrap(function _callee23$(_context23) {
+        while (1) switch (_context23.prev = _context23.next) {
+          case 0:
+            setFerError('');
+            seq = ++camSeqRef.current;
+            facing = typeof facingOverride === 'string' ? facingOverride : cameraFacing;
+            _context23.prev = 3;
+            if (!(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) {
+              _context23.next = 7;
+              break;
+            }
+            setFerError('Live camera unavailable here — tap Snap Photo or Upload Selfie below.');
+            return _context23.abrupt("return");
+          case 7:
+            if (streamRef.current) {
+              streamRef.current.getTracks().forEach(function (t) {
+                try {
+                  t.stop();
+                } catch (e) {}
+              });
+              streamRef.current = null;
+            }
+            attempts = [{
+              video: {
+                facingMode: {
+                  ideal: facing
+                },
+                width: {
+                  ideal: 480
+                },
+                height: {
+                  ideal: 480
+                }
+              },
+              audio: false
+            }, {
+              video: {
+                facingMode: facing
+              },
+              audio: false
+            }, {
+              video: true,
+              audio: false
+            }];
+            stream = null;
+            lastErr = null;
+            _i3 = 0, _attempts2 = attempts;
+          case 12:
+            if (!(_i3 < _attempts2.length)) {
+              _context23.next = 28;
+              break;
+            }
+            constraints = _attempts2[_i3];
+            _context23.prev = 14;
+            _context23.next = 17;
+            return navigator.mediaDevices.getUserMedia(constraints);
+          case 17:
+            stream = _context23.sent;
+            if (!stream) {
+              _context23.next = 20;
+              break;
+            }
+            return _context23.abrupt("break", 28);
+          case 20:
+            _context23.next = 25;
+            break;
+          case 22:
+            _context23.prev = 22;
+            _context23.t0 = _context23["catch"](14);
+            lastErr = _context23.t0;
+          case 25:
+            _i3++;
+            _context23.next = 12;
+            break;
+          case 28:
+            if (stream) {
+              _context23.next = 30;
+              break;
+            }
+            throw lastErr || new Error('Could not open camera');
+          case 30:
+            if (!(seq !== camSeqRef.current || !ferModalOpenRef.current)) {
+              _context23.next = 33;
+              break;
+            }
+            stream.getTracks().forEach(function (t) {
+              try {
+                t.stop();
+              } catch (e) {}
+            });
+            return _context23.abrupt("return");
+          case 33:
+            ferEmaRef.current = null;
+            streamRef.current = stream;
+            setCameraActive(true);
+            _context23.next = 44;
+            break;
+          case 38:
+            _context23.prev = 38;
+            _context23.t1 = _context23["catch"](3);
+            if (!(seq !== camSeqRef.current)) {
+              _context23.next = 42;
+              break;
+            }
+            return _context23.abrupt("return");
+          case 42:
+            msg = _context23.t1 && _context23.t1.name === 'NotAllowedError' ? 'Camera permission denied — tap Snap Photo or Upload Selfie below.' : 'Camera unavailable on this device — tap Snap Photo or Upload Selfie below.';
+            setFerError(msg);
+          case 44:
+          case "end":
+            return _context23.stop();
         }
-      }
-      if (!stream) throw lastErr || new Error('Could not open camera');
-      ferEmaRef.current = null;
-      streamRef.current = stream;
-      setCameraActive(true);
-    } catch (err) {
-      const msg = err && err.name === 'NotAllowedError' ? 'Camera permission denied — tap Snap Photo or Upload Selfie below.' : 'Camera unavailable on this device — tap Snap Photo or Upload Selfie below.';
-      setFerError(msg);
-    }
-  }, [cameraFacing]);
-  useEffect(() => {
+      }, _callee23, null, [[3, 38], [14, 22]]);
+    }));
+    return function (_x22) {
+      return _ref48.apply(this, arguments);
+    };
+  }(), [cameraFacing]);
+  useEffect(function () {
     if (!cameraActive || !streamRef.current) return;
-    const v = videoRef.current;
+    var v = videoRef.current;
     if (!v) return;
     if (v.srcObject !== streamRef.current) {
       v.srcObject = streamRef.current;
     }
-    const playNow = () => {
-      v.play().catch(() => {});
+    var playNow = function playNow() {
+      v.play().catch(function () {});
     };
     v.onloadedmetadata = playNow;
     playNow();
   }, [cameraActive]);
-  const toggleCameraFacing = useCallback(() => {
-    const next = cameraFacing === 'user' ? 'environment' : 'user';
+  var toggleCameraFacing = useCallback(function () {
+    var next = cameraFacing === 'user' ? 'environment' : 'user';
     setCameraFacing(next);
     if (cameraActive) startCamera(next);
   }, [cameraFacing, cameraActive, startCamera]);
-  const analyzeFerFromSource = useCallback(async (dataUrlOrVideo, isVideo = false, options = {}) => {
-    const silent = !!options.silent;
-    if (!silent) setFerBusy(true);
-    setFerError('');
-    try {
-      let result = null;
-      if (isVideo) {
-        const videoEl = videoRef.current;
-        if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) {
-          if (silent) return;
-          throw new Error('Camera warming up — wait 1 second and tap Capture again.');
-        }
-        if (window.FEREngine) {
-          const model = await window.FEREngine.loadWeights('models/fer_weights.json');
-          result = window.FEREngine.predictMultiView ? await window.FEREngine.predictMultiView(videoEl, model, {
-            includePreview: !silent
-          }) : window.FEREngine.predictGrayscale48(window.FEREngine.imageElementToGrayscale48(videoEl), model);
-        }
-        if (silent && result && result.probabilities) {
-          const prev = ferEmaRef.current;
-          const smoothed = {};
-          let bestLbl = result.emotion;
-          let bestVal = -1;
-          Object.keys(result.probabilities).forEach(lbl => {
-            const cur = result.probabilities[lbl] || 0;
-            const val = prev ? 0.55 * (prev[lbl] || 0) + 0.45 * cur : cur;
-            smoothed[lbl] = Number(val.toFixed(4));
-            if (val > bestVal) {
-              bestVal = val;
-              bestLbl = lbl;
+  var analyzeFerFromSource = useCallback(function () {
+    var _ref49 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee24(dataUrlOrVideo) {
+      var isVideo,
+        options,
+        silent,
+        result,
+        videoEl,
+        model,
+        prev,
+        smoothed,
+        bestLbl,
+        bestVal,
+        c,
+        vW,
+        vH,
+        side,
+        ctx,
+        res,
+        ferPayload,
+        _args24 = arguments;
+      return _regeneratorRuntime().wrap(function _callee24$(_context24) {
+        while (1) switch (_context24.prev = _context24.next) {
+          case 0:
+            isVideo = _args24.length > 1 && _args24[1] !== undefined ? _args24[1] : false;
+            options = _args24.length > 2 && _args24[2] !== undefined ? _args24[2] : {};
+            silent = !!options.silent;
+            if (!silent) setFerBusy(true);
+            setFerError('');
+            _context24.prev = 5;
+            result = null;
+            if (!isVideo) {
+              _context24.next = 28;
+              break;
             }
-          });
-          ferEmaRef.current = smoothed;
-          result = {
-            ...result,
-            emotion: bestLbl,
-            emoji: window.FEREngine && window.FEREngine.FER_EMOJIS && window.FEREngine.FER_EMOJIS[bestLbl] || result.emoji,
-            confidence: Number(bestVal.toFixed(4)),
-            probabilities: smoothed
-          };
-        } else if (!silent) {
-          const c = document.createElement('canvas');
-          c.width = 240;
-          c.height = 240;
-          const vW = videoEl.videoWidth;
-          const vH = videoEl.videoHeight;
-          const side = Math.min(vW, vH);
-          const ctx = c.getContext('2d');
-          if (cameraFacing === 'user') {
-            ctx.translate(240, 0);
-            ctx.scale(-1, 1);
-          }
-          ctx.drawImage(videoEl, (vW - side) / 2, (vH - side) / 2, side, side, 0, 0, 240, 240);
-          setFerPreviewUrl(c.toDataURL('image/jpeg', 0.85));
+            videoEl = videoRef.current;
+            if (!(!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth)) {
+              _context24.next = 13;
+              break;
+            }
+            if (!silent) {
+              _context24.next = 12;
+              break;
+            }
+            return _context24.abrupt("return");
+          case 12:
+            throw new Error('Camera warming up — wait 1 second and tap Capture again.');
+          case 13:
+            if (!window.FEREngine) {
+              _context24.next = 25;
+              break;
+            }
+            _context24.next = 16;
+            return window.FEREngine.loadWeights('models/fer_weights.json');
+          case 16:
+            model = _context24.sent;
+            if (!window.FEREngine.predictMultiView) {
+              _context24.next = 23;
+              break;
+            }
+            _context24.next = 20;
+            return window.FEREngine.predictMultiView(videoEl, model, {
+              includePreview: !silent,
+              includePixels: !silent && mode === 'backend'
+            });
+          case 20:
+            _context24.t0 = _context24.sent;
+            _context24.next = 24;
+            break;
+          case 23:
+            _context24.t0 = window.FEREngine.predictGrayscale48(window.FEREngine.imageElementToGrayscale48(videoEl), model);
+          case 24:
+            result = _context24.t0;
+          case 25:
+            if (silent && result && result.probabilities) {
+              prev = ferEmaRef.current;
+              smoothed = {};
+              bestLbl = result.emotion;
+              bestVal = -1;
+              Object.keys(result.probabilities).forEach(function (lbl) {
+                var cur = result.probabilities[lbl] || 0;
+                var val = prev ? 0.55 * (prev[lbl] || 0) + 0.45 * cur : cur;
+                smoothed[lbl] = Number(val.toFixed(4));
+                if (val > bestVal) {
+                  bestVal = val;
+                  bestLbl = lbl;
+                }
+              });
+              ferEmaRef.current = smoothed;
+              result = _objectSpread(_objectSpread({}, result), {}, {
+                emotion: bestLbl,
+                emoji: window.FEREngine && window.FEREngine.FER_EMOJIS && window.FEREngine.FER_EMOJIS[bestLbl] || result.emoji,
+                confidence: Number(bestVal.toFixed(4)),
+                probabilities: smoothed
+              });
+            } else if (!silent) {
+              c = document.createElement('canvas');
+              c.width = 240;
+              c.height = 240;
+              vW = videoEl.videoWidth;
+              vH = videoEl.videoHeight;
+              side = Math.min(vW, vH);
+              ctx = c.getContext('2d');
+              if (cameraFacing === 'user') {
+                ctx.translate(240, 0);
+                ctx.scale(-1, 1);
+              }
+              ctx.drawImage(videoEl, (vW - side) / 2, (vH - side) / 2, side, side, 0, 0, 240, 240);
+              setFerPreviewUrl(c.toDataURL('image/jpeg', 0.85));
+            }
+            _context24.next = 44;
+            break;
+          case 28:
+            if (!(typeof dataUrlOrVideo === 'string')) {
+              _context24.next = 44;
+              break;
+            }
+            setFerPreviewUrl(dataUrlOrVideo);
+            if (!window.FEREngine) {
+              _context24.next = 36;
+              break;
+            }
+            _context24.next = 33;
+            return window.FEREngine.predictFromDataUrl(dataUrlOrVideo, 'models/fer_weights.json', {
+              includePixels: !silent && mode === 'backend'
+            });
+          case 33:
+            result = _context24.sent;
+            _context24.next = 44;
+            break;
+          case 36:
+            if (!(mode === 'backend')) {
+              _context24.next = 44;
+              break;
+            }
+            _context24.next = 39;
+            return fetch("".concat(backendUrl, "/emotion/fer"), {
+              method: 'POST',
+              headers: getAuthHeaders({
+                'Content-Type': 'application/json'
+              }),
+              body: JSON.stringify({
+                image_base64: dataUrlOrVideo,
+                apply_to_state: true
+              })
+            });
+          case 39:
+            res = _context24.sent;
+            if (!res.ok) {
+              _context24.next = 44;
+              break;
+            }
+            _context24.next = 43;
+            return res.json();
+          case 43:
+            result = _context24.sent;
+          case 44:
+            if (result) {
+              _context24.next = 46;
+              break;
+            }
+            throw new Error('FER weights not available');
+          case 46:
+            setFerResult(result);
+            if (result.emotion === 'happy') setMoodVal(2);else if (result.emotion === 'sad' || result.emotion === 'tired') setMoodVal(3);else if (result.emotion === 'surprised') setMoodVal(1);else setMoodVal(0);
+            if (!silent && mode === 'backend') {
+              ferPayload = result.pixels ? {
+                pixels: result.pixels,
+                apply_to_state: true
+              } : typeof dataUrlOrVideo === 'string' ? {
+                image_base64: dataUrlOrVideo,
+                apply_to_state: true
+              } : null;
+              if (ferPayload) {
+                fetch("".concat(backendUrl, "/emotion/fer"), {
+                  method: 'POST',
+                  headers: getAuthHeaders({
+                    'Content-Type': 'application/json'
+                  }),
+                  body: JSON.stringify(ferPayload)
+                }).catch(function () {});
+              }
+            }
+            _context24.next = 54;
+            break;
+          case 51:
+            _context24.prev = 51;
+            _context24.t1 = _context24["catch"](5);
+            if (!silent) setFerError(_context24.t1.message || 'FER analysis failed');
+          case 54:
+            _context24.prev = 54;
+            if (!silent) setFerBusy(false);
+            return _context24.finish(54);
+          case 57:
+          case "end":
+            return _context24.stop();
         }
-      } else if (typeof dataUrlOrVideo === 'string') {
-        setFerPreviewUrl(dataUrlOrVideo);
-        if (window.FEREngine) {
-          result = await window.FEREngine.predictFromDataUrl(dataUrlOrVideo, 'models/fer_weights.json');
-        } else if (mode === 'backend') {
-          const res = await fetch(`${backendUrl}/emotion/fer`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              image_base64: dataUrlOrVideo,
-              apply_to_state: true
-            })
-          });
-          if (res.ok) result = await res.json();
-        }
-      }
-      if (!result) throw new Error('FER weights not available');
-      setFerResult(result);
-      if (result.emotion === 'happy') setMoodVal(2);else if (result.emotion === 'sad' || result.emotion === 'tired') setMoodVal(3);else if (result.emotion === 'surprised') setMoodVal(1);else setMoodVal(0);
-      if (!silent && mode === 'backend' && typeof dataUrlOrVideo === 'string') {
-        fetch(`${backendUrl}/emotion/fer`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            image_base64: dataUrlOrVideo,
-            apply_to_state: true
-          })
-        }).catch(() => {});
-      }
-    } catch (err) {
-      if (!silent) setFerError(err.message || 'FER analysis failed');
-    } finally {
-      if (!silent) setFerBusy(false);
-    }
-  }, [mode, backendUrl, cameraFacing]);
-  useEffect(() => {
-    if (!showFerModal || !cameraActive || !liveScanActive) return;
-    let cancelled = false;
-    const tick = async () => {
-      if (cancelled) return;
-      await analyzeFerFromSource(null, true, {
-        silent: true
-      });
+      }, _callee24, null, [[5, 51, 54, 57]]);
+    }));
+    return function (_x23) {
+      return _ref49.apply(this, arguments);
     };
+  }(), [mode, backendUrl, cameraFacing]);
+  useEffect(function () {
+    if (!showFerModal || !cameraActive || !liveScanActive) return;
+    var cancelled = false;
+    var timerId = null;
+    var tick = function () {
+      var _ref50 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee25() {
+        return _regeneratorRuntime().wrap(function _callee25$(_context25) {
+          while (1) switch (_context25.prev = _context25.next) {
+            case 0:
+              if (!cancelled) {
+                _context25.next = 2;
+                break;
+              }
+              return _context25.abrupt("return");
+            case 2:
+              _context25.next = 4;
+              return analyzeFerFromSource(null, true, {
+                silent: true
+              });
+            case 4:
+              if (!cancelled) timerId = setTimeout(tick, 900);
+            case 5:
+            case "end":
+              return _context25.stop();
+          }
+        }, _callee25);
+      }));
+      return function tick() {
+        return _ref50.apply(this, arguments);
+      };
+    }();
     tick();
-    const id = setInterval(tick, 900);
-    return () => {
+    return function () {
       cancelled = true;
-      clearInterval(id);
+      if (timerId) clearTimeout(timerId);
     };
   }, [showFerModal, cameraActive, liveScanActive, analyzeFerFromSource]);
-  const clearFerScan = useCallback(() => {
+  var clearFerScan = useCallback(function () {
     ferEmaRef.current = null;
     setFerResult(null);
     setFerPreviewUrl('');
     setFerError('');
   }, []);
-  const testProviderConnection = useCallback(async () => {
-    setApiTestStatus({
-      loading: true,
-      ok: null,
-      msg: 'Testing connection...'
-    });
-    try {
-      const def = FREE_PROVIDERS[tempApiProvider];
-      const modelMap = {
-        pollinations: tempPollinationsModel,
-        groq: tempGroqModel,
-        openrouter: tempOpenrouterModel,
-        opencode_zen: tempOpencodeZenModel
-      };
-      const keyMap = {
-        pollinations: '',
-        groq: tempGroqKey,
-        openrouter: tempOpenrouterKey,
-        opencode_zen: tempOpencodeZenKey
-      };
-      const key = (keyMap[def.id] || '').trim();
-      if (def.requiresKey && !key && tempMode === 'direct') {
-        setApiTestStatus({
-          loading: false,
-          ok: false,
-          msg: `Enter your ${def.name} API key first.`
-        });
-        return;
+  var testProviderConnection = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee26() {
+    var def, modelMap, keyMap, key, _yield$provRes$json, _yield$provRes$json$c, res, h, provRes, serverHasKey, _data$choices2, _data$choices2$, _data$choices2$$messa, _data$choices3, _data$choices3$, _data$choices3$$messa, headers, _res, data, reply;
+    return _regeneratorRuntime().wrap(function _callee26$(_context26) {
+      while (1) switch (_context26.prev = _context26.next) {
+        case 0:
+          setApiTestStatus({
+            loading: true,
+            ok: null,
+            msg: 'Testing connection...'
+          });
+          _context26.prev = 1;
+          def = FREE_PROVIDERS[tempApiProvider];
+          modelMap = {
+            pollinations: tempPollinationsModel,
+            groq: tempGroqModel,
+            openrouter: tempOpenrouterModel,
+            opencode_zen: tempOpencodeZenModel
+          };
+          keyMap = {
+            pollinations: '',
+            groq: tempGroqKey,
+            openrouter: tempOpenrouterKey,
+            opencode_zen: tempOpencodeZenKey
+          };
+          key = (keyMap[def.id] || '').trim();
+          if (!(def.requiresKey && !key && tempMode === 'direct')) {
+            _context26.next = 9;
+            break;
+          }
+          setApiTestStatus({
+            loading: false,
+            ok: false,
+            msg: "Enter your ".concat(def.name, " API key first.")
+          });
+          return _context26.abrupt("return");
+        case 9:
+          if (!(tempMode === 'backend')) {
+            _context26.next = 41;
+            break;
+          }
+          _context26.next = 12;
+          return fetch("".concat(tempBackendUrl, "/health"));
+        case 12:
+          res = _context26.sent;
+          if (res.ok) {
+            _context26.next = 15;
+            break;
+          }
+          throw new Error("HTTP ".concat(res.status));
+        case 15:
+          _context26.next = 17;
+          return res.json();
+        case 17:
+          h = _context26.sent;
+          _context26.next = 20;
+          return fetch("".concat(tempBackendUrl, "/providers"), {
+            headers: getAuthHeaders({}, tempAuthToken)
+          });
+        case 20:
+          provRes = _context26.sent;
+          if (!(provRes.status === 401 || provRes.status === 403)) {
+            _context26.next = 23;
+            break;
+          }
+          throw new Error('Server requires valid APP_AUTH_TOKEN');
+        case 23:
+          if (!provRes.ok) {
+            _context26.next = 36;
+            break;
+          }
+          _context26.next = 26;
+          return provRes.json();
+        case 26:
+          _context26.t3 = _yield$provRes$json = _context26.sent;
+          _context26.t2 = _context26.t3 !== null;
+          if (!_context26.t2) {
+            _context26.next = 30;
+            break;
+          }
+          _context26.t2 = _yield$provRes$json !== void 0;
+        case 30:
+          _context26.t1 = _context26.t2;
+          if (!_context26.t1) {
+            _context26.next = 33;
+            break;
+          }
+          _context26.t1 = (_yield$provRes$json$c = _yield$provRes$json.configured) !== null && _yield$provRes$json$c !== void 0 && _yield$provRes$json$c[def.id];
+        case 33:
+          _context26.t0 = !!_context26.t1;
+          _context26.next = 37;
+          break;
+        case 36:
+          _context26.t0 = false;
+        case 37:
+          serverHasKey = _context26.t0;
+          if (def.requiresKey && !key && !serverHasKey) {
+            setApiTestStatus({
+              loading: false,
+              ok: true,
+              msg: "Server OK, but enter ".concat(def.name, " API key or save it in .env.")
+            });
+          } else {
+            setApiTestStatus({
+              loading: false,
+              ok: true,
+              msg: "Connected (".concat(h.provider, ", FER ").concat(h.fer_ready ? 'ready' : 'off', ")")
+            });
+          }
+          _context26.next = 54;
+          break;
+        case 41:
+          headers = {
+            'Content-Type': 'application/json'
+          };
+          if (key) headers.Authorization = "Bearer ".concat(key);
+          if (def.id === 'openrouter') {
+            headers['HTTP-Referer'] = window.location.origin || 'https://sofia.app';
+            headers['X-Title'] = companionName || 'Sofia';
+          }
+          _context26.next = 46;
+          return fetch(def.url, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({
+              model: modelMap[def.id],
+              messages: [{
+                role: 'user',
+                content: 'Say OK in 2 words.'
+              }],
+              max_tokens: 120
+            })
+          });
+        case 46:
+          _res = _context26.sent;
+          if (_res.ok) {
+            _context26.next = 49;
+            break;
+          }
+          throw new Error("HTTP ".concat(_res.status));
+        case 49:
+          _context26.next = 51;
+          return _res.json();
+        case 51:
+          data = _context26.sent;
+          reply = ((data === null || data === void 0 ? void 0 : (_data$choices2 = data.choices) === null || _data$choices2 === void 0 ? void 0 : (_data$choices2$ = _data$choices2[0]) === null || _data$choices2$ === void 0 ? void 0 : (_data$choices2$$messa = _data$choices2$.message) === null || _data$choices2$$messa === void 0 ? void 0 : _data$choices2$$messa.content) || (data === null || data === void 0 ? void 0 : (_data$choices3 = data.choices) === null || _data$choices3 === void 0 ? void 0 : (_data$choices3$ = _data$choices3[0]) === null || _data$choices3$ === void 0 ? void 0 : (_data$choices3$$messa = _data$choices3$.message) === null || _data$choices3$$messa === void 0 ? void 0 : _data$choices3$$messa.reasoning) || 'OK').slice(0, 48);
+          setApiTestStatus({
+            loading: false,
+            ok: true,
+            msg: "".concat(def.name, " OK: \"").concat(reply, "\"")
+          });
+        case 54:
+          _context26.next = 59;
+          break;
+        case 56:
+          _context26.prev = 56;
+          _context26.t4 = _context26["catch"](1);
+          setApiTestStatus({
+            loading: false,
+            ok: false,
+            msg: "Error: ".concat(_context26.t4.message)
+          });
+        case 59:
+        case "end":
+          return _context26.stop();
       }
-      if (tempMode === 'backend') {
-        const res = await fetch(`${tempBackendUrl}/health`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const h = await res.json();
-        setApiTestStatus({
-          loading: false,
-          ok: true,
-          msg: `Connected (${h.provider}, FER ${h.fer_ready ? 'ready' : 'off'})`
-        });
-      } else {
-        const headers = {
-          'Content-Type': 'application/json'
-        };
-        if (key) headers.Authorization = `Bearer ${key}`;
-        if (def.id === 'openrouter') {
-          headers['HTTP-Referer'] = window.location.origin || 'https://sofia.app';
-          headers['X-Title'] = companionName || 'Sofia';
-        }
-        const res = await fetch(def.url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            model: modelMap[def.id],
-            messages: [{
-              role: 'user',
-              content: 'Say OK in 2 words.'
-            }],
-            max_tokens: 120
-          })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const reply = (data?.choices?.[0]?.message?.content || data?.choices?.[0]?.message?.reasoning || 'OK').slice(0, 48);
-        setApiTestStatus({
-          loading: false,
-          ok: true,
-          msg: `${def.name} OK: "${reply}"`
-        });
+    }, _callee26, null, [[1, 56]]);
+  })), [tempApiProvider, tempPollinationsModel, tempGroqModel, tempOpenrouterModel, tempOpencodeZenModel, tempGroqKey, tempOpenrouterKey, tempOpencodeZenKey, tempMode, tempBackendUrl]);
+  var saveSettings = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee27() {
+    return _regeneratorRuntime().wrap(function _callee27$(_context27) {
+      while (1) switch (_context27.prev = _context27.next) {
+        case 0:
+          setBackendUrl(tempBackendUrl);
+          setAuthToken(tempAuthToken);
+          setApiProvider(tempApiProvider);
+          setThinkingMode(tempThinkingMode);
+          setPollinationsModel(tempPollinationsModel);
+          setGroqKey(tempGroqKey);
+          setGroqModel(tempGroqModel);
+          setOpenrouterKey(tempOpenrouterKey);
+          setOpenrouterModel(tempOpenrouterModel);
+          setOpencodeZenKey(tempOpencodeZenKey);
+          setOpencodeZenModel(tempOpencodeZenModel);
+          setMode(tempMode);
+          setTheme(tempTheme);
+          localStorage.setItem('backendUrl', tempBackendUrl);
+          localStorage.setItem('appAuthToken', tempAuthToken);
+          localStorage.setItem('apiProvider', tempApiProvider);
+          localStorage.setItem('apiProviderUserSet', '1');
+          localStorage.setItem('thinkingMode', tempThinkingMode ? 'true' : 'false');
+          localStorage.setItem('pollinationsModel', tempPollinationsModel);
+          localStorage.setItem('groqKey', tempGroqKey);
+          localStorage.setItem('groqModel', tempGroqModel);
+          localStorage.setItem('openrouterKey', tempOpenrouterKey);
+          localStorage.setItem('openrouterModel', tempOpenrouterModel);
+          localStorage.setItem('opencodeZenKey', tempOpencodeZenKey);
+          localStorage.setItem('opencodeZenModel', tempOpencodeZenModel);
+          localStorage.setItem('mode', tempMode);
+          localStorage.setItem('theme', tempTheme);
+          if (!(tempMode === 'backend')) {
+            _context27.next = 39;
+            break;
+          }
+          _context27.prev = 28;
+          _context27.next = 31;
+          return fetch("".concat(tempBackendUrl, "/settings"), {
+            method: 'POST',
+            headers: getAuthHeaders({
+              'Content-Type': 'application/json'
+            }, tempAuthToken),
+            body: JSON.stringify({
+              mod: currentMod,
+              gender_mode: currentGenderMode,
+              api_provider: tempApiProvider,
+              thinking_mode: tempThinkingMode,
+              pollinations_model: tempPollinationsModel,
+              groq_key: tempGroqKey.trim(),
+              groq_model: tempGroqModel,
+              openrouter_key: tempOpenrouterKey.trim(),
+              openrouter_model: tempOpenrouterModel,
+              opencode_zen_key: tempOpencodeZenKey.trim(),
+              opencode_zen_model: tempOpencodeZenModel
+            })
+          });
+        case 31:
+          _context27.next = 33;
+          return fetchBackendState(tempBackendUrl);
+        case 33:
+          _context27.next = 35;
+          return fetchBackendProviders(tempBackendUrl);
+        case 35:
+          _context27.next = 39;
+          break;
+        case 37:
+          _context27.prev = 37;
+          _context27.t0 = _context27["catch"](28);
+        case 39:
+          if (tempMode !== 'tiny_local' && window.LocalTinyAI && window.LocalTinyAI.isLoaded()) {
+            window.LocalTinyAI.unload().then(function () {
+              return refreshTinyCache();
+            }).catch(function () {});
+          }
+          setShowSettingsModal(false);
+          showToast('Settings saved');
+        case 42:
+        case "end":
+          return _context27.stop();
       }
-    } catch (err) {
-      setApiTestStatus({
-        loading: false,
-        ok: false,
-        msg: `Error: ${err.message}`
-      });
-    }
-  }, [tempApiProvider, tempPollinationsModel, tempGroqModel, tempOpenrouterModel, tempOpencodeZenModel, tempGroqKey, tempOpenrouterKey, tempOpencodeZenKey, tempMode, tempBackendUrl]);
-  const saveSettings = useCallback(async () => {
-    setBackendUrl(tempBackendUrl);
-    setApiProvider(tempApiProvider);
-    setThinkingMode(tempThinkingMode);
-    setPollinationsModel(tempPollinationsModel);
-    setGroqKey(tempGroqKey);
-    setGroqModel(tempGroqModel);
-    setOpenrouterKey(tempOpenrouterKey);
-    setOpenrouterModel(tempOpenrouterModel);
-    setOpencodeZenKey(tempOpencodeZenKey);
-    setOpencodeZenModel(tempOpencodeZenModel);
-    setMode(tempMode);
-    setTheme(tempTheme);
-    localStorage.setItem('backendUrl', tempBackendUrl);
-    localStorage.setItem('apiProvider', tempApiProvider);
-    localStorage.setItem('apiProviderUserSet', '1');
-    localStorage.setItem('thinkingMode', tempThinkingMode ? 'true' : 'false');
-    localStorage.setItem('pollinationsModel', tempPollinationsModel);
-    localStorage.setItem('groqKey', tempGroqKey);
-    localStorage.setItem('groqModel', tempGroqModel);
-    localStorage.setItem('openrouterKey', tempOpenrouterKey);
-    localStorage.setItem('openrouterModel', tempOpenrouterModel);
-    localStorage.setItem('opencodeZenKey', tempOpencodeZenKey);
-    localStorage.setItem('opencodeZenModel', tempOpencodeZenModel);
-    localStorage.setItem('mode', tempMode);
-    localStorage.setItem('theme', tempTheme);
-    if (tempMode === 'backend') {
-      try {
-        await fetch(`${tempBackendUrl}/settings`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            mod: currentMod,
-            gender_mode: currentGenderMode,
-            api_provider: tempApiProvider,
-            thinking_mode: tempThinkingMode,
-            pollinations_model: tempPollinationsModel,
-            groq_key: tempGroqKey || undefined,
-            groq_model: tempGroqModel,
-            openrouter_key: tempOpenrouterKey || undefined,
-            openrouter_model: tempOpenrouterModel,
-            opencode_zen_key: tempOpencodeZenKey || undefined,
-            opencode_zen_model: tempOpencodeZenModel
-          })
-        });
-        await fetchBackendState(tempBackendUrl);
-      } catch (e) {}
-    }
-    setShowSettingsModal(false);
-    showToast('Settings saved');
-  }, [tempBackendUrl, tempApiProvider, tempThinkingMode, tempPollinationsModel, tempGroqKey, tempGroqModel, tempOpenrouterKey, tempOpenrouterModel, tempOpencodeZenKey, tempOpencodeZenModel, tempMode, tempTheme, currentMod, currentGenderMode, fetchBackendState, showToast]);
-  const saveEditProfile = useCallback(async () => {
-    const cleanPartnerName = (tempCompanionName || '').trim() || 'Sofia';
-    const cleanPartnerBio = (tempCompanionBio || '').trim();
-    const cleanUserName = (tempUserName || '').trim();
-    const cleanUserBio = (tempUserBio || '').trim();
-    const cleanAvatar = tempCompanionAvatar || 'sofia_avatar.jpg';
-    setUserName(cleanUserName);
-    setUserBio(cleanUserBio);
-    setCompanionName(cleanPartnerName);
-    setCompanionBio(cleanPartnerBio);
-    setCompanionAvatar(cleanAvatar);
-    let storageOk = true;
-    try {
-      localStorage.setItem('userName', cleanUserName);
-      localStorage.setItem('userBio', cleanUserBio);
-      localStorage.setItem('companionName', cleanPartnerName);
-      localStorage.setItem('companionBio', cleanPartnerBio);
-      localStorage.setItem('companionAvatar', cleanAvatar);
-    } catch (e) {
-      storageOk = false;
-      try {
-        localStorage.setItem('companionAvatar', 'sofia_avatar.jpg');
-      } catch (inner) {}
-    }
-    syncDynamicAppIdentity(cleanPartnerName, cleanAvatar);
-    if (mode === 'backend') {
-      try {
-        await fetch(`${backendUrl}/profile/me`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            user_name: cleanUserName,
-            bio: cleanUserBio
-          })
-        });
-        await fetch(`${backendUrl}/profile/companion`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            name: cleanPartnerName,
-            bio: cleanPartnerBio,
-            avatar: cleanAvatar
-          })
-        });
-      } catch (e) {}
-    }
-    setShowEditProfile(false);
-    showToast(storageOk ? `Updated identity to ${cleanPartnerName}` : 'Profile updated (photo too large for local storage)');
-  }, [tempUserName, tempUserBio, tempCompanionName, tempCompanionBio, tempCompanionAvatar, mode, backendUrl, showToast]);
-  const handleReset = useCallback(async () => {
-    if (!window.confirm('Reset conversation and bond progress?')) return;
-    Object.values(typingIntervals.current).forEach(id => clearInterval(id));
-    typingIntervals.current = {};
-    voiceTimersRef.current.forEach(id => clearTimeout(id));
-    voiceTimersRef.current = [];
-    if (mode === 'backend') {
-      try {
-        await fetch(`${backendUrl}/reset`, {
-          method: 'POST'
-        });
-      } catch (e) {}
-    }
-    const blank = {
-      affection: 0,
-      level: 1,
-      xp: 0,
-      streak: 1,
-      messagesCount: 0,
-      achievements: []
-    };
-    seenAchievementsRef.current = new Set();
-    setLocalState(blank);
-    setFerResult(null);
-    setFerPreviewUrl('');
-    const defaultMems = ['Masala chai', 'Late-night drives'];
-    setMemories(defaultMems);
-    localStorage.setItem('userMemories', JSON.stringify(defaultMems));
-    setMessages([]);
-    localStorage.removeItem('localChatHistory');
-    localStorage.setItem('localState', JSON.stringify(blank));
-    if (mode === 'backend') {
-      fetchProfile(backendUrl);
-      fetchBackendState(backendUrl);
-    }
-    showToast('Conversation reset');
-  }, [mode, backendUrl, showToast, fetchProfile, fetchBackendState]);
-  const intimacyInfo = useMemo(() => {
-    const pts = localState.affection || 0;
+    }, _callee27, null, [[28, 37]]);
+  })), [tempBackendUrl, tempApiProvider, tempThinkingMode, tempPollinationsModel, tempGroqKey, tempGroqModel, tempOpenrouterKey, tempOpenrouterModel, tempOpencodeZenKey, tempOpencodeZenModel, tempMode, tempTheme, currentMod, currentGenderMode, fetchBackendState, showToast]);
+  var saveEditProfile = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee28() {
+    var cleanPartnerName, cleanPartnerBio, cleanUserName, cleanUserBio, cleanAvatar, storageOk;
+    return _regeneratorRuntime().wrap(function _callee28$(_context28) {
+      while (1) switch (_context28.prev = _context28.next) {
+        case 0:
+          cleanPartnerName = (tempCompanionName || '').trim() || 'Sofia';
+          cleanPartnerBio = (tempCompanionBio || '').trim();
+          cleanUserName = (tempUserName || '').trim();
+          cleanUserBio = (tempUserBio || '').trim();
+          cleanAvatar = tempCompanionAvatar || 'sofia_avatar.jpg';
+          setUserName(cleanUserName);
+          setUserBio(cleanUserBio);
+          setCompanionName(cleanPartnerName);
+          setCompanionBio(cleanPartnerBio);
+          setCompanionAvatar(cleanAvatar);
+          storageOk = true;
+          try {
+            localStorage.setItem('userName', cleanUserName);
+            localStorage.setItem('userBio', cleanUserBio);
+            localStorage.setItem('companionName', cleanPartnerName);
+            localStorage.setItem('companionBio', cleanPartnerBio);
+            localStorage.setItem('companionAvatar', cleanAvatar);
+          } catch (e) {
+            storageOk = false;
+            try {
+              localStorage.setItem('companionAvatar', 'sofia_avatar.jpg');
+            } catch (inner) {}
+          }
+          syncDynamicAppIdentity(cleanPartnerName, cleanAvatar);
+          if (!(mode === 'backend')) {
+            _context28.next = 23;
+            break;
+          }
+          _context28.prev = 14;
+          _context28.next = 17;
+          return fetch("".concat(backendUrl, "/profile/me"), {
+            method: 'PUT',
+            headers: getAuthHeaders({
+              'Content-Type': 'application/json'
+            }),
+            body: JSON.stringify({
+              user_name: cleanUserName,
+              bio: cleanUserBio
+            })
+          });
+        case 17:
+          _context28.next = 19;
+          return fetch("".concat(backendUrl, "/profile/companion"), {
+            method: 'PUT',
+            headers: getAuthHeaders({
+              'Content-Type': 'application/json'
+            }),
+            body: JSON.stringify({
+              name: cleanPartnerName,
+              bio: cleanPartnerBio,
+              avatar: cleanAvatar
+            })
+          });
+        case 19:
+          _context28.next = 23;
+          break;
+        case 21:
+          _context28.prev = 21;
+          _context28.t0 = _context28["catch"](14);
+        case 23:
+          setShowEditProfile(false);
+          showToast(storageOk ? "Updated identity to ".concat(cleanPartnerName) : 'Profile updated (photo too large for local storage)');
+        case 25:
+        case "end":
+          return _context28.stop();
+      }
+    }, _callee28, null, [[14, 21]]);
+  })), [tempUserName, tempUserBio, tempCompanionName, tempCompanionBio, tempCompanionAvatar, mode, backendUrl, showToast]);
+  var handleReset = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee29() {
+    var blank, defaultMems;
+    return _regeneratorRuntime().wrap(function _callee29$(_context29) {
+      while (1) switch (_context29.prev = _context29.next) {
+        case 0:
+          if (window.confirm('Reset conversation and bond progress?')) {
+            _context29.next = 2;
+            break;
+          }
+          return _context29.abrupt("return");
+        case 2:
+          Object.values(typingIntervals.current).forEach(function (id) {
+            return clearInterval(id);
+          });
+          typingIntervals.current = {};
+          if (!(mode === 'backend')) {
+            _context29.next = 12;
+            break;
+          }
+          _context29.prev = 5;
+          _context29.next = 8;
+          return fetch("".concat(backendUrl, "/reset"), {
+            method: 'POST',
+            headers: getAuthHeaders()
+          });
+        case 8:
+          _context29.next = 12;
+          break;
+        case 10:
+          _context29.prev = 10;
+          _context29.t0 = _context29["catch"](5);
+        case 12:
+          blank = {
+            affection: 0,
+            level: 1,
+            xp: 0,
+            streak: 1,
+            messagesCount: 0,
+            achievements: []
+          };
+          seenAchievementsRef.current = new Set();
+          setLocalState(blank);
+          setFerResult(null);
+          setFerPreviewUrl('');
+          defaultMems = ['Masala chai', 'Late-night drives'];
+          setMemories(defaultMems);
+          localStorage.setItem('userMemories', JSON.stringify(defaultMems));
+          setMessages([]);
+          localStorage.removeItem('localChatHistory');
+          localStorage.setItem('localState', JSON.stringify(blank));
+          if (mode === 'backend') {
+            fetchProfile(backendUrl);
+            fetchBackendState(backendUrl);
+          }
+          showToast('Conversation reset');
+        case 25:
+        case "end":
+          return _context29.stop();
+      }
+    }, _callee29, null, [[5, 10]]);
+  })), [mode, backendUrl, showToast, fetchProfile, fetchBackendState]);
+  var intimacyInfo = useMemo(function () {
+    var pts = localState.affection || 0;
     if (pts < 150) return {
       name: 'Sweethearts',
       nextMin: 0,
@@ -5447,11 +7371,11 @@ const App = () => {
       color: 'from-purple-500 to-pink-500'
     };
   }, [localState.affection]);
-  const intimacyProgress = useMemo(() => {
-    const range = intimacyInfo.nextMax - intimacyInfo.nextMin;
+  var intimacyProgress = useMemo(function () {
+    var range = intimacyInfo.nextMax - intimacyInfo.nextMin;
     return Math.min(100, Math.max(0, (localState.affection - intimacyInfo.nextMin) / range * 100));
   }, [localState.affection, intimacyInfo]);
-  const activeProviderCfg = FREE_PROVIDERS[apiProvider] || FREE_PROVIDERS.pollinations;
+  var activeProviderCfg = FREE_PROVIDERS[apiProvider] || FREE_PROVIDERS.pollinations;
   return React.createElement("div", {
     className: "flex w-full overflow-hidden font-body app-shell-height",
     style: {
@@ -5459,50 +7383,82 @@ const App = () => {
     }
   }, React.createElement(ToastBanner, {
     toast: toastMsg,
-    onDismiss: () => setToastMsg('')
+    onDismiss: function onDismiss() {
+      return setToastMsg('');
+    }
   }), sidebarOpen && React.createElement("div", {
     className: "fixed inset-0 z-30 lg:hidden animate-fade-in",
     style: {
       backgroundColor: 'var(--color-scrim)'
     },
-    onClick: () => setSidebarOpen(false),
+    onClick: function onClick() {
+      return setSidebarOpen(false);
+    },
     "aria-hidden": "true"
   }), React.createElement(SidebarPanel, {
     sidebarOpen: sidebarOpen,
-    onCloseSidebar: () => setSidebarOpen(false),
+    onCloseSidebar: function onCloseSidebar() {
+      return setSidebarOpen(false);
+    },
     mode: mode,
     lastActiveModeLabel: lastActiveModeLabel,
     companionAvatar: companionAvatar,
     companionName: companionName,
     companionBio: companionBio,
     currentGenderMode: currentGenderMode,
-    onChangeGender: g => {
+    onChangeGender: function onChangeGender(g) {
       setCurrentGenderMode(g);
+      var defaultGfBio = '22 · Design student, masala chai & late-night banter ✨';
+      var defaultBfBio = '23 · Music producer, late-night coffee & long drives ✨';
+      var isDefaultName = !companionName || companionName === 'Sofia' || companionName === 'Leo';
+      var nextName = isDefaultName ? g === 'boyfriend' ? 'Leo' : 'Sofia' : companionName;
+      var isDefaultBio = !companionBio || companionBio === defaultGfBio || companionBio === defaultBfBio;
+      var nextBio = isDefaultBio ? g === 'boyfriend' ? defaultBfBio : defaultGfBio : companionBio;
+      if (isDefaultName) {
+        setCompanionName(nextName);
+        localStorage.setItem('companionName', nextName);
+      }
+      if (isDefaultBio) {
+        setCompanionBio(nextBio);
+        localStorage.setItem('companionBio', nextBio);
+      }
       if (mode === 'backend') {
-        fetch(`${backendUrl}/settings`, {
+        fetch("".concat(backendUrl, "/settings"), {
           method: 'POST',
-          headers: {
+          headers: getAuthHeaders({
             'Content-Type': 'application/json'
-          },
+          }),
           body: JSON.stringify({
             gender_mode: g
           })
-        }).catch(() => {});
+        }).catch(function () {});
+        if (isDefaultName || isDefaultBio) {
+          fetch("".concat(backendUrl, "/profile/companion"), {
+            method: 'PUT',
+            headers: getAuthHeaders({
+              'Content-Type': 'application/json'
+            }),
+            body: JSON.stringify({
+              name: nextName,
+              bio: nextBio
+            })
+          }).catch(function () {});
+        }
       }
     },
     currentMod: currentMod,
-    onChangeMod: m => {
+    onChangeMod: function onChangeMod(m) {
       setCurrentMod(m);
       if (mode === 'backend') {
-        fetch(`${backendUrl}/settings`, {
+        fetch("".concat(backendUrl, "/settings"), {
           method: 'POST',
-          headers: {
+          headers: getAuthHeaders({
             'Content-Type': 'application/json'
-          },
+          }),
           body: JSON.stringify({
             mod: m
           })
-        }).catch(() => {});
+        }).catch(function () {});
       }
     },
     moodVal: moodVal,
@@ -5512,32 +7468,50 @@ const App = () => {
     intimacyProgress: intimacyProgress,
     localState: localState,
     memories: memories,
-    onAddMemory: tag => setMemories(p => p.includes(tag) ? p : [...p, tag]),
-    onRemoveMemory: tag => setMemories(p => p.filter(t => t !== tag)),
+    onAddMemory: function onAddMemory(tag) {
+      return setMemories(function (p) {
+        return p.includes(tag) ? p : [].concat(_toConsumableArray(p), [tag]);
+      });
+    },
+    onRemoveMemory: function onRemoveMemory(tag) {
+      return setMemories(function (p) {
+        return p.filter(function (t) {
+          return t !== tag;
+        });
+      });
+    },
     ttsEnabled: ttsEnabled,
-    onToggleTts: () => setTtsEnabled(v => !v),
+    onToggleTts: function onToggleTts() {
+      return setTtsEnabled(function (v) {
+        return !v;
+      });
+    },
     responseStyle: responseStyle,
     onChangeStyle: setResponseStyle,
     theme: theme,
-    onToggleTheme: () => setTheme(t => t === 'light' ? 'dark' : 'light'),
-    onOpenEditProfile: () => {
+    onToggleTheme: function onToggleTheme() {
+      return setTheme(function (t) {
+        return t === 'light' ? 'dark' : 'light';
+      });
+    },
+    onOpenEditProfile: function onOpenEditProfile() {
       setSidebarOpen(false);
       setShowEditProfile(true);
     },
-    onOpenFer: () => {
+    onOpenFer: function onOpenFer() {
       setSidebarOpen(false);
       setShowFerModal(true);
     },
-    onOpenSettings: () => {
+    onOpenSettings: function onOpenSettings() {
       setSidebarOpen(false);
       setShowSettingsModal(true);
     },
-    onOpenTinyAi: () => {
+    onOpenTinyAi: function onOpenTinyAi() {
       setSidebarOpen(false);
       setShowTinyAiModal(true);
     },
     tinyAiStatus: tinyAiStatus,
-    onOpenTinyTts: () => {
+    onOpenTinyTts: function onOpenTinyTts() {
       setSidebarOpen(false);
       setShowTinyTtsModal(true);
     },
@@ -5547,18 +7521,27 @@ const App = () => {
     className: "flex-1 flex flex-col h-full relative z-10 min-w-0"
   }, React.createElement(TopAppBar, {
     sidebarOpen: sidebarOpen,
-    onOpenSidebar: () => setSidebarOpen(true),
+    onOpenSidebar: function onOpenSidebar() {
+      return setSidebarOpen(true);
+    },
     companionAvatar: companionAvatar,
     companionName: companionName,
     currentMod: currentMod,
-    providerName: mode === 'tiny_local' ? tinyAiStatus?.name || 'Tiny AI' : mode === 'local' ? 'Offline Rules' : activeProviderCfg.name,
+    currentGenderMode: currentGenderMode,
+    providerName: mode === 'tiny_local' ? (tinyAiStatus === null || tinyAiStatus === void 0 ? void 0 : tinyAiStatus.name) || 'Tiny AI' : mode === 'local' ? 'Offline Rules' : activeProviderCfg.name,
     isTyping: isTyping,
     ferResult: ferResult,
     moodLabel: MOOD_STATES[moodVal].label,
-    onOpenFer: () => setShowFerModal(true),
-    onOpenGift: () => setShowGiftModal(true),
+    onOpenFer: function onOpenFer() {
+      return setShowFerModal(true);
+    },
+    onOpenGift: function onOpenGift() {
+      return setShowGiftModal(true);
+    },
     onStartCall: callSession.startCall,
-    onOpenSettings: () => setShowSettingsModal(true)
+    onOpenSettings: function onOpenSettings() {
+      return setShowSettingsModal(true);
+    }
   }), React.createElement("div", {
     className: "flex-1 relative overflow-hidden flex flex-col"
   }, React.createElement("div", {
@@ -5566,14 +7549,14 @@ const App = () => {
     role: "log",
     "aria-live": "polite",
     "aria-label": "Conversation",
-    onScroll: e => {
-      const el = e.currentTarget;
+    onScroll: function onScroll(e) {
+      var el = e.currentTarget;
       setShowScrollBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 120);
     },
     className: "flex-1 overflow-y-auto overscroll-contain px-3 sm:px-6 pt-4 pb-3 space-y-2.5 max-w-3xl w-full mx-auto"
-  }, messages.map((msg, idx) => {
-    const prev = idx > 0 ? messages[idx - 1] : null;
-    const isConsecutive = !!prev && prev.role === msg.role && new Date(msg.timestamp) - new Date(prev.timestamp) < 120000;
+  }, messages.map(function (msg, idx) {
+    var prev = idx > 0 ? messages[idx - 1] : null;
+    var isConsecutive = !!prev && prev.role === msg.role && new Date(msg.timestamp) - new Date(prev.timestamp) < 120000;
     return React.createElement(ChatMessageBubble, {
       key: msg.id,
       msg: msg,
@@ -5584,7 +7567,7 @@ const App = () => {
       onOpenLightbox: setActiveLightboxImage
     });
   }), messages.length <= 1 && React.createElement(QuickStarters, {
-    providerName: mode === 'tiny_local' ? tinyAiStatus?.name || 'Tiny AI' : mode === 'local' ? 'Offline Rules' : activeProviderCfg.name,
+    providerName: mode === 'tiny_local' ? (tinyAiStatus === null || tinyAiStatus === void 0 ? void 0 : tinyAiStatus.name) || 'Tiny AI' : mode === 'local' ? 'Offline Rules' : activeProviderCfg.name,
     onSelect: handleSendMessage
   }), isTyping && React.createElement("div", {
     className: "flex gap-2.5 items-center mt-2"
@@ -5596,7 +7579,7 @@ const App = () => {
     className: "w-full h-full object-cover"
   })), React.createElement("div", {
     className: "bubble-ai rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5",
-    "aria-label": `${companionName} is typing`
+    "aria-label": "".concat(companionName, " is typing")
   }, React.createElement("span", {
     className: "w-2 h-2 rounded-full bg-pastelPink-500 dark:bg-plum-400 typing-dot"
   }), React.createElement("span", {
@@ -5605,7 +7588,7 @@ const App = () => {
     className: "w-2 h-2 rounded-full bg-pastelPink-500 dark:bg-plum-400 typing-dot"
   })))), showScrollBottom && React.createElement("button", {
     type: "button",
-    onClick: () => {
+    onClick: function onClick() {
       setShowScrollBottom(false);
       scrollToBottom(true);
     },
@@ -5624,16 +7607,24 @@ const App = () => {
     listeningPartial: chatDictation.partialText,
     onToggleVoice: chatDictation.toggleDictation,
     showEmojiPicker: showEmojiPicker,
-    onToggleEmojiPicker: () => setShowEmojiPicker(v => !v),
-    onInsertEmoji: em => {
-      setInputValue(p => p + em);
-      setShowEmojiPicker(false);
-      textareaRef.current?.focus();
+    onToggleEmojiPicker: function onToggleEmojiPicker() {
+      return setShowEmojiPicker(function (v) {
+        return !v;
+      });
     },
+    onInsertEmoji: function onInsertEmoji(em) {
+      var _textareaRef$current;
+      setInputValue(function (p) {
+        return p + em;
+      });
+      setShowEmojiPicker(false);
+      (_textareaRef$current = textareaRef.current) === null || _textareaRef$current === void 0 ? void 0 : _textareaRef$current.focus();
+    },
+    onErrorToast: showToast,
     textareaRef: textareaRef
   })), React.createElement(FerScannerModal, {
     isOpen: showFerModal,
-    onClose: () => {
+    onClose: function onClose() {
       stopCamera();
       setShowFerModal(false);
     },
@@ -5641,7 +7632,11 @@ const App = () => {
     cameraActive: cameraActive,
     cameraFacing: cameraFacing,
     liveScanActive: liveScanActive,
-    onToggleLiveScan: () => setLiveScanActive(v => !v),
+    onToggleLiveScan: function onToggleLiveScan() {
+      return setLiveScanActive(function (v) {
+        return !v;
+      });
+    },
     onToggleFacing: toggleCameraFacing,
     ferBusy: ferBusy,
     ferPreviewUrl: ferPreviewUrl,
@@ -5652,28 +7647,34 @@ const App = () => {
     onStopCamera: stopCamera,
     onAnalyze: analyzeFerFromSource,
     onClearScan: clearFerScan,
-    onSyncChat: () => {
-      const emoText = `I just scanned my expression (${ferResult.emotion}). How are you feeling with me right now?`;
+    onSyncChat: function onSyncChat() {
+      var emoText = "I just scanned my expression (".concat(ferResult.emotion, "). How are you feeling with me right now?");
       stopCamera();
       setShowFerModal(false);
       handleSendMessage(emoText);
     }
   }), React.createElement(GiftTrayModal, {
     isOpen: showGiftModal,
-    onClose: () => setShowGiftModal(false),
+    onClose: function onClose() {
+      return setShowGiftModal(false);
+    },
     companionName: companionName,
     giftNote: giftNote,
     onChangeGiftNote: setGiftNote,
     onSendGift: handleSendGift
   }), React.createElement(SettingsModal, {
     isOpen: showSettingsModal,
-    onClose: () => setShowSettingsModal(false),
+    onClose: function onClose() {
+      return setShowSettingsModal(false);
+    },
     tempTheme: tempTheme,
     setTempTheme: setTempTheme,
     tempMode: tempMode,
     setTempMode: setTempMode,
     tempBackendUrl: tempBackendUrl,
     setTempBackendUrl: setTempBackendUrl,
+    tempAuthToken: tempAuthToken,
+    setTempAuthToken: setTempAuthToken,
     tempApiProvider: tempApiProvider,
     setTempApiProvider: setTempApiProvider,
     tempPollinationsModel: tempPollinationsModel,
@@ -5695,12 +7696,12 @@ const App = () => {
     backendProvidersInfo: backendProvidersInfo,
     apiTestStatus: apiTestStatus,
     onTestConnection: testProviderConnection,
-    onOpenTinyAi: () => {
+    onOpenTinyAi: function onOpenTinyAi() {
       setShowSettingsModal(false);
       setShowTinyAiModal(true);
     },
     tinyAiStatus: tinyAiStatus,
-    onOpenTinyTts: () => {
+    onOpenTinyTts: function onOpenTinyTts() {
       setShowSettingsModal(false);
       setShowTinyTtsModal(true);
     },
@@ -5708,21 +7709,25 @@ const App = () => {
     onSave: saveSettings
   }), React.createElement(TinyAiModal, {
     isOpen: showTinyAiModal,
-    onClose: () => setShowTinyAiModal(false),
+    onClose: function onClose() {
+      return setShowTinyAiModal(false);
+    },
     tinyAiStatus: tinyAiStatus,
     cachedModels: cachedTinyModels,
     downloadProgress: tinyDownloadProgress,
     downloadingId: tinyDownloadingId,
     tinyError: tinyError,
     onDownloadModel: handleDownloadTinyModel,
-    onCancelDownload: () => {
+    onCancelDownload: function onCancelDownload() {
       if (window.LocalTinyAI) window.LocalTinyAI.cancelActiveDownload();
     },
     onDeleteModel: handleDeleteTinyModel,
     onLoadLocalFile: handleLoadLocalTinyFile
   }), React.createElement(TinyTtsModal, {
     isOpen: showTinyTtsModal,
-    onClose: () => setShowTinyTtsModal(false),
+    onClose: function onClose() {
+      return setShowTinyTtsModal(false);
+    },
     tinyTtsStatus: tinyTtsStatus,
     cachedVoices: cachedTtsVoices,
     downloadProgress: ttsDownloadProgress,
@@ -5731,14 +7736,16 @@ const App = () => {
     currentGenderMode: currentGenderMode,
     speechLang: callSession.speechLang,
     onDownloadVoice: handleDownloadTinyTtsVoice,
-    onCancelDownload: () => {
+    onCancelDownload: function onCancelDownload() {
       if (window.LocalTinyTTS) window.LocalTinyTTS.cancelActiveDownload();
     },
     onDeleteVoice: handleDeleteTinyTtsVoice,
     onTestVoice: handleTestTinyTtsVoice
   }), React.createElement(EditProfileModal, {
     isOpen: showEditProfile,
-    onClose: () => setShowEditProfile(false),
+    onClose: function onClose() {
+      return setShowEditProfile(false);
+    },
     tempCompanionAvatar: tempCompanionAvatar,
     setTempCompanionAvatar: setTempCompanionAvatar,
     tempCompanionName: tempCompanionName,
@@ -5776,45 +7783,61 @@ const App = () => {
     onEndCall: callSession.endCall
   }), React.createElement(LightboxModal, {
     imageUrl: activeLightboxImage,
-    onClose: () => setActiveLightboxImage(null)
+    onClose: function onClose() {
+      return setActiveLightboxImage(null);
+    }
   }));
 };
-class UIErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
+var UIErrorBoundary = function (_React$Component) {
+  _inherits(UIErrorBoundary, _React$Component);
+  var _super = _createSuper(UIErrorBoundary);
+  function UIErrorBoundary(props) {
+    var _this;
+    _classCallCheck(this, UIErrorBoundary);
+    _this = _super.call(this, props);
+    _this.state = {
       hasError: false,
       errMsg: ''
     };
+    return _this;
   }
-  static getDerivedStateFromError(error) {
-    return {
-      hasError: true,
-      errMsg: error?.message || 'Unexpected UI error'
-    };
-  }
-  render() {
-    if (this.state.hasError) {
-      return React.createElement("div", {
-        className: "min-h-screen flex items-center justify-center p-6 text-center bg-cream-50 dark:bg-plum-950 text-slate-900 dark:text-white"
-      }, React.createElement("div", {
-        className: "surface-modal max-w-sm w-full rounded-3xl p-6 space-y-4"
-      }, React.createElement("h2", {
-        className: "font-heading font-bold text-lg"
-      }, "Something went wrong"), React.createElement("p", {
-        className: "text-xs opacity-80 break-words"
-      }, this.state.errMsg), React.createElement("button", {
-        type: "button",
-        onClick: () => this.setState({
-          hasError: false,
-          errMsg: ''
-        }),
-        className: "w-full min-h-[44px] rounded-xl bg-pastelPink-500 text-white text-xs font-bold"
-      }, "Recover Screen")));
+  _createClass(UIErrorBoundary, [{
+    key: "render",
+    value: function render() {
+      var _this2 = this;
+      if (this.state.hasError) {
+        return React.createElement("div", {
+          className: "min-h-screen flex items-center justify-center p-6 text-center bg-cream-50 dark:bg-plum-950 text-slate-900 dark:text-white"
+        }, React.createElement("div", {
+          className: "surface-modal max-w-sm w-full rounded-3xl p-6 space-y-4"
+        }, React.createElement("h2", {
+          className: "font-heading font-bold text-lg"
+        }, "Something went wrong"), React.createElement("p", {
+          className: "text-xs opacity-80 break-words"
+        }, this.state.errMsg), React.createElement("button", {
+          type: "button",
+          onClick: function onClick() {
+            return _this2.setState({
+              hasError: false,
+              errMsg: ''
+            });
+          },
+          className: "w-full min-h-[44px] rounded-xl bg-pastelPink-500 text-white text-xs font-bold"
+        }, "Recover Screen")));
+      }
+      return this.props.children;
     }
-    return this.props.children;
-  }
-}
-const container = document.getElementById('root');
-const root = ReactDOM.createRoot(container);
+  }], [{
+    key: "getDerivedStateFromError",
+    value: function getDerivedStateFromError(error) {
+      return {
+        hasError: true,
+        errMsg: (error === null || error === void 0 ? void 0 : error.message) || 'Unexpected UI error'
+      };
+    }
+  }]);
+  return UIErrorBoundary;
+}(React.Component);
+var container = document.getElementById('root');
+var root = ReactDOM.createRoot(container);
 root.render(React.createElement(UIErrorBoundary, null, React.createElement(App, null)));

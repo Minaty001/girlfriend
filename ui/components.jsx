@@ -199,8 +199,7 @@ const Icon = ({ name, className = 'w-5 h-5 shrink-0' }) => {
 };
 
 // ─── Focus-Trapped Accessible Dialog Wrapper ─────────────────────────
-const ModalDialog = ({ isOpen, onClose, titleId, maxWidth = 'max-w-md', children }) => {
-  const panelRef = useRef(null);
+function useFocusTrap(isOpen, panelRef, onClose) {
   const openerRef = useRef(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -254,7 +253,12 @@ const ModalDialog = ({ isOpen, onClose, titleId, maxWidth = 'max-w-md', children
         openerRef.current.focus();
       }
     };
-  }, [isOpen]);
+  }, [isOpen, panelRef]);
+}
+
+const ModalDialog = ({ isOpen, onClose, titleId, maxWidth = 'max-w-md', children }) => {
+  const panelRef = useRef(null);
+  useFocusTrap(isOpen, panelRef, onClose);
 
   if (!isOpen) return null;
 
@@ -491,6 +495,7 @@ const TopAppBar = memo(({
   companionAvatar,
   companionName,
   currentMod,
+  currentGenderMode,
   providerName,
   isTyping,
   ferResult,
@@ -528,7 +533,11 @@ const TopAppBar = memo(({
             {companionName}
           </h1>
           <span className="shrink-0 whitespace-nowrap text-[11px] bg-pastelPink-100 dark:bg-plum-800 text-pastelPink-700 dark:text-plum-100 px-2 py-0.5 rounded-full font-semibold capitalize">
-            {currentMod}
+            {(() => {
+              const md = MOD_DEFINITIONS.find((x) => x.key === currentMod);
+              if (!md) return currentMod;
+              return currentGenderMode === 'boyfriend' && md.bfName ? md.bfName : md.name;
+            })()}
           </span>
         </div>
         <p className="text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
@@ -837,7 +846,7 @@ const SidebarPanel = memo(({
                     }`}
                   >
                     <Icon name={m.icon} className="w-4 h-4" />
-                    <span className="truncate max-w-full">{m.name}</span>
+                    <span className="truncate max-w-full">{currentGenderMode === 'boyfriend' && m.bfName ? m.bfName : m.name}</span>
                   </button>
                 ))}
               </div>
@@ -1059,6 +1068,7 @@ const ChatComposer = memo(({
   showEmojiPicker,
   onToggleEmojiPicker,
   onInsertEmoji,
+  onErrorToast,
   textareaRef,
 }) => (
   <footer
@@ -1109,17 +1119,16 @@ const ChatComposer = memo(({
           type="file"
           accept="image/*"
           className="hidden"
-          onChange={(e) => {
+          onChange={async (e) => {
             const file = e.target.files && e.target.files[0];
             e.target.value = '';
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              if (typeof ev.target?.result === 'string') {
-                onSend('Shared a photo', 'image', ev.target.result);
-              }
-            };
-            reader.readAsDataURL(file);
+            try {
+              const compressed = await compressImageFile(file, 720);
+              if (compressed) onSend('Shared a photo', 'image', compressed);
+            } catch (err) {
+              if (onErrorToast) onErrorToast((err && err.message) || 'Could not load photo.');
+            }
           }}
         />
       </label>

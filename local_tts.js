@@ -258,7 +258,7 @@
 
   // ─── Hinglish / Hindi / English Phonetic Text Engine ─────────────
   const HINGLISH_WORD_MAP = {
-    main: 'मैं', mein: 'में', me: 'में', mujhe: 'मुझे', mujhko: 'मुझको', mera: 'मेरा', meri: 'मेरी', mere: 'मेरे',
+    main: 'मैं', mein: 'में', mujhe: 'मुझे', mujhko: 'मुझको', mera: 'मेरा', meri: 'मेरी', mere: 'मेरे',
     hum: 'हम', humara: 'हमारा', humari: 'हमारी',
     tum: 'तुम', tumhe: 'तुम्हें', tumko: 'तुम्हें', tumse: 'तुमसे', tumhara: 'तुम्हारा', tumhari: 'तुम्हारी', tumhare: 'तुम्हारे',
     tu: 'तू', tujhe: 'तुझे', tera: 'तेरा', teri: 'तेरी', tere: 'तेरे',
@@ -268,7 +268,7 @@
     kaise: 'कैसे', kaisi: 'कैसी', kaisa: 'कैसा', kab: 'कब', kahan: 'कहाँ', kaha: 'कहा', kaun: 'कौन', kon: 'कौन',
     koi: 'कोई', kuch: 'कुछ', sab: 'सब', sabhi: 'सभी',
     haan: 'हाँ', han: 'हाँ', ha: 'हाँ', nahi: 'नहीं', nhi: 'नहीं', na: 'ना', naa: 'ना', mat: 'मत',
-    arre: 'अरे', are: 'अरे', oye: 'ओये', yaar: 'यार', jaan: 'जान', jaanu: 'जानू', pyaar: 'प्यार', pyar: 'प्यार',
+    arre: 'अरे', oye: 'ओये', yaar: 'यार', jaan: 'जान', jaanu: 'जानू', pyaar: 'प्यार', pyar: 'प्यार',
     dil: 'दिल', mohabbat: 'मोहब्बत', ishq: 'इश्क़', khushi: 'ख़ुशी', khush: 'ख़ुश', udaas: 'उदास', gussa: 'गुस्सा', naraz: 'नाराज़',
     pagal: 'पागल', badmash: 'बदमाश', sona: 'सोना', neend: 'नींद', sapna: 'सपना',
     khana: 'खाना', khaya: 'खाया', khayi: 'खाई', pani: 'पानी', chai: 'चाय', bhookh: 'भूख',
@@ -283,7 +283,7 @@
     samajh: 'समझ', samjho: 'समझो', lag: 'लग', laga: 'लगा', lagi: 'लगी', lagta: 'लगता', lagti: 'लगती',
     rehti: 'रहती', rehta: 'रहता', uthti: 'उठती', uthta: 'उठता', chalo: 'चलो', chal: 'चल',
     ghar: 'घर', kaam: 'काम', padh: 'पढ़', padhai: 'पढ़ाई', gaana: 'गाना', baat: 'बात', baatein: 'बातें',
-    saath: 'साथ', paas: 'पास', door: 'दूर', aur: 'और', par: 'पर', lekin: 'लेकिन', agar: 'अगर', toh: 'तो', to: 'तो',
+    saath: 'साथ', paas: 'पास', door: 'दूर', aur: 'और', par: 'पर', lekin: 'लेकिन', agar: 'अगर', toh: 'तो',
     bhi: 'भी', sirf: 'सिर्फ़', pehle: 'पहले', baad: 'बाद', ke: 'के', ki: 'की', ka: 'का', ko: 'को', se: 'से', pe: 'पे',
     khali: 'खाली', bore: 'बोर', bhai: 'भाई', waise: 'वैसे', matlab: 'मतलब', sach: 'सच', jhooth: 'झूठ',
     namaste: 'नमस्ते', shukriya: 'शुक्रिया', alvida: 'अलविदा', bilkul: 'बिल्कुल', zaroor: 'ज़रूर',
@@ -354,6 +354,9 @@
       const req = tx.objectStore(DB_STORE).get(key);
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => reject(req.error);
+      tx.oncomplete = () => { try { db.close(); } catch (e) {} };
+      tx.onerror = () => { try { db.close(); } catch (e) {} };
+      tx.onabort = () => { try { db.close(); } catch (e) {} };
     });
   }
 
@@ -362,8 +365,9 @@
     return new Promise((resolve, reject) => {
       const tx = db.transaction(DB_STORE, 'readwrite');
       tx.objectStore(DB_STORE).put(val, key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
+      tx.oncomplete = () => { try { db.close(); } catch (e) {} resolve(); };
+      tx.onerror = () => { try { db.close(); } catch (e) {} reject(tx.error); };
+      tx.onabort = () => { try { db.close(); } catch (e) {} reject(tx.error || new Error('Aborted')); };
     });
   }
 
@@ -372,8 +376,9 @@
     return new Promise((resolve, reject) => {
       const tx = db.transaction(DB_STORE, 'readwrite');
       tx.objectStore(DB_STORE).delete(key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
+      tx.oncomplete = () => { try { db.close(); } catch (e) {} resolve(); };
+      tx.onerror = () => { try { db.close(); } catch (e) {} reject(tx.error); };
+      tx.onabort = () => { try { db.close(); } catch (e) {} reject(tx.error || new Error('Aborted')); };
     });
   }
 
@@ -385,6 +390,8 @@
         const req = tx.objectStore(DB_STORE).getAllKeys();
         req.onsuccess = () => resolve(req.result || []);
         req.onerror = () => reject(req.error);
+        tx.oncomplete = () => { try { db.close(); } catch (e) {} };
+        tx.onerror = () => { try { db.close(); } catch (e) {} };
       });
     } catch (e) {
       return [];
@@ -400,6 +407,7 @@
   let _ortWasmBlobUrl = '';
   let _activeAudio = null;
   let _activeAudioUrl = '';
+  let _speakToken = 0;
 
   function _loadScriptOnce(src) {
     return new Promise((resolve, reject) => {
@@ -504,29 +512,40 @@
   async function _activateFromBuffers(voiceEntry, onnxBuf, jsonText) {
     await _ensureRuntimeScripts();
     const dev = detectDeviceProfile();
-    const wasmKey = dev.wasmSimd ? ENGINE_ASSETS.ortWasmSimdKey : ENGINE_ASSETS.ortWasmPlainKey;
-    const wasmBuf = await _idbGet(wasmKey);
     const piperDataBuf = await _idbGet(ENGINE_ASSETS.piperDataKey);
-    if (!wasmBuf || !piperDataBuf) {
+    if (!piperDataBuf) {
       throw new Error('Offline speech engine data missing — re-download voice once while online.');
     }
 
-    if (_ortWasmBlobUrl) {
-      try { URL.revokeObjectURL(_ortWasmBlobUrl); } catch (e) {}
-    }
-    _ortWasmBlobUrl = URL.createObjectURL(new Blob([wasmBuf], { type: 'application/wasm' }));
-
-    const ort = global.ort;
-    ort.env.wasm.numThreads = 1;
-    ort.env.wasm.simd = !!dev.wasmSimd;
-    ort.env.wasm.wasmPaths = {
-      'ort-wasm.wasm': _ortWasmBlobUrl,
-      'ort-wasm-simd.wasm': _ortWasmBlobUrl,
+    const createSessionWithWasm = async (useSimd) => {
+      const wasmKey = useSimd ? ENGINE_ASSETS.ortWasmSimdKey : ENGINE_ASSETS.ortWasmPlainKey;
+      const wasmUrl = useSimd ? ENGINE_ASSETS.ortWasmSimdUrl : ENGINE_ASSETS.ortWasmPlainUrl;
+      let wasmBuf = await _idbGet(wasmKey);
+      if (!wasmBuf && !useSimd) {
+        // Fallback when SIMD WASM fails at runtime: try fetching/caching plain WASM
+        wasmBuf = await _getOrFetchAsset(wasmKey, wasmUrl, _abortController ? _abortController.signal : undefined, null, 'engine');
+      }
+      if (!wasmBuf) throw new Error('Offline ONNX WASM engine missing.');
+      if (_ortWasmBlobUrl) {
+        try { URL.revokeObjectURL(_ortWasmBlobUrl); } catch (e) {}
+      }
+      _ortWasmBlobUrl = URL.createObjectURL(new Blob([wasmBuf], { type: 'application/wasm' }));
+      const ort = global.ort;
+      ort.env.wasm.numThreads = 1;
+      ort.env.wasm.simd = !!useSimd;
+      ort.env.wasm.wasmPaths = useSimd
+        ? { 'ort-wasm-simd.wasm': _ortWasmBlobUrl }
+        : { 'ort-wasm.wasm': _ortWasmBlobUrl };
+      return await ort.InferenceSession.create(onnxBuf, { executionProviders: ['wasm'] });
     };
 
-    const session = await ort.InferenceSession.create(onnxBuf, {
-      executionProviders: ['wasm'],
-    });
+    let session;
+    try {
+      session = await createSessionWithWasm(!!dev.wasmSimd);
+    } catch (simdErr) {
+      if (!dev.wasmSimd) throw simdErr;
+      session = await createSessionWithWasm(false);
+    }
     _ortSession = session;
     _voiceConfig = JSON.parse(jsonText);
     _activeVoice = voiceEntry;
@@ -560,7 +579,7 @@
       const jsonBuf = await _getOrFetchAsset(`voice:${entry.id}:json`, entry.jsonUrl, signal, null, 'config');
       const onnxBuf = await _getOrFetchAsset(`voice:${entry.id}:onnx`, entry.onnxUrl, signal, onProgress, 'downloading');
 
-      if (onProgress) onProgress({ loaded: 1, total: 1, percent: 100, stage: 'loading' });
+      if (onProgress) onProgress({ loaded: 0, total: 0, percent: 100, stage: 'loading' });
       const jsonText = new TextDecoder().decode(jsonBuf);
       await unload();
       const loaded = await _activateFromBuffers(entry, onnxBuf, jsonText);
@@ -604,22 +623,39 @@
 
   // ─── Speech Phonemization & WAV Synthesis ────────────────────────
   async function _phonemizeText(text, espeakVoice) {
+    if (!/[A-Za-z0-9\u0900-\u097F]/.test(String(text || ''))) return [];
     const piperDataBuf = await _idbGet(ENGINE_ASSETS.piperDataKey);
     if (!piperDataBuf) throw new Error('Phoneme data not cached.');
 
     const input = JSON.stringify([{ text }]);
     return await new Promise((resolve, reject) => {
+      let settled = false;
+      let lastErrMsg = '';
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          reject(new Error(lastErrMsg || 'Phonemizer timed out'));
+        }
+      }, 10000);
+      const finish = (fn, val) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        fn(val);
+      };
       try {
         global.createPiperPhonemize({
           print: (out) => {
             try {
               const parsed = JSON.parse(out);
-              resolve(parsed.phoneme_ids || []);
+              finish(resolve, parsed.phoneme_ids || []);
             } catch (e) {
-              reject(e);
+              finish(reject, e);
             }
           },
-          printErr: (msg) => reject(new Error(msg)),
+          printErr: (msg) => {
+            if (msg) lastErrMsg = String(msg);
+          },
           locateFile: (url) => (url.endsWith('.wasm') ? 'vendor/tts/piper_phonemize.wasm' : url),
           getPreloadedPackage: () => piperDataBuf.slice(0),
         }).then((mod) => {
@@ -631,9 +667,10 @@
             '--espeak_data',
             '/espeak-ng-data',
           ]);
-        }).catch(reject);
+          if (!settled) finish(reject, new Error(lastErrMsg || 'Phonemizer produced no output'));
+        }).catch((err) => finish(reject, err));
       } catch (err) {
-        reject(err);
+        finish(reject, err);
       }
     });
   }
@@ -676,24 +713,28 @@
     if (!clean) throw new Error('Empty text for TTS.');
 
     const ort = global.ort;
-    const cfg = _voiceConfig;
-    const espeakVoice = cfg?.espeak?.voice || 'en-us';
-    const sampleRate = cfg?.audio?.sample_rate || _activeVoice?.sampleRate || 22050;
+    const cfg = _voiceConfig || {};
+    const espeakVoice = (cfg.espeak && cfg.espeak.voice) || 'en-us';
+    const sampleRate = (cfg.audio && cfg.audio.sample_rate) || (_activeVoice && _activeVoice.sampleRate) || 22050;
     const phonemeIds = await _phonemizeText(clean, espeakVoice);
     if (!phonemeIds.length) throw new Error('No phonemes produced.');
 
-    const inf = cfg?.inference || {};
+    if (typeof BigInt !== 'function' || typeof BigInt64Array !== 'function') {
+      throw new Error('Offline Tiny TTS requires WebView BigInt support (Android 8+).');
+    }
+
+    const inf = cfg.inference || {};
     const feeds = {
       input: new ort.Tensor('int64', BigInt64Array.from(phonemeIds.map((n) => BigInt(n))), [1, phonemeIds.length]),
       input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(phonemeIds.length)]), [1]),
       scales: new ort.Tensor('float32', Float32Array.from([
-        inf.noise_scale ?? 0.667,
-        inf.length_scale ?? 1.0,
-        inf.noise_w ?? 0.8,
+        typeof inf.noise_scale === 'number' ? inf.noise_scale : 0.667,
+        typeof inf.length_scale === 'number' ? inf.length_scale : 1.0,
+        typeof inf.noise_w === 'number' ? inf.noise_w : 0.8,
       ]), [3]),
     };
-    if (cfg?.speaker_id_map && Object.keys(cfg.speaker_id_map).length > 0) {
-      feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]), [1]);
+    if (cfg.speaker_id_map && Object.keys(cfg.speaker_id_map).length > 0) {
+      feeds.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(0)]), [1]);
     }
 
     const out = await _ortSession.run(feeds);
@@ -702,6 +743,7 @@
   }
 
   function stopSpeak() {
+    _speakToken += 1;
     if (_activeAudio) {
       try {
         _activeAudio.onended = null;
@@ -719,26 +761,35 @@
 
   async function speak(rawText, { onStarted, onEnded, onError } = {}) {
     stopSpeak();
+    const myToken = _speakToken;
     try {
       const wavBlob = await synthesizeToWavBlob(rawText);
+      if (myToken !== _speakToken) return false;
       const url = URL.createObjectURL(wavBlob);
+      if (myToken !== _speakToken) {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        return false;
+      }
       const audio = new Audio(url);
       _activeAudio = audio;
       _activeAudioUrl = url;
       audio.onplay = () => {
-        if (onStarted) onStarted();
+        if (myToken === _speakToken && onStarted) onStarted();
       };
       audio.onended = () => {
+        if (myToken !== _speakToken) return;
         stopSpeak();
         if (onEnded) onEnded();
       };
       audio.onerror = (ev) => {
+        if (myToken !== _speakToken) return;
         stopSpeak();
         if (onError) onError(ev);
       };
       await audio.play();
       return true;
     } catch (err) {
+      if (myToken !== _speakToken) return false;
       stopSpeak();
       if (onError) onError(err);
       return false;
@@ -752,8 +803,8 @@
   function getStatus() {
     return {
       loaded: isLoaded(),
-      voiceId: _activeVoice?.id || '',
-      name: _activeVoice?.name || localStorage.getItem('tinyTtsVoiceName') || '',
+      voiceId: (_activeVoice && _activeVoice.id) || '',
+      name: (_activeVoice && _activeVoice.name) || localStorage.getItem('tinyTtsVoiceName') || '',
       savedId: localStorage.getItem('tinyTtsVoiceId') || '',
     };
   }
