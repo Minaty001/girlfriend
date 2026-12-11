@@ -920,6 +920,7 @@ class Brain:
         user_profile=None,
         deep_emotion=None,
         memory_context="",
+        learner=None,
     ):
         """Generate a cohesive local response without stacking repetitive prefixes/suffixes."""
         state = state or {}
@@ -974,7 +975,16 @@ class Brain:
             if e.get("role") == "assistant" and e.get("content")
         }
         candidates = [r for r in pool if r not in used_recently] or pool
-        selected = random.choice(candidates)
+        if learner is not None and hasattr(learner, "score_candidate") and len(candidates) > 1:
+            scored = sorted(
+                candidates,
+                key=lambda c: learner.score_candidate(text, c, state, analysis),
+                reverse=True,
+            )
+            top_pool = scored[:max(1, min(2, len(scored)))]
+            selected = random.choice(top_pool)
+        else:
+            selected = random.choice(candidates)
         if "{name}" in selected:
             selected = selected.replace("{name}", name_to_use)
         return selected
@@ -994,6 +1004,7 @@ class Brain:
         memory_context="",
         companion_profile=None,
         rewrite_feedback="",
+        learned_hint="",
     ):
         """Build system prompt via the editable persona harness."""
         try:
@@ -1006,6 +1017,7 @@ class Brain:
                 memory_context=memory_context,
                 companion_profile=companion_profile,
                 rewrite_feedback=rewrite_feedback,
+                learned_hint=learned_hint,
             )
         except ImportError:
             mod_key = resolve_mod_key((state or {}).get("mod", "friendly"))
@@ -1357,7 +1369,7 @@ class UserProfiler:
             return likes, dislikes
 
         sentences = re.split(r"[.!?\n]+", norm_text)
-        stop_words = r"\b(?:the|a|an|to|very|really|so|quite)\b"
+        stop_words = r"\b(?:the|a|an|to|very|really|so|quite|now|today|actually|haha+|hehe+|lol|yaar|babe)\b"
         bare_like = re.compile(r"\b(?:love|like|enjoy|adore)\s+([^,.!?\n]+)", re.I)
         bare_dislike = re.compile(r"\b(?:hate|dislike|detest|can'?t\s+stand|don'?t\s+like)\s+([^,.!?\n]+)", re.I)
         hindi_sov_like = re.compile(r"\b(?:mujhe|mjhe)\s+([^,.!?\n]+?)\s+pasand\s+hai\b", re.I)

@@ -218,12 +218,15 @@ class AuditFixesTestCase(unittest.TestCase):
         self.assertIn("EXTRA_CALLING_PACKAGE", java_src)
         self.assertIn("ensureMicPermission", java_src)
         self.assertIn("startNativeListen(final String langTag)", java_src)
+        self.assertIn("speechResetNeeded", java_src)
+        self.assertIn("2200L", java_src)
 
         with open(os.path.join(root_dir, "script.js"), "r", encoding="utf-8") as f:
             js_bundle = f.read()
         self.assertIn("startUnifiedSpeechCapture", js_bundle)
         self.assertIn("useChatDictation", js_bundle)
         self.assertIn("tapCallOrb", js_bundle)
+        self.assertNotIn("Paused after silence", js_bundle)
 
     def test_offline_tiny_tts_catalog_and_device_recommender(self):
         import json

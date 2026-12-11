@@ -1,0 +1,121 @@
+topic: "Biological Brain vs. Neural Networks, Continual Chat Learning & Zero-Interruption Idle Personality Consolidation for Sofia"
+date: "2026-12-11"
+time_range: "since 2024"
+
+items:
+  # Group 1: Biological Brain Foundations
+  - id: 1
+    name: "Hippocampal-Neocortical Systems Consolidation (CLS)"
+    category: "Biological Brain & Neuro-Inspired Consolidation"
+    summary: "Fast episodic capture while chatting paired with slow offline replay that generalizes patterns into durable neocortical representations without overwriting prior knowledge."
+  - id: 2
+    name: "Amygdala-Modulated Emotional Tagging (Valence & Arousal)"
+    category: "Biological Brain & Neuro-Inspired Consolidation"
+    summary: "Prioritizing emotionally salient interactions (high valence/arousal spikes) for preferential retention and reflection during idle sleep cycles."
+  - id: 3
+    name: "Neuroplasticity vs. Stability-Plasticity Dilemma"
+    category: "Biological Brain & Neuro-Inspired Consolidation"
+    summary: "Synaptic plasticity, neuromodulatory gating, and sleep synaptic downscaling/pruning that shift long-term behavior smoothly without catastrophic forgetting."
+
+  # Group 2: Sleep-Time Compute, Temporal Memory & RL Consolidation
+  - id: 4
+    name: "Sleep-Time Compute & Async Reflection (Letta/MemGPT, Generative Agents)"
+    category: "Idle Memory & Reflection Architecture"
+    summary: "Decoupling fast foreground chat latency from idle background reflection that digests raw transcripts into structured memories and persona insights (arXiv:2504.13171)."
+  - id: 5
+    name: "Bi-Temporal Knowledge Graphs & Belief Revision (Zep/Graphiti, EverMemOS, Hindsight)"
+    category: "Idle Memory & Reflection Architecture"
+    summary: "Bi-temporal valid-vs-ingestion timestamps, MemCells-to-MemScenes synthesis, and Facts/Experiences/Beliefs separation so shifting life events invalidate stale facts cleanly (arXiv:2501.13956, arXiv:2601.02163, arXiv:2512.12818)."
+  - id: 6
+    name: "RL-Trained Memory Managers & Associative Graph Indexing (Memory-R1, Mem-alpha, SEAL, HippoRAG 2, A-MEM)"
+    category: "Idle Memory & Reflection Architecture"
+    summary: "Learned ADD/UPDATE/DELETE/NOOP memory policies, RL self-edits, Zettelkasten dynamic linking, and Personalized PageRank associative recall replacing brittle regex rules (arXiv:2508.19828, arXiv:2506.10943, arXiv:2502.14802, arXiv:2502.12110)."
+  - id: 7
+    name: "Memory OS Governance & SLM Offloading (MemOS, LightMem)"
+    category: "Idle Memory & Reflection Architecture"
+    summary: "Versioned MemCube lifecycle tracking and Atkinson-Shiffrin sensory filtering + Small Language Model (SLM) idle consolidation for low-cost edge/server deployments (arXiv:2505.22101, arXiv:2510.18866, arXiv:2604.07798)."
+
+  # Group 3: Test-Time Memory, Continual Neural Weights & Guards
+  - id: 8
+    name: "Surprise-Gated Test-Time Memory & Nested Optimization (Titans/MIRAS, Nested Learning, TTT-E2E, LaCT, uTTT)"
+    category: "Neural Memory & Continual Adaptation"
+    summary: "Middle tier between prompts and offline training: test-time gradient surprise memory and fast MLP weight compression (arXiv:2501.00663, arXiv:2512.24695, arXiv:2512.23675, arXiv:2505.23884, arXiv:2610.05484)."
+  - id: 9
+    name: "Dual-Speed Adaptation: Prompt/Playbook Evolution vs. LoRA/QLoRA & DPO/ORPO"
+    category: "Neural Memory & Continual Adaptation"
+    summary: "Pairing fast non-parametric preference/playbook deltas with periodic offline parameter fine-tuning on scored conversation pairs across server vs APK constraints."
+  - id: 10
+    name: "Orthogonal Subspace Continual LoRA, Active Forgetting & GGUF Hot-Swapping (C-LoRA, CURLoRA, llama.cpp/wllama)"
+    category: "Neural Memory & Continual Adaptation"
+    summary: "Subspace-isolated sequential adapters (arXiv:2408.14572, arXiv:2507.19887), pruning conflicting negative-transfer data, and safe GGUF LoRA binding + KV-cache invalidation."
+  - id: 11
+    name: "Catastrophic Forgetting & Two-Split Persona Acceptance Gating"
+    category: "Safety, Drift Control & Edge Deployment"
+    summary: "Replay buffers, regularization, and non-regression held-in/held-out acceptance gates (harness/loop.py) preventing bad autonomous updates."
+  - id: 12
+    name: "Companion Socio-Technical Safety: Anti-Sycophancy, Trauma Firewalling & Right to Forget"
+    category: "Safety, Drift Control & Edge Deployment"
+    summary: "Preventing engagement-maximizing flattery drift, blocking acute crisis/sensitive secrets from baking into permanent traits, and cascade-purging erased memories."
+  - id: 13
+    name: "On-Device Edge Constraints (Android 7.0+ APK, IndexedDB/WorkManager & Termux ARM64)"
+    category: "Safety, Drift Control & Edge Deployment"
+    summary: "Realistic RAM, thermal, battery, and compute limits for WebView 10M-500M wllama/FER inference vs. Termux Python background workers."
+
+  # Group 4: Sofia Codebase Integration & Execution Blueprint
+  - id: 14
+    name: "Current Neural vs. Heuristic Footprint in Sofia"
+    category: "Sofia Codebase Integration"
+    summary: "Exact inventory of Sofia's current neural components (cloud/GGUF LLM inference, FER-2013 quantized MLP in emotion/fer_model.py, Piper ONNX TTS) vs heuristic/statistical modules (brain.py, UserProfiler, EmotionEngine, LightweightMemory, harness/)."
+  - id: 15
+    name: "Cross-Modal Continual Calibration (FER-2013, Prosody/Voice & Hinglish Affect Priors)"
+    category: "Sofia Codebase Integration"
+    summary: "Adapting static Kaggle FER-2013 face thresholds (FER_TO_COMPANION), lighting offsets, and Hinglish expression priors per user during idle passes."
+  - id: 16
+    name: "Lock-Free Idle Consolidation Scheduler & Atomic Snapshot Promotion"
+    category: "Sofia Codebase Integration"
+    summary: "Zero-interruption FastAPI asyncio idle detector / APK background sync queue reading immutable episode logs, scoring candidates offline, and atomically swapping active persona/memory state."
+
+sources:
+  - title: "Sleep-time Compute: Beyond Inference Scaling at Test-time"
+    url: "https://arxiv.org/abs/2504.13171"
+  - title: "Zep: A Temporal Knowledge Graph Architecture for Agent Memory"
+    url: "https://arxiv.org/abs/2501.13956"
+  - title: "Titans: Learning to Memorize at Test Time"
+    url: "https://arxiv.org/abs/2501.00663"
+  - title: "Nested Learning: The Illusion of Deep Learning Architectures"
+    url: "https://arxiv.org/abs/2512.24695"
+  - title: "End-to-End Test-Time Training for Long Context (TTT-E2E)"
+    url: "https://arxiv.org/abs/2512.23675"
+  - title: "Test-Time Training Done Right (LaCT)"
+    url: "https://arxiv.org/abs/2505.23884"
+  - title: "Universal Test-Time Training (uTTT)"
+    url: "https://arxiv.org/abs/2610.05484"
+  - title: "SEAL: Self-Adapting Language Models"
+    url: "https://arxiv.org/abs/2506.10943"
+  - title: "HippoRAG 2: From RAG to Memory"
+    url: "https://arxiv.org/abs/2502.14802"
+  - title: "A-MEM: Agentic Memory for LLM Agents"
+    url: "https://arxiv.org/abs/2502.12110"
+  - title: "MemOS: A Memory OS for AI System"
+    url: "https://arxiv.org/abs/2505.22101"
+  - title: "MemOS: An Operating System for Memory-Augmented Generation"
+    url: "https://arxiv.org/abs/2507.03724"
+  - title: "Memory-R1: Enhancing LLM Agents to Manage and Utilize Memories via RL"
+    url: "https://arxiv.org/abs/2508.19828"
+  - title: "LightMem: Lightweight and Efficient Memory-Augmented Generation"
+    url: "https://arxiv.org/abs/2510.18866"
+  - title: "Lightweight LLM Agent Memory with Small Language Models"
+    url: "https://arxiv.org/abs/2604.07798"
+  - title: "EverMemOS: A Self-Organizing Memory Operating System"
+    url: "https://arxiv.org/abs/2601.02163"
+  - title: "Hindsight is 20/20: Building Agent Memory that Retains, Recalls, and Reflects"
+    url: "https://arxiv.org/abs/2512.12818"
+  - title: "C-LoRA: Continual Low-Rank Adaptation"
+    url: "https://arxiv.org/abs/2507.19887"
+  - title: "CURLoRA: Stable LLM Continual Fine-Tuning"
+    url: "https://arxiv.org/abs/2408.14572"
+
+execution:
+  batch_size: 4
+  items_per_agent: 4
+  output_dir: "./sofia-self-learning-brain/results"

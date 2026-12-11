@@ -633,6 +633,9 @@ const SidebarPanel = memo(({
   tinyAiStatus,
   onOpenTinyTts,
   tinyTtsStatus,
+  brainStatus,
+  onConsolidateBrain,
+  onForgetBrain,
   onReset,
 }) => {
   const [tab, setTab] = useState('vibe');
@@ -950,6 +953,58 @@ const SidebarPanel = memo(({
                 </div>
               )}
             </div>
+
+            {/* Adaptive Brain & Background Sleep Learner */}
+            {brainStatus && (
+              <div className="surface-card rounded-2xl p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-heading font-semibold text-sm text-slate-900 dark:text-white">Adaptive Brain</span>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+                    {brainStatus.neural_params > 0 ? `${brainStatus.neural_params}p Neural` : 'Idle Learner'}
+                  </span>
+                </div>
+                <p className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+                  Queued: {brainStatus.pending_episodes || 0} · Learned: {brainStatus.consolidated_count || 0} turns
+                </p>
+                <div className="space-y-1.5">
+                  {[
+                    { key: 'warmth', label: 'Warmth' },
+                    { key: 'teasing', label: 'Playful Tease' },
+                    { key: 'hinglish_affinity', label: 'Hinglish Mix' },
+                    { key: 'brevity', label: 'Brevity' },
+                  ].map((item) => {
+                    const pct = Math.round(((brainStatus.traits && brainStatus.traits[item.key]) || 0.5) * 100);
+                    return (
+                      <div key={item.key}>
+                        <div className="flex justify-between text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+                          <span>{item.label}</span>
+                          <span>{pct}%</span>
+                        </div>
+                        <div className="w-full h-1.5 bg-cream-200 dark:bg-plum-900 rounded-full overflow-hidden">
+                          <div className="h-full bg-pastelPink-500 dark:bg-plum-400 transition-all" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={onConsolidateBrain}
+                    className="flex-1 min-h-[38px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white text-xs font-semibold btn-press"
+                  >
+                    Learn Now
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onForgetBrain}
+                    className="px-3 min-h-[38px] rounded-xl border border-pastelPink-300 dark:border-plum-700 text-xs font-semibold text-slate-700 dark:text-plum-200 btn-press"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+            )}
           </>
         )}
 

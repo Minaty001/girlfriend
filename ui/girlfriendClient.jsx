@@ -120,6 +120,7 @@ function buildDirectSystemPrompt({
   ferResult,
   userName,
   userBio,
+  learnedHint = '',
   rewriteFeedback = '',
 }) {
   const modKey = resolveClientModKey(currentMod);
@@ -146,6 +147,7 @@ function buildDirectSystemPrompt({
   const memNote = memories && memories.length > 0 ? `\nShared memories (use naturally, never quote): ${memories.slice(-6).join('; ')}.` : '';
   const faceNote = ferResult ? `\nPartner selfie/cam looks ${ferResult.emotion} (${Math.round(ferResult.confidence * 100)}%).` : '';
   const userNote = userBio ? `\nAbout ${cleanPartner}: ${userBio}` : '';
+  const adaptiveNote = learnedHint ? `\n${learnedHint}` : '';
   const fixNote = rewriteFeedback ? `\nFIX: ${rewriteFeedback}` : '';
   const genderRule = !isBf
     ? `Use strictly FEMININE Hindi/Hinglish self-verbs ('karti hoon', 'rehti hoon', 'kar rahi thi', 'gayi'), NEVER masculine ('karta', 'rehta', 'raha tha').`
@@ -154,7 +156,7 @@ function buildDirectSystemPrompt({
   const modName = isBf && modDef.bfName ? modDef.bfName : modDef.name;
   return `[REAL INDIAN PARTNER TEXTING MODE — NO AI / ASSISTANT PERSONA]
 IDENTITY: ${backstory}${cleanBio}
-PARTNER: ${cleanPartner} (${stage}) | VIBE: ${modName} (${modDef.suffix}) ${styleNote}${moodStr}${userNote}${memNote}${faceNote}
+PARTNER: ${cleanPartner} (${stage}) | VIBE: ${modName} (${modDef.suffix}) ${styleNote}${moodStr}${userNote}${memNote}${faceNote}${adaptiveNote}
 RULES:
 1. Mirror ${partnerObj}'s language naturally: reply in clean Indian English when texted in English; use casual Hinglish ('tum/tu/yaar', NEVER formal 'aap/chahte hain') when texted in Hinglish. ${genderRule} Never call ${partnerObj} 'User'.
 2. Show real Indian couple warmth ('khana khaya?', 'pahunch ke msg karna', chai/daily vibe, affectionate teasing)—zero anime ('hmph', 'baka', 'tch', '~'), zero cheesy digital poetry, zero repetitive buzzword stuffing.
@@ -283,3 +285,185 @@ function syncDynamicAppIdentity(name, avatarSrc) {
     }
   } catch (e) {}
 }
+
+// ─── Offline/APK Idle Sleep Brain Consolidator (CLS + EWC Prior) ─────
+const IdleBrainEngine = (() => {
+  const EP_KEY = 'sofiaSleepEpisodes';
+  const ST_KEY = 'sofiaSleepBrainState';
+  const TRAUMA_RE = /\b(kill myself|suicide|self[- ]harm|hurt myself|overdose|otp|cvv|pin code|bank password)\b/i;
+  const POS_FB_RE = /\b(haha+|hehe+|lol|lmao|love you|miss you|cute|aww+|sweet|best|mast|maza|pyaar)\b|[❤️💕🥰😂😍🫂]/i;
+  const NEG_FB_RE = /\b(stop|boring|shut up|annoying|cringe|bot|robot|formal|galat|bakwas)\b/i;
+  const LIKE_RE = /\b(?:i|i'm|i am|we|mujhe)\s+(?:really\s+)?(?:love|like|enjoy)\s+([^,.!?\n]+)/i;
+  const DISLIKE_RE = /\b(?:i|i'm|i am|we|mujhe)\s+(?:really\s+)?(?:hate|dislike|don'?t\s+like)\s+([^,.!?\n]+)/i;
+
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+
+  function defaultState() {
+    return {
+      consolidatedCount: 0,
+      lastConsolidationAt: null,
+      traits: { warmth: 0.58, teasing: 0.50, hinglish_affinity: 0.50, brevity: 0.56 },
+      beliefRevisions: [],
+    };
+  }
+
+  function loadEpisodes() {
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(EP_KEY) : null;
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(ST_KEY) : null;
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.traits) return { ...defaultState(), ...parsed };
+      }
+    } catch (e) {}
+    return defaultState();
+  }
+
+  function saveAll(episodes, state) {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(EP_KEY, JSON.stringify((episodes || []).slice(-120)));
+      localStorage.setItem(ST_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function recordEpisode({ userText, aiReply, intent, mod, gender }) {
+    const u = (userText || '').trim();
+    if (!u || TRAUMA_RE.test(u)) return false;
+    let fb = 0;
+    if (POS_FB_RE.test(u)) fb += 0.65;
+    if (NEG_FB_RE.test(u)) fb -= 0.75;
+    const eps = loadEpisodes();
+    eps.push({
+      ts: new Date().toISOString(),
+      user: u.slice(0, 220),
+      reply: (aiReply || '').slice(0, 180),
+      intent: intent || 'default',
+      isHinglish: isHinglishTextClient(u),
+      mod: mod || 'friendly',
+      gender: gender || 'girlfriend',
+      feedback: clamp(fb, -1, 1),
+      consolidated: false,
+    });
+    saveAll(eps, loadState());
+    return true;
+  }
+
+  function summarizePrompt(st) {
+    const s = st || loadState();
+    if (!s.consolidatedCount) return '';
+    const tr = s.traits || {};
+    const cues = [];
+    if (tr.hinglish_affinity >= 0.64) cues.push('partner prefers casual Hinglish warmth');
+    else if (tr.hinglish_affinity <= 0.36) cues.push('partner mostly prefers clean Indian English');
+    if (tr.teasing >= 0.64) cues.push('enjoys witty playful teasing');
+    else if (tr.warmth >= 0.66) cues.push('prefers warm affectionate reassurance');
+    if (tr.brevity >= 0.66) cues.push('prefers crisp 1-sentence replies');
+    return cues.length ? `ADAPTIVE LEARNED STYLE (from idle reflection): ${cues.join(', ')}.` : '';
+  }
+
+  function getStatus() {
+    const eps = loadEpisodes();
+    const st = loadState();
+    return {
+      neural_params: 0,
+      architecture: 'On-Device CLS Idle Learner (EWC Prior)',
+      pending_episodes: eps.filter((e) => !e.consolidated).length,
+      total_episodes: eps.length,
+      consolidated_count: st.consolidatedCount || 0,
+      last_consolidation_at: st.lastConsolidationAt || null,
+      traits: st.traits || defaultState().traits,
+      belief_revisions: st.beliefRevisions || [],
+      prompt_hint: summarizePrompt(st),
+    };
+  }
+
+  function consolidate(currentMemories) {
+    const eps = loadEpisodes();
+    const pending = eps.filter((e) => !e.consolidated);
+    const st = loadState();
+    if (!pending.length) return { status: 'idle_noop', replayed: 0, memories: currentMemories, brainStatus: getStatus() };
+
+    const tr = { ...st.traits };
+    let mems = Array.isArray(currentMemories) ? [...currentMemories] : [];
+    const revisions = [...(st.beliefRevisions || [])];
+
+    pending.forEach((ep) => {
+      const words = (ep.user || '').split(/\s+/).filter(Boolean).length;
+      const sal = clamp(0.4 + 0.4 * Math.abs(ep.feedback || 0) + (ep.intent === 'sad' || ep.intent === 'love' ? 0.25 : 0), 0.3, 1.2);
+      const alpha = 0.14 * sal;
+      // EWC pull toward prior 0.52 avoids drift
+      const ewcPull = (cur, prior) => cur - 0.02 * (cur - prior);
+
+      const tWarm = ep.feedback > 0.2 || ep.intent === 'love' || ep.intent === 'sad' ? tr.warmth + 0.14 : tr.warmth;
+      const tTease = ep.intent === 'sad' || ep.feedback < -0.2 ? tr.teasing - 0.16 : (ep.feedback > 0.2 && ep.intent !== 'sad' ? tr.teasing + 0.12 : tr.teasing);
+      const tHi = ep.isHinglish ? tr.hinglish_affinity + 0.16 : tr.hinglish_affinity - 0.12;
+      const tBrev = words <= 6 || ep.feedback < -0.2 ? tr.brevity + 0.12 : (words >= 18 ? tr.brevity - 0.08 : tr.brevity);
+
+      tr.warmth = Number(clamp((1 - alpha) * ewcPull(tr.warmth, 0.58) + alpha * tWarm, 0.12, 0.90).toFixed(4));
+      tr.teasing = Number(clamp((1 - alpha) * ewcPull(tr.teasing, 0.50) + alpha * tTease, 0.10, 0.88).toFixed(4));
+      tr.hinglish_affinity = Number(clamp((1 - alpha) * ewcPull(tr.hinglish_affinity, 0.50) + alpha * tHi, 0.10, 0.90).toFixed(4));
+      tr.brevity = Number(clamp((1 - alpha) * ewcPull(tr.brevity, 0.56) + alpha * tBrev, 0.15, 0.90).toFixed(4));
+
+      // Lightweight bi-temporal likes/dislikes extraction without "?" questions
+      if (ep.user && ep.user.indexOf('?') === -1) {
+        const disM = ep.user.match(DISLIKE_RE);
+        const likeM = !disM ? ep.user.match(LIKE_RE) : null;
+        if (likeM && likeM[1]) {
+          const item = likeM[1].replace(/\b(?:now|today|actually|really|very|so|haha+|hehe+|lol|yaar|babe)\b/gi, '').replace(/[^\w\s-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 32);
+          if (item.length > 2) {
+            const label = `Likes ${item}`;
+            const oldDis = `Dislikes ${item}`.toLowerCase();
+            if (mems.some((m) => m.toLowerCase() === oldDis)) {
+              mems = mems.filter((m) => m.toLowerCase() !== oldDis);
+              revisions.push({ ts: ep.ts, to: label });
+            }
+            if (!mems.some((m) => m.toLowerCase() === label.toLowerCase())) mems.push(label);
+          }
+        } else if (disM && disM[1]) {
+          const item = disM[1].replace(/\b(?:now|today|actually|really|very|so|haha+|hehe+|lol|yaar|babe)\b/gi, '').replace(/[^\w\s-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 32);
+          if (item.length > 2) {
+            const label = `Dislikes ${item}`;
+            const oldLike = `Likes ${item}`.toLowerCase();
+            if (mems.some((m) => m.toLowerCase() === oldLike)) {
+              mems = mems.filter((m) => m.toLowerCase() !== oldLike);
+              revisions.push({ ts: ep.ts, to: label });
+            }
+            if (!mems.some((m) => m.toLowerCase() === label.toLowerCase())) mems.push(label);
+          }
+        }
+      }
+      ep.consolidated = true;
+    });
+
+    const nextState = {
+      consolidatedCount: (st.consolidatedCount || 0) + pending.length,
+      lastConsolidationAt: new Date().toISOString(),
+      traits: tr,
+      beliefRevisions: revisions.slice(-20),
+    };
+    saveAll(eps, nextState);
+    return { status: 'consolidated', replayed: pending.length, memories: mems.slice(-24), brainStatus: getStatus() };
+  }
+
+  function forgetAll() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(EP_KEY);
+        localStorage.removeItem(ST_KEY);
+      }
+    } catch (e) {}
+    return getStatus();
+  }
+
+  return { recordEpisode, consolidate, getStatus, summarizePrompt, forgetAll };
+})();

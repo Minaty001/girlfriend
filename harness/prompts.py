@@ -126,6 +126,7 @@ def build_girlfriend_system_prompt(
     companion_profile: dict = None,
     rewrite_feedback: str = "",
     playbook: dict = None,
+    learned_hint: str = "",
 ) -> str:
     """Build a crisp, non-bloated Indian partner system prompt."""
     state = state or {}
@@ -218,6 +219,8 @@ def build_girlfriend_system_prompt(
             extra_blocks.append(summary)
     if memory_context:
         extra_blocks.append(f"RECENT SHARED CONTEXT (never repeat verbatim):\n{memory_context}")
+    if learned_hint:
+        extra_blocks.append(learned_hint)
     if rewrite_feedback:
         extra_blocks.append(f"FIX NEEDED IN REPLY: {rewrite_feedback}")
 

@@ -26,18 +26,20 @@ function startUnifiedSpeechCapture({
   let webRec = null;
   let pulseTimer = null;
 
-  const stop = (keepPermCallback = false) => {
+  const stop = (keepPermCallback = false, skipHardwareStop = false) => {
     if (stopped) return;
     stopped = true;
     if (pulseTimer) {
       clearInterval(pulseTimer);
       pulseTimer = null;
     }
-    try {
-      if (window.SofiaAndroid && typeof window.SofiaAndroid.stopNativeListen === 'function') {
-        window.SofiaAndroid.stopNativeListen();
-      }
-    } catch (e) {}
+    if (!skipHardwareStop) {
+      try {
+        if (window.SofiaAndroid && typeof window.SofiaAndroid.stopNativeListen === 'function') {
+          window.SofiaAndroid.stopNativeListen();
+        }
+      } catch (e) {}
+    }
     if (window.__onNativeSpeechState) window.__onNativeSpeechState = null;
     if (window.__onNativeSpeechStatus) window.__onNativeSpeechStatus = null;
     if (window.__onNativeMicLevel) window.__onNativeMicLevel = null;
@@ -46,13 +48,14 @@ function startUnifiedSpeechCapture({
     if (window.__onNativeSpeechError) window.__onNativeSpeechError = null;
     if (!keepPermCallback && window.__onNativeAudioPermission) window.__onNativeAudioPermission = null;
     if (webRec) {
-      try {
-        webRec.onresult = null;
-        webRec.onerror = null;
-        webRec.onend = null;
-        webRec.stop();
-      } catch (e) {}
+      const activeRec = webRec;
       webRec = null;
+      try {
+        activeRec.onresult = null;
+        activeRec.onerror = null;
+        activeRec.onend = null;
+        if (!skipHardwareStop) activeRec.stop();
+      } catch (e) {}
     }
     if (onMicLevel) onMicLevel(0);
   };
@@ -74,7 +77,7 @@ function startUnifiedSpeechCapture({
     };
     window.__onNativeSpeechResult = (finalText) => {
       if (stopped) return;
-      stop();
+      stop(false, true);
       if (finalText && onResult) onResult(finalText);
     };
     window.__onNativeAudioPermission = (granted) => {
@@ -82,11 +85,11 @@ function startUnifiedSpeechCapture({
     };
     window.__onNativeSpeechError = (errCode) => {
       if (stopped) return;
-      stop();
+      stop(false, true);
       let kind = 'unknown';
       if (errCode === 9) kind = 'permission-denied';
       else if (errCode === 6 || errCode === 7) kind = 'no-speech';
-      else if (errCode === 8) kind = 'busy';
+      else if (errCode === 5 || errCode === 8) kind = 'busy';
       else if (errCode === 1 || errCode === 2) kind = 'network';
       else if (errCode === 12 || errCode === 13) kind = 'unavailable';
       if (onError) onError(kind, errCode);
@@ -141,14 +144,14 @@ function startUnifiedSpeechCapture({
         if (t && onPartial) onPartial(t);
         if (last?.isFinal && t) {
           delivered = true;
-          stop();
+          stop(false, true);
           if (onResult) onResult(t);
         }
       };
       rec.onerror = (ev) => {
         if (stopped || delivered) return;
         const code = ev?.error || '';
-        stop();
+        stop(false, true);
         if (code === 'not-allowed' || code === 'service-not-allowed') {
           if (onError) onError('permission-denied', code);
         } else if (code === 'no-speech' || code === 'aborted') {
@@ -161,7 +164,7 @@ function startUnifiedSpeechCapture({
       };
       rec.onend = () => {
         if (stopped || delivered) return;
-        stop();
+        stop(false, true);
         if (onError) onError('no-speech', 'ended');
       };
 
@@ -557,6 +560,7 @@ const useCallSession = ({
       },
       onPartial: (partial) => {
         if (partial && activeCallRef.current) {
+          emptyRetryCountRef.current = 0;
           setLiveTranscript(partial);
           setSpeechStatusMsg('');
         }
@@ -604,24 +608,18 @@ const useCallSession = ({
           return;
         }
 
-        const maxRetries = kind === 'busy' ? 2 : 3;
-        if (emptyRetryCountRef.current < maxRetries) {
-          emptyRetryCountRef.current += 1;
-          const delay = kind === 'busy' ? 750 : 600;
-          listenRetryTimerRef.current = setTimeout(() => {
-            if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
-              startListeningRef.current && startListeningRef.current();
-            }
-          }, delay);
-          return;
-        }
-
-        setCallPhase('paused');
-        setSpeechStatusMsg(
-          kind === 'busy'
-            ? 'Microphone was busy — tap the orb to resume speaking.'
-            : 'Paused after silence — tap the orb when ready to speak.'
-        );
+        // Keep live call listening active seamlessly without auto-pausing on silence or recognizer reset
+        emptyRetryCountRef.current += 1;
+        const delay = kind === 'busy'
+          ? 1100
+          : emptyRetryCountRef.current >= 4
+            ? 1400
+            : 450;
+        listenRetryTimerRef.current = setTimeout(() => {
+          if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
+            startListeningRef.current && startListeningRef.current();
+          }
+        }, delay);
       },
     });
   }, [sendCallUtterance, stopListening]);

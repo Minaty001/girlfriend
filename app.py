@@ -10,6 +10,7 @@ Note on concurrency:
 import asyncio
 import base64
 import binascii
+from contextlib import asynccontextmanager
 import copy
 import hmac
 import json
@@ -17,6 +18,7 @@ import logging
 import os
 import random
 import re
+import time
 from datetime import datetime
 from typing import Optional
 
@@ -33,6 +35,7 @@ from brain import (
     UserProfiler, atomic_write_json,
     default_companion_profile, load_companion_profile, save_companion_profile,
 )
+from brain_learner import SleepConsolidator
 from emotion import EmotionEngine, FEREmotionClassifier, FER_TO_COMPANION
 from memory import VectorMemory, LightweightMemory
 from harness import evaluate_reply, enforce_girlfriend_reply, log_harness_event
@@ -191,8 +194,67 @@ PROVIDER_CATALOG = {
     },
 }
 
-# ─── App Setup & Access Guards ──────────────────────────────────
-app = FastAPI(title="Neural Core API", version=VERSION)
+# ─── App Setup & Idle Background Sleep Consolidation ───────────
+_active_chat_requests = 0
+_last_activity_mono = time.monotonic()
+_sleep_task = None
+
+
+async def _idle_sleep_worker():
+    """Run non-blocking neural & personality consolidation only while partner is idle."""
+    idle_sec = max(2.0, float(os.environ.get("SLEEP_IDLE_SECONDS", "30")))
+    check_sec = max(1.0, float(os.environ.get("SLEEP_CHECK_INTERVAL", "10")))
+    while True:
+        try:
+            await asyncio.sleep(check_sec)
+            if _active_chat_requests > 0:
+                continue
+            if (time.monotonic() - _last_activity_mono) < idle_sec:
+                continue
+            if sleep_consolidator.pending_count() <= 0:
+                continue
+            snap_epoch = _session_epoch
+
+            def _should_abort():
+                return _active_chat_requests > 0 or snap_epoch != _session_epoch
+
+            async with _state_lock:
+                if _should_abort():
+                    continue
+                res = await asyncio.to_thread(
+                    sleep_consolidator.consolidate,
+                    user_profile=profile,
+                    abort_check=_should_abort,
+                )
+            if res.get("status") == "consolidated":
+                logger.info(
+                    "Sleep consolidation completed: replayed=%s loss=%s",
+                    res.get("replayed"),
+                    res.get("mean_loss"),
+                )
+        except asyncio.CancelledError:
+            break
+        except Exception as exc:
+            logger.warning("Idle sleep worker error: %s", exc)
+
+
+@asynccontextmanager
+async def _app_lifespan(_app: FastAPI):
+    global _sleep_task
+    _sleep_task = asyncio.create_task(_idle_sleep_worker())
+    try:
+        yield
+    finally:
+        if _sleep_task is not None:
+            _sleep_task.cancel()
+            try:
+                await _sleep_task
+            except asyncio.CancelledError:
+                pass
+            _sleep_task = None
+
+
+app = FastAPI(title="Neural Core API", version=VERSION, lifespan=_app_lifespan)
 
 _env_cors = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
 if _env_cors:
@@ -320,6 +382,7 @@ profile = UserProfiler()
 companion_profile = load_companion_profile()
 emotion_engine = EmotionEngine()
 fer_classifier = FEREmotionClassifier()
+sleep_consolidator = SleepConsolidator(path=DATA_DIR + "brain_learner.json")
 
 _memory_instance = None
 
@@ -651,6 +714,17 @@ async def classify_fer_json(req: FERPixelsRequest):
             result = fer_classifier.predict_image_bytes(raw)
         else:
             raise HTTPException(status_code=400, detail="Provide 'pixels' (2304 floats) or 'image_base64'")
+
+        # Apply per-user cross-modal calibration bias learned during idle consolidation
+        fer_bias = sleep_consolidator.data.get("fer_bias") or {}
+        if fer_bias and isinstance(result.get("probabilities"), dict):
+            adj = {lbl: max(0.0, result["probabilities"][lbl] + float(fer_bias.get(lbl, 0.0))) for lbl in result["probabilities"]}
+            tot = sum(adj.values()) or 1.0
+            norm = {lbl: round(v / tot, 4) for lbl, v in adj.items()}
+            best_lbl = max(norm, key=norm.get)
+            result["probabilities"] = norm
+            result["emotion"] = best_lbl
+            result["confidence"] = norm[best_lbl]
     except HTTPException:
         raise
     except (ValueError, binascii.Error) as exc:
@@ -753,11 +827,23 @@ def _resolve_provider_config(provider: str, model_override: Optional[str] = None
 
 @app.post("/chat", response_model=ChatResponse, dependencies=[Depends(_require_local_or_token)])
 async def process_chat(req: ChatRequest):
-    global state
+    global _active_chat_requests, _last_activity_mono
 
     text = Brain.optimize(req.message)
     if not text:
         raise HTTPException(status_code=400, detail="Message cannot be empty")
+
+    _active_chat_requests += 1
+    _last_activity_mono = time.monotonic()
+    try:
+        return await _process_chat_inner(req, text)
+    finally:
+        _active_chat_requests = max(0, _active_chat_requests - 1)
+        _last_activity_mono = time.monotonic()
+
+
+async def _process_chat_inner(req: ChatRequest, text: str):
+    global state
 
     # Stage 1: Acquire lock only to prepare context and snapshot immutable inputs for LLM I/O
     async with _state_lock:
@@ -921,6 +1007,7 @@ async def process_chat(req: ChatRequest):
         response_text = Brain.build_contextual_response(
             text, analysis, intent, state_snapshot, prompt_history,
             user_profile=profile, deep_emotion=deep_emotion, memory_context=memory_context,
+            learner=sleep_consolidator,
         )
 
     enforced_reply, harness_report, needs_rewrite = enforce_girlfriend_reply(response_text, text, state_snapshot)
@@ -1016,6 +1103,18 @@ async def process_chat(req: ChatRequest):
         state, _ = check_streak(state)
         state, new_achievements = check_achievements(state)
         state = add_memory(state, text, response_text)
+        sleep_consolidator.record_episode(
+            user_text=text,
+            ai_reply=response_text,
+            intent=intent,
+            valence=state.get("valence", 0.15),
+            arousal=state.get("arousal", 0.05),
+            is_hinglish=bool(analysis.get("is_hinglish")),
+            mod=state.get("mod", "friendly"),
+            gender=state.get("gender_mode", "girlfriend"),
+            rewrote=bool(needs_rewrite),
+            face_emotion=face_emo_clean,
+        )
 
         if vm is not None:
             try:
@@ -1145,6 +1244,7 @@ async def reset_state():
         save_chat_history([])
         profile.clear()
         emotion_engine.clear()
+        sleep_consolidator.forget_all()
         companion_profile = default_companion_profile()
         save_companion_profile(companion_profile)
         vm = get_vector_memory()
@@ -1154,6 +1254,39 @@ async def reset_state():
             except Exception:
                 pass
     return {"status": "reset", "message": "Neural core has been reset."}
+
+
+@app.get("/brain/status", dependencies=[Depends(_require_local_or_token)])
+async def get_brain_status():
+    """Return NeuralTraitMLP parameters, learned traits, belief revisions, and episode buffer stats."""
+    async with _state_lock:
+        data = sleep_consolidator.status()
+        data["active_requests"] = _active_chat_requests
+        data["idle_seconds"] = round(max(0.0, time.monotonic() - _last_activity_mono), 1)
+    return data
+
+
+@app.post("/brain/consolidate", dependencies=[Depends(_require_local_or_token)])
+async def trigger_brain_consolidation():
+    """Run an immediate background-style consolidation pass safely outside active chat turns."""
+    if _active_chat_requests > 0:
+        return {"status": "deferred", "reason": "active chat turn in progress"}
+    snap_epoch = _session_epoch
+    async with _state_lock:
+        result = await asyncio.to_thread(
+            sleep_consolidator.consolidate,
+            user_profile=profile,
+            abort_check=lambda: _active_chat_requests > 0 or snap_epoch != _session_epoch,
+        )
+    return result
+
+
+@app.post("/brain/forget", dependencies=[Depends(_require_local_or_token)])
+async def forget_brain_memory():
+    """Right-to-Forget wipe of episodic replay buffer, neural weights, and consolidated traits."""
+    async with _state_lock:
+        sleep_consolidator.forget_all()
+    return {"status": "forgotten", "brain": sleep_consolidator.status()}
 
 
 @app.post("/settings", dependencies=[Depends(_require_local_or_token)])
@@ -1440,6 +1573,7 @@ async def _call_llm(
         memory_context=memory_context,
         companion_profile=companion_prof,
         rewrite_feedback=rewrite_feedback,
+        learned_hint=sleep_consolidator.summarize_for_prompt(),
     )
 
     headers = {"Content-Type": "application/json"}

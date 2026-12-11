@@ -8,19 +8,19 @@ function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) ===
 function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
 function _isNativeReflectConstruct() { if (typeof Reflect === "undefined" || !Reflect.construct) return false; if (Reflect.construct.sham) return false; if (typeof Proxy === "function") return true; try { Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); return true; } catch (e) { return false; } }
 function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function _regeneratorRuntime() { "use strict"; _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var methodName = context.method, method = delegate.iterator[methodName]; if (undefined === method) return context.delegate = null, "throw" === methodName && delegate.iterator.return && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method) || "return" !== methodName && (context.method = "throw", context.arg = new TypeError("The iterator does not provide a '" + methodName + "' method")), ContinueSentinel; var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) keys.push(key); return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, catch: function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
 function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _iterableToArray(iter) { if (typeof Symbol !== "undefined" && iter[Symbol.iterator] != null || iter["@@iterator"] != null) return Array.from(iter); }
 function _arrayWithoutHoles(arr) { if (Array.isArray(arr)) return _arrayLikeToArray(arr); }
-function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
 function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
-function _regeneratorRuntime() { "use strict"; _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var methodName = context.method, method = delegate.iterator[methodName]; if (undefined === method) return context.delegate = null, "throw" === methodName && delegate.iterator.return && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method) || "return" !== methodName && (context.method = "throw", context.arg = new TypeError("The iterator does not provide a '" + methodName + "' method")), ContinueSentinel; var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) keys.push(key); return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, catch: function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
-function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
-function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
 function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e2) { throw _e2; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e3) { didErr = true; err = _e3; }, f: function f() { try { if (!normalCompletion && it.return != null) it.return(); } finally { if (didErr) throw err; } } }; }
 function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
@@ -823,6 +823,8 @@ function buildDirectSystemPrompt(_ref3) {
     ferResult = _ref3.ferResult,
     userName = _ref3.userName,
     userBio = _ref3.userBio,
+    _ref3$learnedHint = _ref3.learnedHint,
+    learnedHint = _ref3$learnedHint === void 0 ? '' : _ref3$learnedHint,
     _ref3$rewriteFeedback = _ref3.rewriteFeedback,
     rewriteFeedback = _ref3$rewriteFeedback === void 0 ? '' : _ref3$rewriteFeedback;
   var modKey = resolveClientModKey(currentMod);
@@ -843,10 +845,11 @@ function buildDirectSystemPrompt(_ref3) {
   var memNote = memories && memories.length > 0 ? "\nShared memories (use naturally, never quote): ".concat(memories.slice(-6).join('; '), ".") : '';
   var faceNote = ferResult ? "\nPartner selfie/cam looks ".concat(ferResult.emotion, " (").concat(Math.round(ferResult.confidence * 100), "%).") : '';
   var userNote = userBio ? "\nAbout ".concat(cleanPartner, ": ").concat(userBio) : '';
+  var adaptiveNote = learnedHint ? "\n".concat(learnedHint) : '';
   var fixNote = rewriteFeedback ? "\nFIX: ".concat(rewriteFeedback) : '';
   var genderRule = !isBf ? "Use strictly FEMININE Hindi/Hinglish self-verbs ('karti hoon', 'rehti hoon', 'kar rahi thi', 'gayi'), NEVER masculine ('karta', 'rehta', 'raha tha')." : "Use strictly MASCULINE Hindi/Hinglish self-verbs ('karta hoon', 'rehta hoon', 'kar raha tha', 'gaya'), NEVER feminine ('karti', 'rehti', 'rahi').";
   var modName = isBf && modDef.bfName ? modDef.bfName : modDef.name;
-  return "[REAL INDIAN PARTNER TEXTING MODE \u2014 NO AI / ASSISTANT PERSONA]\nIDENTITY: ".concat(backstory).concat(cleanBio, "\nPARTNER: ").concat(cleanPartner, " (").concat(stage, ") | VIBE: ").concat(modName, " (").concat(modDef.suffix, ") ").concat(styleNote).concat(moodStr).concat(userNote).concat(memNote).concat(faceNote, "\nRULES:\n1. Mirror ").concat(partnerObj, "'s language naturally: reply in clean Indian English when texted in English; use casual Hinglish ('tum/tu/yaar', NEVER formal 'aap/chahte hain') when texted in Hinglish. ").concat(genderRule, " Never call ").concat(partnerObj, " 'User'.\n2. Show real Indian couple warmth ('khana khaya?', 'pahunch ke msg karna', chai/daily vibe, affectionate teasing)\u2014zero anime ('hmph', 'baka', 'tch', '~'), zero cheesy digital poetry, zero repetitive buzzword stuffing.\n3. Never act like ChatGPT/Wikipedia/helpline ('How can I help', 'boss. Samajh raha hai na', bullet lists).\n4. Keep WhatsApp brevity: 1 to 2 natural sentences (~8-26 words), optional fitting emoji.").concat(fixNote);
+  return "[REAL INDIAN PARTNER TEXTING MODE \u2014 NO AI / ASSISTANT PERSONA]\nIDENTITY: ".concat(backstory).concat(cleanBio, "\nPARTNER: ").concat(cleanPartner, " (").concat(stage, ") | VIBE: ").concat(modName, " (").concat(modDef.suffix, ") ").concat(styleNote).concat(moodStr).concat(userNote).concat(memNote).concat(faceNote).concat(adaptiveNote, "\nRULES:\n1. Mirror ").concat(partnerObj, "'s language naturally: reply in clean Indian English when texted in English; use casual Hinglish ('tum/tu/yaar', NEVER formal 'aap/chahte hain') when texted in Hinglish. ").concat(genderRule, " Never call ").concat(partnerObj, " 'User'.\n2. Show real Indian couple warmth ('khana khaya?', 'pahunch ke msg karna', chai/daily vibe, affectionate teasing)\u2014zero anime ('hmph', 'baka', 'tch', '~'), zero cheesy digital poetry, zero repetitive buzzword stuffing.\n3. Never act like ChatGPT/Wikipedia/helpline ('How can I help', 'boss. Samajh raha hai na', bullet lists).\n4. Keep WhatsApp brevity: 1 to 2 natural sentences (~8-26 words), optional fitting emoji.").concat(fixNote);
 }
 function getDirectFewShotMessages(currentGenderMode) {
   var currentMod = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 'friendly';
@@ -1008,6 +1011,217 @@ function syncDynamicAppIdentity(name, avatarSrc) {
     }
   } catch (e) {}
 }
+var IdleBrainEngine = function () {
+  var EP_KEY = 'sofiaSleepEpisodes';
+  var ST_KEY = 'sofiaSleepBrainState';
+  var TRAUMA_RE = /\b(kill myself|suicide|self[- ]harm|hurt myself|overdose|otp|cvv|pin code|bank password)\b/i;
+  var POS_FB_RE = /\b(haha+|hehe+|lol|lmao|love you|miss you|cute|aww+|sweet|best|mast|maza|pyaar)\b|[❤️💕🥰😂😍🫂]/i;
+  var NEG_FB_RE = /\b(stop|boring|shut up|annoying|cringe|bot|robot|formal|galat|bakwas)\b/i;
+  var LIKE_RE = /\b(?:i|i'm|i am|we|mujhe)\s+(?:really\s+)?(?:love|like|enjoy)\s+([^,.!?\n]+)/i;
+  var DISLIKE_RE = /\b(?:i|i'm|i am|we|mujhe)\s+(?:really\s+)?(?:hate|dislike|don'?t\s+like)\s+([^,.!?\n]+)/i;
+  var clamp = function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  };
+  function defaultState() {
+    return {
+      consolidatedCount: 0,
+      lastConsolidationAt: null,
+      traits: {
+        warmth: 0.58,
+        teasing: 0.50,
+        hinglish_affinity: 0.50,
+        brevity: 0.56
+      },
+      beliefRevisions: []
+    };
+  }
+  function loadEpisodes() {
+    try {
+      var raw = typeof localStorage !== 'undefined' ? localStorage.getItem(EP_KEY) : null;
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function loadState() {
+    try {
+      var raw = typeof localStorage !== 'undefined' ? localStorage.getItem(ST_KEY) : null;
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.traits) return _objectSpread(_objectSpread({}, defaultState()), parsed);
+      }
+    } catch (e) {}
+    return defaultState();
+  }
+  function saveAll(episodes, state) {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(EP_KEY, JSON.stringify((episodes || []).slice(-120)));
+      localStorage.setItem(ST_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+  function recordEpisode(_ref4) {
+    var userText = _ref4.userText,
+      aiReply = _ref4.aiReply,
+      intent = _ref4.intent,
+      mod = _ref4.mod,
+      gender = _ref4.gender;
+    var u = (userText || '').trim();
+    if (!u || TRAUMA_RE.test(u)) return false;
+    var fb = 0;
+    if (POS_FB_RE.test(u)) fb += 0.65;
+    if (NEG_FB_RE.test(u)) fb -= 0.75;
+    var eps = loadEpisodes();
+    eps.push({
+      ts: new Date().toISOString(),
+      user: u.slice(0, 220),
+      reply: (aiReply || '').slice(0, 180),
+      intent: intent || 'default',
+      isHinglish: isHinglishTextClient(u),
+      mod: mod || 'friendly',
+      gender: gender || 'girlfriend',
+      feedback: clamp(fb, -1, 1),
+      consolidated: false
+    });
+    saveAll(eps, loadState());
+    return true;
+  }
+  function summarizePrompt(st) {
+    var s = st || loadState();
+    if (!s.consolidatedCount) return '';
+    var tr = s.traits || {};
+    var cues = [];
+    if (tr.hinglish_affinity >= 0.64) cues.push('partner prefers casual Hinglish warmth');else if (tr.hinglish_affinity <= 0.36) cues.push('partner mostly prefers clean Indian English');
+    if (tr.teasing >= 0.64) cues.push('enjoys witty playful teasing');else if (tr.warmth >= 0.66) cues.push('prefers warm affectionate reassurance');
+    if (tr.brevity >= 0.66) cues.push('prefers crisp 1-sentence replies');
+    return cues.length ? "ADAPTIVE LEARNED STYLE (from idle reflection): ".concat(cues.join(', '), ".") : '';
+  }
+  function getStatus() {
+    var eps = loadEpisodes();
+    var st = loadState();
+    return {
+      neural_params: 0,
+      architecture: 'On-Device CLS Idle Learner (EWC Prior)',
+      pending_episodes: eps.filter(function (e) {
+        return !e.consolidated;
+      }).length,
+      total_episodes: eps.length,
+      consolidated_count: st.consolidatedCount || 0,
+      last_consolidation_at: st.lastConsolidationAt || null,
+      traits: st.traits || defaultState().traits,
+      belief_revisions: st.beliefRevisions || [],
+      prompt_hint: summarizePrompt(st)
+    };
+  }
+  function consolidate(currentMemories) {
+    var eps = loadEpisodes();
+    var pending = eps.filter(function (e) {
+      return !e.consolidated;
+    });
+    var st = loadState();
+    if (!pending.length) return {
+      status: 'idle_noop',
+      replayed: 0,
+      memories: currentMemories,
+      brainStatus: getStatus()
+    };
+    var tr = _objectSpread({}, st.traits);
+    var mems = Array.isArray(currentMemories) ? _toConsumableArray(currentMemories) : [];
+    var revisions = _toConsumableArray(st.beliefRevisions || []);
+    pending.forEach(function (ep) {
+      var words = (ep.user || '').split(/\s+/).filter(Boolean).length;
+      var sal = clamp(0.4 + 0.4 * Math.abs(ep.feedback || 0) + (ep.intent === 'sad' || ep.intent === 'love' ? 0.25 : 0), 0.3, 1.2);
+      var alpha = 0.14 * sal;
+      var ewcPull = function ewcPull(cur, prior) {
+        return cur - 0.02 * (cur - prior);
+      };
+      var tWarm = ep.feedback > 0.2 || ep.intent === 'love' || ep.intent === 'sad' ? tr.warmth + 0.14 : tr.warmth;
+      var tTease = ep.intent === 'sad' || ep.feedback < -0.2 ? tr.teasing - 0.16 : ep.feedback > 0.2 && ep.intent !== 'sad' ? tr.teasing + 0.12 : tr.teasing;
+      var tHi = ep.isHinglish ? tr.hinglish_affinity + 0.16 : tr.hinglish_affinity - 0.12;
+      var tBrev = words <= 6 || ep.feedback < -0.2 ? tr.brevity + 0.12 : words >= 18 ? tr.brevity - 0.08 : tr.brevity;
+      tr.warmth = Number(clamp((1 - alpha) * ewcPull(tr.warmth, 0.58) + alpha * tWarm, 0.12, 0.90).toFixed(4));
+      tr.teasing = Number(clamp((1 - alpha) * ewcPull(tr.teasing, 0.50) + alpha * tTease, 0.10, 0.88).toFixed(4));
+      tr.hinglish_affinity = Number(clamp((1 - alpha) * ewcPull(tr.hinglish_affinity, 0.50) + alpha * tHi, 0.10, 0.90).toFixed(4));
+      tr.brevity = Number(clamp((1 - alpha) * ewcPull(tr.brevity, 0.56) + alpha * tBrev, 0.15, 0.90).toFixed(4));
+      if (ep.user && ep.user.indexOf('?') === -1) {
+        var disM = ep.user.match(DISLIKE_RE);
+        var likeM = !disM ? ep.user.match(LIKE_RE) : null;
+        if (likeM && likeM[1]) {
+          var item = likeM[1].replace(/\b(?:now|today|actually|really|very|so|haha+|hehe+|lol|yaar|babe)\b/gi, '').replace(/[^\w\s-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 32);
+          if (item.length > 2) {
+            var label = "Likes ".concat(item);
+            var oldDis = "Dislikes ".concat(item).toLowerCase();
+            if (mems.some(function (m) {
+              return m.toLowerCase() === oldDis;
+            })) {
+              mems = mems.filter(function (m) {
+                return m.toLowerCase() !== oldDis;
+              });
+              revisions.push({
+                ts: ep.ts,
+                to: label
+              });
+            }
+            if (!mems.some(function (m) {
+              return m.toLowerCase() === label.toLowerCase();
+            })) mems.push(label);
+          }
+        } else if (disM && disM[1]) {
+          var _item = disM[1].replace(/\b(?:now|today|actually|really|very|so|haha+|hehe+|lol|yaar|babe)\b/gi, '').replace(/[^\w\s-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 32);
+          if (_item.length > 2) {
+            var _label = "Dislikes ".concat(_item);
+            var oldLike = "Likes ".concat(_item).toLowerCase();
+            if (mems.some(function (m) {
+              return m.toLowerCase() === oldLike;
+            })) {
+              mems = mems.filter(function (m) {
+                return m.toLowerCase() !== oldLike;
+              });
+              revisions.push({
+                ts: ep.ts,
+                to: _label
+              });
+            }
+            if (!mems.some(function (m) {
+              return m.toLowerCase() === _label.toLowerCase();
+            })) mems.push(_label);
+          }
+        }
+      }
+      ep.consolidated = true;
+    });
+    var nextState = {
+      consolidatedCount: (st.consolidatedCount || 0) + pending.length,
+      lastConsolidationAt: new Date().toISOString(),
+      traits: tr,
+      beliefRevisions: revisions.slice(-20)
+    };
+    saveAll(eps, nextState);
+    return {
+      status: 'consolidated',
+      replayed: pending.length,
+      memories: mems.slice(-24),
+      brainStatus: getStatus()
+    };
+  }
+  function forgetAll() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(EP_KEY);
+        localStorage.removeItem(ST_KEY);
+      }
+    } catch (e) {}
+    return getStatus();
+  }
+  return {
+    recordEpisode: recordEpisode,
+    consolidate: consolidate,
+    getStatus: getStatus,
+    summarizePrompt: summarizePrompt,
+    forgetAll: forgetAll
+  };
+}();
 var _React = React,
   useState = _React.useState,
   useEffect = _React.useEffect,
@@ -1025,31 +1239,34 @@ var SPEECH_LANG_OPTIONS = [{
   id: 'en-US',
   label: 'EN-US'
 }];
-function startUnifiedSpeechCapture(_ref4) {
-  var _ref4$lang = _ref4.lang,
-    lang = _ref4$lang === void 0 ? 'en-IN' : _ref4$lang,
-    onState = _ref4.onState,
-    onMicLevel = _ref4.onMicLevel,
-    onPartial = _ref4.onPartial,
-    onResult = _ref4.onResult,
-    onError = _ref4.onError,
-    onPermission = _ref4.onPermission;
+function startUnifiedSpeechCapture(_ref5) {
+  var _ref5$lang = _ref5.lang,
+    lang = _ref5$lang === void 0 ? 'en-IN' : _ref5$lang,
+    onState = _ref5.onState,
+    onMicLevel = _ref5.onMicLevel,
+    onPartial = _ref5.onPartial,
+    onResult = _ref5.onResult,
+    onError = _ref5.onError,
+    onPermission = _ref5.onPermission;
   var stopped = false;
   var webRec = null;
   var pulseTimer = null;
   var stop = function stop() {
     var keepPermCallback = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
+    var skipHardwareStop = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
     if (stopped) return;
     stopped = true;
     if (pulseTimer) {
       clearInterval(pulseTimer);
       pulseTimer = null;
     }
-    try {
-      if (window.SofiaAndroid && typeof window.SofiaAndroid.stopNativeListen === 'function') {
-        window.SofiaAndroid.stopNativeListen();
-      }
-    } catch (e) {}
+    if (!skipHardwareStop) {
+      try {
+        if (window.SofiaAndroid && typeof window.SofiaAndroid.stopNativeListen === 'function') {
+          window.SofiaAndroid.stopNativeListen();
+        }
+      } catch (e) {}
+    }
     if (window.__onNativeSpeechState) window.__onNativeSpeechState = null;
     if (window.__onNativeSpeechStatus) window.__onNativeSpeechStatus = null;
     if (window.__onNativeMicLevel) window.__onNativeMicLevel = null;
@@ -1058,13 +1275,14 @@ function startUnifiedSpeechCapture(_ref4) {
     if (window.__onNativeSpeechError) window.__onNativeSpeechError = null;
     if (!keepPermCallback && window.__onNativeAudioPermission) window.__onNativeAudioPermission = null;
     if (webRec) {
-      try {
-        webRec.onresult = null;
-        webRec.onerror = null;
-        webRec.onend = null;
-        webRec.stop();
-      } catch (e) {}
+      var activeRec = webRec;
       webRec = null;
+      try {
+        activeRec.onresult = null;
+        activeRec.onerror = null;
+        activeRec.onend = null;
+        if (!skipHardwareStop) activeRec.stop();
+      } catch (e) {}
     }
     if (onMicLevel) onMicLevel(0);
   };
@@ -1084,7 +1302,7 @@ function startUnifiedSpeechCapture(_ref4) {
     };
     window.__onNativeSpeechResult = function (finalText) {
       if (stopped) return;
-      stop();
+      stop(false, true);
       if (finalText && onResult) onResult(finalText);
     };
     window.__onNativeAudioPermission = function (granted) {
@@ -1092,9 +1310,9 @@ function startUnifiedSpeechCapture(_ref4) {
     };
     window.__onNativeSpeechError = function (errCode) {
       if (stopped) return;
-      stop();
+      stop(false, true);
       var kind = 'unknown';
-      if (errCode === 9) kind = 'permission-denied';else if (errCode === 6 || errCode === 7) kind = 'no-speech';else if (errCode === 8) kind = 'busy';else if (errCode === 1 || errCode === 2) kind = 'network';else if (errCode === 12 || errCode === 13) kind = 'unavailable';
+      if (errCode === 9) kind = 'permission-denied';else if (errCode === 6 || errCode === 7) kind = 'no-speech';else if (errCode === 5 || errCode === 8) kind = 'busy';else if (errCode === 1 || errCode === 2) kind = 'network';else if (errCode === 12 || errCode === 13) kind = 'unavailable';
       if (onError) onError(kind, errCode);
     };
     try {
@@ -1144,14 +1362,14 @@ function startUnifiedSpeechCapture(_ref4) {
         if (t && onPartial) onPartial(t);
         if (last !== null && last !== void 0 && last.isFinal && t) {
           delivered = true;
-          stop();
+          stop(false, true);
           if (onResult) onResult(t);
         }
       };
       rec.onerror = function (ev) {
         if (stopped || delivered) return;
         var code = (ev === null || ev === void 0 ? void 0 : ev.error) || '';
-        stop();
+        stop(false, true);
         if (code === 'not-allowed' || code === 'service-not-allowed') {
           if (onError) onError('permission-denied', code);
         } else if (code === 'no-speech' || code === 'aborted') {
@@ -1164,7 +1382,7 @@ function startUnifiedSpeechCapture(_ref4) {
       };
       rec.onend = function () {
         if (stopped || delivered) return;
-        stop();
+        stop(false, true);
         if (onError) onError('no-speech', 'ended');
       };
       webRec = rec;
@@ -1178,11 +1396,11 @@ function startUnifiedSpeechCapture(_ref4) {
   if (onError) onError('unavailable', 'no-speech-api');
   return function () {};
 }
-var useChatDictation = function useChatDictation(_ref5) {
-  var _ref5$speechLang = _ref5.speechLang,
-    speechLang = _ref5$speechLang === void 0 ? 'en-IN' : _ref5$speechLang,
-    onFinalTranscript = _ref5.onFinalTranscript,
-    onErrorToast = _ref5.onErrorToast;
+var useChatDictation = function useChatDictation(_ref6) {
+  var _ref6$speechLang = _ref6.speechLang,
+    speechLang = _ref6$speechLang === void 0 ? 'en-IN' : _ref6$speechLang,
+    onFinalTranscript = _ref6.onFinalTranscript,
+    onErrorToast = _ref6.onErrorToast;
   var _useState = useState(false),
     _useState2 = _slicedToArray(_useState, 2),
     isListening = _useState2[0],
@@ -1267,13 +1485,13 @@ var useChatDictation = function useChatDictation(_ref5) {
     stopDictation: stopDictation
   };
 };
-var useCallSession = function useCallSession(_ref6) {
-  var companionName = _ref6.companionName,
-    currentGenderMode = _ref6.currentGenderMode,
-    onGenerateCallReply = _ref6.onGenerateCallReply,
-    onCallTranscriptTurn = _ref6.onCallTranscriptTurn,
-    onCallSummary = _ref6.onCallSummary,
-    onErrorToast = _ref6.onErrorToast;
+var useCallSession = function useCallSession(_ref7) {
+  var companionName = _ref7.companionName,
+    currentGenderMode = _ref7.currentGenderMode,
+    onGenerateCallReply = _ref7.onGenerateCallReply,
+    onCallTranscriptTurn = _ref7.onCallTranscriptTurn,
+    onCallSummary = _ref7.onCallSummary,
+    onErrorToast = _ref7.onErrorToast;
   var _useState5 = useState(null),
     _useState6 = _slicedToArray(_useState5, 2),
     activeCall = _useState6[0],
@@ -1613,7 +1831,7 @@ var useCallSession = function useCallSession(_ref6) {
     fallbackSpeak();
   }, [stopListening, stopSpeaking, currentGenderMode]);
   var sendCallUtterance = useCallback(function () {
-    var _ref8 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee2(rawText) {
+    var _ref9 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee2(rawText) {
       var text, reply;
       return _regeneratorRuntime().wrap(function _callee2$(_context2) {
         while (1) switch (_context2.prev = _context2.next) {
@@ -1665,7 +1883,7 @@ var useCallSession = function useCallSession(_ref6) {
       }, _callee2, null, [[9, 20, 24, 27]]);
     }));
     return function (_x2) {
-      return _ref8.apply(this, arguments);
+      return _ref9.apply(this, arguments);
     };
   }(), [onGenerateCallReply, onCallTranscriptTurn, speakCallText, stopListening]);
   var startListening = useCallback(function () {
@@ -1690,6 +1908,7 @@ var useCallSession = function useCallSession(_ref6) {
       },
       onPartial: function onPartial(partial) {
         if (partial && activeCallRef.current) {
+          emptyRetryCountRef.current = 0;
           setLiveTranscript(partial);
           setSpeechStatusMsg('');
         }
@@ -1737,19 +1956,13 @@ var useCallSession = function useCallSession(_ref6) {
           setSpeechStatusMsg('Speech recognition needs internet — tap orb to retry.');
           return;
         }
-        var maxRetries = kind === 'busy' ? 2 : 3;
-        if (emptyRetryCountRef.current < maxRetries) {
-          emptyRetryCountRef.current += 1;
-          var delay = kind === 'busy' ? 750 : 600;
-          listenRetryTimerRef.current = setTimeout(function () {
-            if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
-              startListeningRef.current && startListeningRef.current();
-            }
-          }, delay);
-          return;
-        }
-        setCallPhase('paused');
-        setSpeechStatusMsg(kind === 'busy' ? 'Microphone was busy — tap the orb to resume speaking.' : 'Paused after silence — tap the orb when ready to speak.');
+        emptyRetryCountRef.current += 1;
+        var delay = kind === 'busy' ? 1100 : emptyRetryCountRef.current >= 4 ? 1400 : 450;
+        listenRetryTimerRef.current = setTimeout(function () {
+          if (activeCallRef.current && callStatusRef.current === 'Connected' && !isMutedRef.current && !busyTurnRef.current) {
+            startListeningRef.current && startListeningRef.current();
+          }
+        }, delay);
       }
     });
   }, [sendCallUtterance, stopListening]);
@@ -1968,10 +2181,10 @@ var useCallSession = function useCallSession(_ref6) {
     sendCallUtterance: sendCallUtterance
   };
 };
-var Icon = function Icon(_ref10) {
-  var name = _ref10.name,
-    _ref10$className = _ref10.className,
-    className = _ref10$className === void 0 ? 'w-5 h-5 shrink-0' : _ref10$className;
+var Icon = function Icon(_ref11) {
+  var name = _ref11.name,
+    _ref11$className = _ref11.className,
+    className = _ref11$className === void 0 ? 'w-5 h-5 shrink-0' : _ref11$className;
   var paths = {
     heart: React.createElement("path", {
       d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
@@ -2334,13 +2547,13 @@ function useFocusTrap(isOpen, panelRef, onClose) {
     };
   }, [isOpen, panelRef]);
 }
-var ModalDialog = function ModalDialog(_ref11) {
-  var isOpen = _ref11.isOpen,
-    onClose = _ref11.onClose,
-    titleId = _ref11.titleId,
-    _ref11$maxWidth = _ref11.maxWidth,
-    maxWidth = _ref11$maxWidth === void 0 ? 'max-w-md' : _ref11$maxWidth,
-    children = _ref11.children;
+var ModalDialog = function ModalDialog(_ref12) {
+  var isOpen = _ref12.isOpen,
+    onClose = _ref12.onClose,
+    titleId = _ref12.titleId,
+    _ref12$maxWidth = _ref12.maxWidth,
+    maxWidth = _ref12$maxWidth === void 0 ? 'max-w-md' : _ref12$maxWidth,
+    children = _ref12.children;
   var panelRef = useRef(null);
   useFocusTrap(isOpen, panelRef, onClose);
   if (!isOpen) return null;
@@ -2366,10 +2579,10 @@ var ModalDialog = function ModalDialog(_ref11) {
     }
   }, children));
 };
-var WaveformMessage = memo(function (_ref12) {
-  var duration = _ref12.duration,
-    _ref12$sender = _ref12.sender,
-    sender = _ref12$sender === void 0 ? 'ai' : _ref12$sender;
+var WaveformMessage = memo(function (_ref13) {
+  var duration = _ref13.duration,
+    _ref13$sender = _ref13.sender,
+    sender = _ref13$sender === void 0 ? 'ai' : _ref13$sender;
   var _useState31 = useState(false),
     _useState32 = _slicedToArray(_useState31, 2),
     isPlaying = _useState32[0],
@@ -2462,13 +2675,13 @@ var WaveformMessage = memo(function (_ref12) {
     className: "text-xs font-mono opacity-90 pr-1"
   }, duration));
 });
-var ChatMessageBubble = memo(function (_ref13) {
-  var msg = _ref13.msg,
-    isConsecutive = _ref13.isConsecutive,
-    companionAvatar = _ref13.companionAvatar,
-    companionName = _ref13.companionName,
-    userName = _ref13.userName,
-    onOpenLightbox = _ref13.onOpenLightbox;
+var ChatMessageBubble = memo(function (_ref14) {
+  var msg = _ref14.msg,
+    isConsecutive = _ref14.isConsecutive,
+    companionAvatar = _ref14.companionAvatar,
+    companionName = _ref14.companionName,
+    userName = _ref14.userName,
+    onOpenLightbox = _ref14.onOpenLightbox;
   var isAI = msg.role === 'ai';
   var timeLabel = useMemo(function () {
     return new Date(msg.timestamp).toLocaleTimeString([], {
@@ -2548,9 +2761,9 @@ var ChatMessageBubble = memo(function (_ref13) {
     }
   }, timeLabel)));
 });
-var QuickStarters = memo(function (_ref14) {
-  var providerName = _ref14.providerName,
-    onSelect = _ref14.onSelect;
+var QuickStarters = memo(function (_ref15) {
+  var providerName = _ref15.providerName,
+    onSelect = _ref15.onSelect;
   return React.createElement("div", {
     className: "mt-4 max-w-xl mx-auto p-4 rounded-2xl surface-card space-y-3"
   }, React.createElement("div", {
@@ -2582,21 +2795,21 @@ var QuickStarters = memo(function (_ref14) {
     }, p.text));
   })));
 });
-var TopAppBar = memo(function (_ref15) {
-  var sidebarOpen = _ref15.sidebarOpen,
-    onOpenSidebar = _ref15.onOpenSidebar,
-    companionAvatar = _ref15.companionAvatar,
-    companionName = _ref15.companionName,
-    currentMod = _ref15.currentMod,
-    currentGenderMode = _ref15.currentGenderMode,
-    providerName = _ref15.providerName,
-    isTyping = _ref15.isTyping,
-    ferResult = _ref15.ferResult,
-    moodLabel = _ref15.moodLabel,
-    onOpenFer = _ref15.onOpenFer,
-    onOpenGift = _ref15.onOpenGift,
-    onStartCall = _ref15.onStartCall,
-    onOpenSettings = _ref15.onOpenSettings;
+var TopAppBar = memo(function (_ref16) {
+  var sidebarOpen = _ref16.sidebarOpen,
+    onOpenSidebar = _ref16.onOpenSidebar,
+    companionAvatar = _ref16.companionAvatar,
+    companionName = _ref16.companionName,
+    currentMod = _ref16.currentMod,
+    currentGenderMode = _ref16.currentGenderMode,
+    providerName = _ref16.providerName,
+    isTyping = _ref16.isTyping,
+    ferResult = _ref16.ferResult,
+    moodLabel = _ref16.moodLabel,
+    onOpenFer = _ref16.onOpenFer,
+    onOpenGift = _ref16.onOpenGift,
+    onStartCall = _ref16.onStartCall,
+    onOpenSettings = _ref16.onOpenSettings;
   return React.createElement("header", {
     className: "glass-panel border-b px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0"
   }, React.createElement("div", {
@@ -2691,41 +2904,44 @@ var TopAppBar = memo(function (_ref15) {
     className: "w-5 h-5"
   }))));
 });
-var SidebarPanel = memo(function (_ref16) {
-  var sidebarOpen = _ref16.sidebarOpen,
-    onCloseSidebar = _ref16.onCloseSidebar,
-    mode = _ref16.mode,
-    lastActiveModeLabel = _ref16.lastActiveModeLabel,
-    companionAvatar = _ref16.companionAvatar,
-    companionName = _ref16.companionName,
-    companionBio = _ref16.companionBio,
-    currentGenderMode = _ref16.currentGenderMode,
-    onChangeGender = _ref16.onChangeGender,
-    currentMod = _ref16.currentMod,
-    onChangeMod = _ref16.onChangeMod,
-    moodVal = _ref16.moodVal,
-    onChangeMood = _ref16.onChangeMood,
-    ferResult = _ref16.ferResult,
-    intimacyInfo = _ref16.intimacyInfo,
-    intimacyProgress = _ref16.intimacyProgress,
-    localState = _ref16.localState,
-    memories = _ref16.memories,
-    onAddMemory = _ref16.onAddMemory,
-    onRemoveMemory = _ref16.onRemoveMemory,
-    ttsEnabled = _ref16.ttsEnabled,
-    onToggleTts = _ref16.onToggleTts,
-    responseStyle = _ref16.responseStyle,
-    onChangeStyle = _ref16.onChangeStyle,
-    theme = _ref16.theme,
-    onToggleTheme = _ref16.onToggleTheme,
-    onOpenEditProfile = _ref16.onOpenEditProfile,
-    onOpenFer = _ref16.onOpenFer,
-    onOpenSettings = _ref16.onOpenSettings,
-    onOpenTinyAi = _ref16.onOpenTinyAi,
-    tinyAiStatus = _ref16.tinyAiStatus,
-    onOpenTinyTts = _ref16.onOpenTinyTts,
-    tinyTtsStatus = _ref16.tinyTtsStatus,
-    onReset = _ref16.onReset;
+var SidebarPanel = memo(function (_ref17) {
+  var sidebarOpen = _ref17.sidebarOpen,
+    onCloseSidebar = _ref17.onCloseSidebar,
+    mode = _ref17.mode,
+    lastActiveModeLabel = _ref17.lastActiveModeLabel,
+    companionAvatar = _ref17.companionAvatar,
+    companionName = _ref17.companionName,
+    companionBio = _ref17.companionBio,
+    currentGenderMode = _ref17.currentGenderMode,
+    onChangeGender = _ref17.onChangeGender,
+    currentMod = _ref17.currentMod,
+    onChangeMod = _ref17.onChangeMod,
+    moodVal = _ref17.moodVal,
+    onChangeMood = _ref17.onChangeMood,
+    ferResult = _ref17.ferResult,
+    intimacyInfo = _ref17.intimacyInfo,
+    intimacyProgress = _ref17.intimacyProgress,
+    localState = _ref17.localState,
+    memories = _ref17.memories,
+    onAddMemory = _ref17.onAddMemory,
+    onRemoveMemory = _ref17.onRemoveMemory,
+    ttsEnabled = _ref17.ttsEnabled,
+    onToggleTts = _ref17.onToggleTts,
+    responseStyle = _ref17.responseStyle,
+    onChangeStyle = _ref17.onChangeStyle,
+    theme = _ref17.theme,
+    onToggleTheme = _ref17.onToggleTheme,
+    onOpenEditProfile = _ref17.onOpenEditProfile,
+    onOpenFer = _ref17.onOpenFer,
+    onOpenSettings = _ref17.onOpenSettings,
+    onOpenTinyAi = _ref17.onOpenTinyAi,
+    tinyAiStatus = _ref17.tinyAiStatus,
+    onOpenTinyTts = _ref17.onOpenTinyTts,
+    tinyTtsStatus = _ref17.tinyTtsStatus,
+    brainStatus = _ref17.brainStatus,
+    onConsolidateBrain = _ref17.onConsolidateBrain,
+    onForgetBrain = _ref17.onForgetBrain,
+    onReset = _ref17.onReset;
   var _useState33 = useState('vibe'),
     _useState34 = _slicedToArray(_useState33, 2),
     tab = _useState34[0],
@@ -3039,7 +3255,61 @@ var SidebarPanel = memo(function (_ref16) {
       name: meta.icon,
       className: "w-3.5 h-3.5"
     }), React.createElement("span", null, meta.title));
-  })))), tab === 'prefs' && React.createElement("div", {
+  }))), brainStatus && React.createElement("div", {
+    className: "surface-card rounded-2xl p-4 space-y-2.5"
+  }, React.createElement("div", {
+    className: "flex items-center justify-between gap-2"
+  }, React.createElement("span", {
+    className: "font-heading font-semibold text-sm text-slate-900 dark:text-white"
+  }, "Adaptive Brain"), React.createElement("span", {
+    className: "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300"
+  }, brainStatus.neural_params > 0 ? "".concat(brainStatus.neural_params, "p Neural") : 'Idle Learner')), React.createElement("p", {
+    className: "text-[11px]",
+    style: {
+      color: 'var(--color-text-muted)'
+    }
+  }, "Queued: ", brainStatus.pending_episodes || 0, " \xB7 Learned: ", brainStatus.consolidated_count || 0, " turns"), React.createElement("div", {
+    className: "space-y-1.5"
+  }, [{
+    key: 'warmth',
+    label: 'Warmth'
+  }, {
+    key: 'teasing',
+    label: 'Playful Tease'
+  }, {
+    key: 'hinglish_affinity',
+    label: 'Hinglish Mix'
+  }, {
+    key: 'brevity',
+    label: 'Brevity'
+  }].map(function (item) {
+    var pct = Math.round((brainStatus.traits && brainStatus.traits[item.key] || 0.5) * 100);
+    return React.createElement("div", {
+      key: item.key
+    }, React.createElement("div", {
+      className: "flex justify-between text-[11px]",
+      style: {
+        color: 'var(--color-text-muted)'
+      }
+    }, React.createElement("span", null, item.label), React.createElement("span", null, pct, "%")), React.createElement("div", {
+      className: "w-full h-1.5 bg-cream-200 dark:bg-plum-900 rounded-full overflow-hidden"
+    }, React.createElement("div", {
+      className: "h-full bg-pastelPink-500 dark:bg-plum-400 transition-all",
+      style: {
+        width: "".concat(pct, "%")
+      }
+    })));
+  })), React.createElement("div", {
+    className: "flex gap-2 pt-1"
+  }, React.createElement("button", {
+    type: "button",
+    onClick: onConsolidateBrain,
+    className: "flex-1 min-h-[38px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-600 text-white text-xs font-semibold btn-press"
+  }, "Learn Now"), React.createElement("button", {
+    type: "button",
+    onClick: onForgetBrain,
+    className: "px-3 min-h-[38px] rounded-xl border border-pastelPink-300 dark:border-plum-700 text-xs font-semibold text-slate-700 dark:text-plum-200 btn-press"
+  }, "Reset")))), tab === 'prefs' && React.createElement("div", {
     className: "surface-card rounded-2xl p-4 space-y-4"
   }, React.createElement("div", {
     className: "flex items-center justify-between gap-3"
@@ -3126,20 +3396,20 @@ var SidebarPanel = memo(function (_ref16) {
     className: "w-5 h-5"
   })))));
 });
-var ChatComposer = memo(function (_ref17) {
-  var companionName = _ref17.companionName,
-    companionAvatar = _ref17.companionAvatar,
-    inputValue = _ref17.inputValue,
-    onChangeInput = _ref17.onChangeInput,
-    onSend = _ref17.onSend,
-    isListening = _ref17.isListening,
-    listeningPartial = _ref17.listeningPartial,
-    onToggleVoice = _ref17.onToggleVoice,
-    showEmojiPicker = _ref17.showEmojiPicker,
-    onToggleEmojiPicker = _ref17.onToggleEmojiPicker,
-    onInsertEmoji = _ref17.onInsertEmoji,
-    onErrorToast = _ref17.onErrorToast,
-    textareaRef = _ref17.textareaRef;
+var ChatComposer = memo(function (_ref18) {
+  var companionName = _ref18.companionName,
+    companionAvatar = _ref18.companionAvatar,
+    inputValue = _ref18.inputValue,
+    onChangeInput = _ref18.onChangeInput,
+    onSend = _ref18.onSend,
+    isListening = _ref18.isListening,
+    listeningPartial = _ref18.listeningPartial,
+    onToggleVoice = _ref18.onToggleVoice,
+    showEmojiPicker = _ref18.showEmojiPicker,
+    onToggleEmojiPicker = _ref18.onToggleEmojiPicker,
+    onInsertEmoji = _ref18.onInsertEmoji,
+    onErrorToast = _ref18.onErrorToast,
+    textareaRef = _ref18.textareaRef;
   return React.createElement("footer", {
     className: "glass-panel border-t px-2.5 sm:px-4 py-2.5 shrink-0",
     style: {
@@ -3182,7 +3452,7 @@ var ChatComposer = memo(function (_ref17) {
     accept: "image/*",
     className: "hidden",
     onChange: function () {
-      var _ref18 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee4(e) {
+      var _ref19 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee4(e) {
         var file, compressed;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
@@ -3214,7 +3484,7 @@ var ChatComposer = memo(function (_ref17) {
         }, _callee4, null, [[4, 11]]);
       }));
       return function (_x3) {
-        return _ref18.apply(this, arguments);
+        return _ref19.apply(this, arguments);
       };
     }()
   })), React.createElement("div", {
@@ -3271,9 +3541,9 @@ var ChatComposer = memo(function (_ref17) {
     className: "w-5 h-5"
   }))));
 });
-var ToastBanner = function ToastBanner(_ref19) {
-  var toast = _ref19.toast,
-    onDismiss = _ref19.onDismiss;
+var ToastBanner = function ToastBanner(_ref20) {
+  var toast = _ref20.toast,
+    onDismiss = _ref20.onDismiss;
   if (!toast) return null;
   return React.createElement("div", {
     role: "status",
@@ -3296,25 +3566,25 @@ var ToastBanner = function ToastBanner(_ref19) {
     className: "w-3.5 h-3.5"
   })));
 };
-var FerScannerModal = function FerScannerModal(_ref20) {
-  var isOpen = _ref20.isOpen,
-    onClose = _ref20.onClose,
-    companionName = _ref20.companionName,
-    cameraActive = _ref20.cameraActive,
-    cameraFacing = _ref20.cameraFacing,
-    liveScanActive = _ref20.liveScanActive,
-    onToggleLiveScan = _ref20.onToggleLiveScan,
-    onToggleFacing = _ref20.onToggleFacing,
-    ferBusy = _ref20.ferBusy,
-    ferPreviewUrl = _ref20.ferPreviewUrl,
-    ferError = _ref20.ferError,
-    ferResult = _ref20.ferResult,
-    videoRef = _ref20.videoRef,
-    onStartCamera = _ref20.onStartCamera,
-    onStopCamera = _ref20.onStopCamera,
-    onAnalyze = _ref20.onAnalyze,
-    onClearScan = _ref20.onClearScan,
-    onSyncChat = _ref20.onSyncChat;
+var FerScannerModal = function FerScannerModal(_ref21) {
+  var isOpen = _ref21.isOpen,
+    onClose = _ref21.onClose,
+    companionName = _ref21.companionName,
+    cameraActive = _ref21.cameraActive,
+    cameraFacing = _ref21.cameraFacing,
+    liveScanActive = _ref21.liveScanActive,
+    onToggleLiveScan = _ref21.onToggleLiveScan,
+    onToggleFacing = _ref21.onToggleFacing,
+    ferBusy = _ref21.ferBusy,
+    ferPreviewUrl = _ref21.ferPreviewUrl,
+    ferError = _ref21.ferError,
+    ferResult = _ref21.ferResult,
+    videoRef = _ref21.videoRef,
+    onStartCamera = _ref21.onStartCamera,
+    onStopCamera = _ref21.onStopCamera,
+    onAnalyze = _ref21.onAnalyze,
+    onClearScan = _ref21.onClearScan,
+    onSyncChat = _ref21.onSyncChat;
   var handleFilePick = function handleFilePick(e) {
     var file = e.target.files && e.target.files[0];
     e.target.value = '';
@@ -3486,10 +3756,10 @@ var FerScannerModal = function FerScannerModal(_ref20) {
     className: "space-y-1.5"
   }, Object.entries(ferResult.probabilities || {}).sort(function (a, b) {
     return b[1] - a[1];
-  }).map(function (_ref21) {
-    var _ref22 = _slicedToArray(_ref21, 2),
-      lbl = _ref22[0],
-      prob = _ref22[1];
+  }).map(function (_ref22) {
+    var _ref23 = _slicedToArray(_ref22, 2),
+      lbl = _ref23[0],
+      prob = _ref23[1];
     return React.createElement("div", {
       key: lbl,
       className: "flex items-center gap-2 text-xs"
@@ -3517,13 +3787,13 @@ var FerScannerModal = function FerScannerModal(_ref20) {
     className: "px-3.5 min-h-[44px] rounded-xl border border-pastelPink-300 dark:border-plum-600 text-xs font-bold text-slate-700 dark:text-plum-100 btn-press"
   }, "Clear")))));
 };
-var GiftTrayModal = function GiftTrayModal(_ref23) {
-  var isOpen = _ref23.isOpen,
-    onClose = _ref23.onClose,
-    companionName = _ref23.companionName,
-    giftNote = _ref23.giftNote,
-    onChangeGiftNote = _ref23.onChangeGiftNote,
-    onSendGift = _ref23.onSendGift;
+var GiftTrayModal = function GiftTrayModal(_ref24) {
+  var isOpen = _ref24.isOpen,
+    onClose = _ref24.onClose,
+    companionName = _ref24.companionName,
+    giftNote = _ref24.giftNote,
+    onChangeGiftNote = _ref24.onChangeGiftNote,
+    onSendGift = _ref24.onSendGift;
   return React.createElement(ModalDialog, {
     isOpen: isOpen,
     onClose: onClose,
@@ -3573,44 +3843,44 @@ var GiftTrayModal = function GiftTrayModal(_ref23) {
     }, "+", g.points, " pts"));
   }))));
 };
-var SettingsModal = function SettingsModal(_ref24) {
+var SettingsModal = function SettingsModal(_ref25) {
   var _backendProvidersInfo;
-  var isOpen = _ref24.isOpen,
-    onClose = _ref24.onClose,
-    tempTheme = _ref24.tempTheme,
-    setTempTheme = _ref24.setTempTheme,
-    tempMode = _ref24.tempMode,
-    setTempMode = _ref24.setTempMode,
-    tempBackendUrl = _ref24.tempBackendUrl,
-    setTempBackendUrl = _ref24.setTempBackendUrl,
-    tempAuthToken = _ref24.tempAuthToken,
-    setTempAuthToken = _ref24.setTempAuthToken,
-    tempApiProvider = _ref24.tempApiProvider,
-    setTempApiProvider = _ref24.setTempApiProvider,
-    tempPollinationsModel = _ref24.tempPollinationsModel,
-    setTempPollinationsModel = _ref24.setTempPollinationsModel,
-    tempGroqKey = _ref24.tempGroqKey,
-    setTempGroqKey = _ref24.setTempGroqKey,
-    tempGroqModel = _ref24.tempGroqModel,
-    setTempGroqModel = _ref24.setTempGroqModel,
-    tempOpenrouterKey = _ref24.tempOpenrouterKey,
-    setTempOpenrouterKey = _ref24.setTempOpenrouterKey,
-    tempOpenrouterModel = _ref24.tempOpenrouterModel,
-    setTempOpenrouterModel = _ref24.setTempOpenrouterModel,
-    tempOpencodeZenKey = _ref24.tempOpencodeZenKey,
-    setTempOpencodeZenKey = _ref24.setTempOpencodeZenKey,
-    tempOpencodeZenModel = _ref24.tempOpencodeZenModel,
-    setTempOpencodeZenModel = _ref24.setTempOpencodeZenModel,
-    tempThinkingMode = _ref24.tempThinkingMode,
-    setTempThinkingMode = _ref24.setTempThinkingMode,
-    backendProvidersInfo = _ref24.backendProvidersInfo,
-    apiTestStatus = _ref24.apiTestStatus,
-    onTestConnection = _ref24.onTestConnection,
-    onOpenTinyAi = _ref24.onOpenTinyAi,
-    tinyAiStatus = _ref24.tinyAiStatus,
-    onOpenTinyTts = _ref24.onOpenTinyTts,
-    tinyTtsStatus = _ref24.tinyTtsStatus,
-    onSave = _ref24.onSave;
+  var isOpen = _ref25.isOpen,
+    onClose = _ref25.onClose,
+    tempTheme = _ref25.tempTheme,
+    setTempTheme = _ref25.setTempTheme,
+    tempMode = _ref25.tempMode,
+    setTempMode = _ref25.setTempMode,
+    tempBackendUrl = _ref25.tempBackendUrl,
+    setTempBackendUrl = _ref25.setTempBackendUrl,
+    tempAuthToken = _ref25.tempAuthToken,
+    setTempAuthToken = _ref25.setTempAuthToken,
+    tempApiProvider = _ref25.tempApiProvider,
+    setTempApiProvider = _ref25.setTempApiProvider,
+    tempPollinationsModel = _ref25.tempPollinationsModel,
+    setTempPollinationsModel = _ref25.setTempPollinationsModel,
+    tempGroqKey = _ref25.tempGroqKey,
+    setTempGroqKey = _ref25.setTempGroqKey,
+    tempGroqModel = _ref25.tempGroqModel,
+    setTempGroqModel = _ref25.setTempGroqModel,
+    tempOpenrouterKey = _ref25.tempOpenrouterKey,
+    setTempOpenrouterKey = _ref25.setTempOpenrouterKey,
+    tempOpenrouterModel = _ref25.tempOpenrouterModel,
+    setTempOpenrouterModel = _ref25.setTempOpenrouterModel,
+    tempOpencodeZenKey = _ref25.tempOpencodeZenKey,
+    setTempOpencodeZenKey = _ref25.setTempOpencodeZenKey,
+    tempOpencodeZenModel = _ref25.tempOpencodeZenModel,
+    setTempOpencodeZenModel = _ref25.setTempOpencodeZenModel,
+    tempThinkingMode = _ref25.tempThinkingMode,
+    setTempThinkingMode = _ref25.setTempThinkingMode,
+    backendProvidersInfo = _ref25.backendProvidersInfo,
+    apiTestStatus = _ref25.apiTestStatus,
+    onTestConnection = _ref25.onTestConnection,
+    onOpenTinyAi = _ref25.onOpenTinyAi,
+    tinyAiStatus = _ref25.tinyAiStatus,
+    onOpenTinyTts = _ref25.onOpenTinyTts,
+    tinyTtsStatus = _ref25.tinyTtsStatus,
+    onSave = _ref25.onSave;
   return React.createElement(ModalDialog, {
     isOpen: isOpen,
     onClose: onClose,
@@ -3896,20 +4166,20 @@ var SettingsModal = function SettingsModal(_ref24) {
     className: "flex-1 min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-500 text-white text-xs font-bold shadow-sm btn-press"
   }, "Save Settings")));
 };
-var EditProfileModal = function EditProfileModal(_ref25) {
-  var isOpen = _ref25.isOpen,
-    onClose = _ref25.onClose,
-    tempCompanionAvatar = _ref25.tempCompanionAvatar,
-    setTempCompanionAvatar = _ref25.setTempCompanionAvatar,
-    tempCompanionName = _ref25.tempCompanionName,
-    setTempCompanionName = _ref25.setTempCompanionName,
-    tempCompanionBio = _ref25.tempCompanionBio,
-    setTempCompanionBio = _ref25.setTempCompanionBio,
-    tempUserName = _ref25.tempUserName,
-    setTempUserName = _ref25.setTempUserName,
-    tempUserBio = _ref25.tempUserBio,
-    setTempUserBio = _ref25.setTempUserBio,
-    onSave = _ref25.onSave;
+var EditProfileModal = function EditProfileModal(_ref26) {
+  var isOpen = _ref26.isOpen,
+    onClose = _ref26.onClose,
+    tempCompanionAvatar = _ref26.tempCompanionAvatar,
+    setTempCompanionAvatar = _ref26.setTempCompanionAvatar,
+    tempCompanionName = _ref26.tempCompanionName,
+    setTempCompanionName = _ref26.setTempCompanionName,
+    tempCompanionBio = _ref26.tempCompanionBio,
+    setTempCompanionBio = _ref26.setTempCompanionBio,
+    tempUserName = _ref26.tempUserName,
+    setTempUserName = _ref26.setTempUserName,
+    tempUserBio = _ref26.tempUserBio,
+    setTempUserBio = _ref26.setTempUserBio,
+    onSave = _ref26.onSave;
   var _useState39 = useState(''),
     _useState40 = _slicedToArray(_useState39, 2),
     avatarError = _useState40[0],
@@ -3952,7 +4222,7 @@ var EditProfileModal = function EditProfileModal(_ref25) {
     accept: "image/*",
     className: "hidden",
     onChange: function () {
-      var _ref26 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee5(e) {
+      var _ref27 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee5(e) {
         var _e$target$files;
         var f, compressed;
         return _regeneratorRuntime().wrap(function _callee5$(_context5) {
@@ -3995,7 +4265,7 @@ var EditProfileModal = function EditProfileModal(_ref25) {
         }, _callee5, null, [[4, 13, 16, 19]]);
       }));
       return function (_x4) {
-        return _ref26.apply(this, arguments);
+        return _ref27.apply(this, arguments);
       };
     }()
   })), React.createElement("span", {
@@ -4064,30 +4334,30 @@ var EditProfileModal = function EditProfileModal(_ref25) {
     className: "flex-1 min-h-[44px] rounded-xl bg-pastelPink-500 hover:bg-pastelPink-600 dark:bg-plum-500 text-white text-xs font-bold btn-press"
   }, "Save Profile")));
 };
-var CallOverlayModal = function CallOverlayModal(_ref27) {
-  var activeCall = _ref27.activeCall,
-    companionAvatar = _ref27.companionAvatar,
-    companionName = _ref27.companionName,
-    callStatus = _ref27.callStatus,
-    callPhase = _ref27.callPhase,
-    callTime = _ref27.callTime,
-    isMuted = _ref27.isMuted,
-    speakerOn = _ref27.speakerOn,
-    videoOn = _ref27.videoOn,
-    micLevel = _ref27.micLevel,
-    liveTranscript = _ref27.liveTranscript,
-    companionLine = _ref27.companionLine,
-    speechAvailable = _ref27.speechAvailable,
-    speechStatusMsg = _ref27.speechStatusMsg,
-    speechLang = _ref27.speechLang,
-    onChangeSpeechLang = _ref27.onChangeSpeechLang,
-    onTapOrb = _ref27.onTapOrb,
-    callVideoRef = _ref27.callVideoRef,
-    onToggleMute = _ref27.onToggleMute,
-    onToggleSpeaker = _ref27.onToggleSpeaker,
-    onToggleVideo = _ref27.onToggleVideo,
-    onSendCallText = _ref27.onSendCallText,
-    onEndCall = _ref27.onEndCall;
+var CallOverlayModal = function CallOverlayModal(_ref28) {
+  var activeCall = _ref28.activeCall,
+    companionAvatar = _ref28.companionAvatar,
+    companionName = _ref28.companionName,
+    callStatus = _ref28.callStatus,
+    callPhase = _ref28.callPhase,
+    callTime = _ref28.callTime,
+    isMuted = _ref28.isMuted,
+    speakerOn = _ref28.speakerOn,
+    videoOn = _ref28.videoOn,
+    micLevel = _ref28.micLevel,
+    liveTranscript = _ref28.liveTranscript,
+    companionLine = _ref28.companionLine,
+    speechAvailable = _ref28.speechAvailable,
+    speechStatusMsg = _ref28.speechStatusMsg,
+    speechLang = _ref28.speechLang,
+    onChangeSpeechLang = _ref28.onChangeSpeechLang,
+    onTapOrb = _ref28.onTapOrb,
+    callVideoRef = _ref28.callVideoRef,
+    onToggleMute = _ref28.onToggleMute,
+    onToggleSpeaker = _ref28.onToggleSpeaker,
+    onToggleVideo = _ref28.onToggleVideo,
+    onSendCallText = _ref28.onSendCallText,
+    onEndCall = _ref28.onEndCall;
   var _useState41 = useState(''),
     _useState42 = _slicedToArray(_useState41, 2),
     quickSay = _useState42[0],
@@ -4266,9 +4536,9 @@ var CallOverlayModal = function CallOverlayModal(_ref27) {
     className: "w-6 h-6"
   }))));
 };
-var LightboxModal = function LightboxModal(_ref28) {
-  var imageUrl = _ref28.imageUrl,
-    onClose = _ref28.onClose;
+var LightboxModal = function LightboxModal(_ref29) {
+  var imageUrl = _ref29.imageUrl,
+    onClose = _ref29.onClose;
   return React.createElement(ModalDialog, {
     isOpen: !!imageUrl,
     onClose: onClose,
@@ -4293,18 +4563,18 @@ var LightboxModal = function LightboxModal(_ref28) {
     className: "w-full rounded-2xl object-contain lightbox-max-h"
   }));
 };
-var TinyAiModal = function TinyAiModal(_ref29) {
-  var isOpen = _ref29.isOpen,
-    onClose = _ref29.onClose,
-    tinyAiStatus = _ref29.tinyAiStatus,
-    cachedModels = _ref29.cachedModels,
-    downloadProgress = _ref29.downloadProgress,
-    downloadingId = _ref29.downloadingId,
-    tinyError = _ref29.tinyError,
-    onDownloadModel = _ref29.onDownloadModel,
-    onCancelDownload = _ref29.onCancelDownload,
-    onDeleteModel = _ref29.onDeleteModel,
-    onLoadLocalFile = _ref29.onLoadLocalFile;
+var TinyAiModal = function TinyAiModal(_ref30) {
+  var isOpen = _ref30.isOpen,
+    onClose = _ref30.onClose,
+    tinyAiStatus = _ref30.tinyAiStatus,
+    cachedModels = _ref30.cachedModels,
+    downloadProgress = _ref30.downloadProgress,
+    downloadingId = _ref30.downloadingId,
+    tinyError = _ref30.tinyError,
+    onDownloadModel = _ref30.onDownloadModel,
+    onCancelDownload = _ref30.onCancelDownload,
+    onDeleteModel = _ref30.onDeleteModel,
+    onLoadLocalFile = _ref30.onLoadLocalFile;
   var _useState43 = useState(''),
     _useState44 = _slicedToArray(_useState43, 2),
     customUrl = _useState44[0],
@@ -4494,20 +4764,20 @@ var TinyAiModal = function TinyAiModal(_ref29) {
     }));
   }())));
 };
-var TinyTtsModal = function TinyTtsModal(_ref30) {
-  var isOpen = _ref30.isOpen,
-    onClose = _ref30.onClose,
-    tinyTtsStatus = _ref30.tinyTtsStatus,
-    cachedVoices = _ref30.cachedVoices,
-    downloadProgress = _ref30.downloadProgress,
-    downloadingId = _ref30.downloadingId,
-    ttsError = _ref30.ttsError,
-    currentGenderMode = _ref30.currentGenderMode,
-    speechLang = _ref30.speechLang,
-    onDownloadVoice = _ref30.onDownloadVoice,
-    onCancelDownload = _ref30.onCancelDownload,
-    onDeleteVoice = _ref30.onDeleteVoice,
-    onTestVoice = _ref30.onTestVoice;
+var TinyTtsModal = function TinyTtsModal(_ref31) {
+  var isOpen = _ref31.isOpen,
+    onClose = _ref31.onClose,
+    tinyTtsStatus = _ref31.tinyTtsStatus,
+    cachedVoices = _ref31.cachedVoices,
+    downloadProgress = _ref31.downloadProgress,
+    downloadingId = _ref31.downloadingId,
+    ttsError = _ref31.ttsError,
+    currentGenderMode = _ref31.currentGenderMode,
+    speechLang = _ref31.speechLang,
+    onDownloadVoice = _ref31.onDownloadVoice,
+    onCancelDownload = _ref31.onCancelDownload,
+    onDeleteVoice = _ref31.onDeleteVoice,
+    onTestVoice = _ref31.onTestVoice;
   var rec = typeof window !== 'undefined' && window.LocalTinyTTS ? window.LocalTinyTTS.recommendVoices({
     genderMode: currentGenderMode,
     speechLang: speechLang
@@ -4795,247 +5065,253 @@ var App = function App() {
     ttsError = _useState102[0],
     setTtsError = _useState102[1];
   var _useState103 = useState(function () {
-      return localStorage.getItem('backendUrl') || window.location.origin;
+      return typeof IdleBrainEngine !== 'undefined' ? IdleBrainEngine.getStatus() : null;
     }),
     _useState104 = _slicedToArray(_useState103, 2),
-    backendUrl = _useState104[0],
-    setBackendUrl = _useState104[1];
+    brainStatus = _useState104[0],
+    setBrainStatus = _useState104[1];
   var _useState105 = useState(function () {
-      return localStorage.getItem('appAuthToken') || '';
+      return localStorage.getItem('backendUrl') || window.location.origin;
     }),
     _useState106 = _slicedToArray(_useState105, 2),
-    authToken = _useState106[0],
-    setAuthToken = _useState106[1];
+    backendUrl = _useState106[0],
+    setBackendUrl = _useState106[1];
   var _useState107 = useState(function () {
-      return localStorage.getItem('apiProvider') || 'pollinations';
+      return localStorage.getItem('appAuthToken') || '';
     }),
     _useState108 = _slicedToArray(_useState107, 2),
-    apiProvider = _useState108[0],
-    setApiProvider = _useState108[1];
+    authToken = _useState108[0],
+    setAuthToken = _useState108[1];
   var _useState109 = useState(function () {
-      return localStorage.getItem('thinkingMode') === 'true';
+      return localStorage.getItem('apiProvider') || 'pollinations';
     }),
     _useState110 = _slicedToArray(_useState109, 2),
-    thinkingMode = _useState110[0],
-    setThinkingMode = _useState110[1];
+    apiProvider = _useState110[0],
+    setApiProvider = _useState110[1];
   var _useState111 = useState(function () {
-      return localStorage.getItem('pollinationsModel') || 'openai-fast';
+      return localStorage.getItem('thinkingMode') === 'true';
     }),
     _useState112 = _slicedToArray(_useState111, 2),
-    pollinationsModel = _useState112[0],
-    setPollinationsModel = _useState112[1];
+    thinkingMode = _useState112[0],
+    setThinkingMode = _useState112[1];
   var _useState113 = useState(function () {
-      return localStorage.getItem('groqKey') || '';
+      return localStorage.getItem('pollinationsModel') || 'openai-fast';
     }),
     _useState114 = _slicedToArray(_useState113, 2),
-    groqKey = _useState114[0],
-    setGroqKey = _useState114[1];
+    pollinationsModel = _useState114[0],
+    setPollinationsModel = _useState114[1];
   var _useState115 = useState(function () {
-      return localStorage.getItem('groqModel') || 'qwen/qwen3.8-27b';
+      return localStorage.getItem('groqKey') || '';
     }),
     _useState116 = _slicedToArray(_useState115, 2),
-    groqModel = _useState116[0],
-    setGroqModel = _useState116[1];
+    groqKey = _useState116[0],
+    setGroqKey = _useState116[1];
   var _useState117 = useState(function () {
-      return localStorage.getItem('openrouterKey') || '';
+      return localStorage.getItem('groqModel') || 'qwen/qwen3.8-27b';
     }),
     _useState118 = _slicedToArray(_useState117, 2),
-    openrouterKey = _useState118[0],
-    setOpenrouterKey = _useState118[1];
+    groqModel = _useState118[0],
+    setGroqModel = _useState118[1];
   var _useState119 = useState(function () {
-      return localStorage.getItem('openrouterModel') || 'google/gemma-4-31b-it:free';
+      return localStorage.getItem('openrouterKey') || '';
     }),
     _useState120 = _slicedToArray(_useState119, 2),
-    openrouterModel = _useState120[0],
-    setOpenrouterModel = _useState120[1];
+    openrouterKey = _useState120[0],
+    setOpenrouterKey = _useState120[1];
   var _useState121 = useState(function () {
-      return localStorage.getItem('opencodeZenKey') || '';
+      return localStorage.getItem('openrouterModel') || 'google/gemma-4-31b-it:free';
     }),
     _useState122 = _slicedToArray(_useState121, 2),
-    opencodeZenKey = _useState122[0],
-    setOpencodeZenKey = _useState122[1];
+    openrouterModel = _useState122[0],
+    setOpenrouterModel = _useState122[1];
   var _useState123 = useState(function () {
-      return localStorage.getItem('opencodeZenModel') || 'deepseek-v4.1-flash-free';
+      return localStorage.getItem('opencodeZenKey') || '';
     }),
     _useState124 = _slicedToArray(_useState123, 2),
-    opencodeZenModel = _useState124[0],
-    setOpencodeZenModel = _useState124[1];
-  var _useState125 = useState(null),
+    opencodeZenKey = _useState124[0],
+    setOpencodeZenKey = _useState124[1];
+  var _useState125 = useState(function () {
+      return localStorage.getItem('opencodeZenModel') || 'deepseek-v4.1-flash-free';
+    }),
     _useState126 = _slicedToArray(_useState125, 2),
-    backendProvidersInfo = _useState126[0],
-    setBackendProvidersInfo = _useState126[1];
+    opencodeZenModel = _useState126[0],
+    setOpencodeZenModel = _useState126[1];
   var _useState127 = useState(null),
     _useState128 = _slicedToArray(_useState127, 2),
-    apiTestStatus = _useState128[0],
-    setApiTestStatus = _useState128[1];
-  var _useState129 = useState(backendUrl),
+    backendProvidersInfo = _useState128[0],
+    setBackendProvidersInfo = _useState128[1];
+  var _useState129 = useState(null),
     _useState130 = _slicedToArray(_useState129, 2),
-    tempBackendUrl = _useState130[0],
-    setTempBackendUrl = _useState130[1];
-  var _useState131 = useState(authToken),
+    apiTestStatus = _useState130[0],
+    setApiTestStatus = _useState130[1];
+  var _useState131 = useState(backendUrl),
     _useState132 = _slicedToArray(_useState131, 2),
-    tempAuthToken = _useState132[0],
-    setTempAuthToken = _useState132[1];
-  var _useState133 = useState(apiProvider),
+    tempBackendUrl = _useState132[0],
+    setTempBackendUrl = _useState132[1];
+  var _useState133 = useState(authToken),
     _useState134 = _slicedToArray(_useState133, 2),
-    tempApiProvider = _useState134[0],
-    setTempApiProvider = _useState134[1];
-  var _useState135 = useState(thinkingMode),
+    tempAuthToken = _useState134[0],
+    setTempAuthToken = _useState134[1];
+  var _useState135 = useState(apiProvider),
     _useState136 = _slicedToArray(_useState135, 2),
-    tempThinkingMode = _useState136[0],
-    setTempThinkingMode = _useState136[1];
-  var _useState137 = useState(pollinationsModel),
+    tempApiProvider = _useState136[0],
+    setTempApiProvider = _useState136[1];
+  var _useState137 = useState(thinkingMode),
     _useState138 = _slicedToArray(_useState137, 2),
-    tempPollinationsModel = _useState138[0],
-    setTempPollinationsModel = _useState138[1];
-  var _useState139 = useState(groqKey),
+    tempThinkingMode = _useState138[0],
+    setTempThinkingMode = _useState138[1];
+  var _useState139 = useState(pollinationsModel),
     _useState140 = _slicedToArray(_useState139, 2),
-    tempGroqKey = _useState140[0],
-    setTempGroqKey = _useState140[1];
-  var _useState141 = useState(groqModel),
+    tempPollinationsModel = _useState140[0],
+    setTempPollinationsModel = _useState140[1];
+  var _useState141 = useState(groqKey),
     _useState142 = _slicedToArray(_useState141, 2),
-    tempGroqModel = _useState142[0],
-    setTempGroqModel = _useState142[1];
-  var _useState143 = useState(openrouterKey),
+    tempGroqKey = _useState142[0],
+    setTempGroqKey = _useState142[1];
+  var _useState143 = useState(groqModel),
     _useState144 = _slicedToArray(_useState143, 2),
-    tempOpenrouterKey = _useState144[0],
-    setTempOpenrouterKey = _useState144[1];
-  var _useState145 = useState(openrouterModel),
+    tempGroqModel = _useState144[0],
+    setTempGroqModel = _useState144[1];
+  var _useState145 = useState(openrouterKey),
     _useState146 = _slicedToArray(_useState145, 2),
-    tempOpenrouterModel = _useState146[0],
-    setTempOpenrouterModel = _useState146[1];
-  var _useState147 = useState(opencodeZenKey),
+    tempOpenrouterKey = _useState146[0],
+    setTempOpenrouterKey = _useState146[1];
+  var _useState147 = useState(openrouterModel),
     _useState148 = _slicedToArray(_useState147, 2),
-    tempOpencodeZenKey = _useState148[0],
-    setTempOpencodeZenKey = _useState148[1];
-  var _useState149 = useState(opencodeZenModel),
+    tempOpenrouterModel = _useState148[0],
+    setTempOpenrouterModel = _useState148[1];
+  var _useState149 = useState(opencodeZenKey),
     _useState150 = _slicedToArray(_useState149, 2),
-    tempOpencodeZenModel = _useState150[0],
-    setTempOpencodeZenModel = _useState150[1];
-  var _useState151 = useState(mode),
+    tempOpencodeZenKey = _useState150[0],
+    setTempOpencodeZenKey = _useState150[1];
+  var _useState151 = useState(opencodeZenModel),
     _useState152 = _slicedToArray(_useState151, 2),
-    tempMode = _useState152[0],
-    setTempMode = _useState152[1];
-  var _useState153 = useState(theme),
+    tempOpencodeZenModel = _useState152[0],
+    setTempOpencodeZenModel = _useState152[1];
+  var _useState153 = useState(mode),
     _useState154 = _slicedToArray(_useState153, 2),
-    tempTheme = _useState154[0],
-    setTempTheme = _useState154[1];
-  var _useState155 = useState(function () {
+    tempMode = _useState154[0],
+    setTempMode = _useState154[1];
+  var _useState155 = useState(theme),
+    _useState156 = _slicedToArray(_useState155, 2),
+    tempTheme = _useState156[0],
+    setTempTheme = _useState156[1];
+  var _useState157 = useState(function () {
       try {
         var saved = localStorage.getItem('userMemories');
         if (saved) return JSON.parse(saved);
       } catch (e) {}
       return ['Masala chai', 'Late-night drives'];
     }),
-    _useState156 = _slicedToArray(_useState155, 2),
-    memories = _useState156[0],
-    setMemories = _useState156[1];
-  var _useState157 = useState(function () {
+    _useState158 = _slicedToArray(_useState157, 2),
+    memories = _useState158[0],
+    setMemories = _useState158[1];
+  var _useState159 = useState(function () {
       return localStorage.getItem('responseStyle') || 'cozy';
     }),
-    _useState158 = _slicedToArray(_useState157, 2),
-    responseStyle = _useState158[0],
-    setResponseStyle = _useState158[1];
-  var _useState159 = useState(function () {
+    _useState160 = _slicedToArray(_useState159, 2),
+    responseStyle = _useState160[0],
+    setResponseStyle = _useState160[1];
+  var _useState161 = useState(function () {
       return localStorage.getItem('ttsEnabled') === 'true';
     }),
-    _useState160 = _slicedToArray(_useState159, 2),
-    ttsEnabled = _useState160[0],
-    setTtsEnabled = _useState160[1];
-  var _useState161 = useState(function () {
+    _useState162 = _slicedToArray(_useState161, 2),
+    ttsEnabled = _useState162[0],
+    setTtsEnabled = _useState162[1];
+  var _useState163 = useState(function () {
       return localStorage.getItem('userName') || '';
     }),
-    _useState162 = _slicedToArray(_useState161, 2),
-    userName = _useState162[0],
-    setUserName = _useState162[1];
-  var _useState163 = useState(function () {
+    _useState164 = _slicedToArray(_useState163, 2),
+    userName = _useState164[0],
+    setUserName = _useState164[1];
+  var _useState165 = useState(function () {
       return localStorage.getItem('userBio') || '';
     }),
-    _useState164 = _slicedToArray(_useState163, 2),
-    userBio = _useState164[0],
-    setUserBio = _useState164[1];
-  var _useState165 = useState(function () {
+    _useState166 = _slicedToArray(_useState165, 2),
+    userBio = _useState166[0],
+    setUserBio = _useState166[1];
+  var _useState167 = useState(function () {
       return localStorage.getItem('companionName') || 'Sofia';
     }),
-    _useState166 = _slicedToArray(_useState165, 2),
-    companionName = _useState166[0],
-    setCompanionName = _useState166[1];
-  var _useState167 = useState(function () {
+    _useState168 = _slicedToArray(_useState167, 2),
+    companionName = _useState168[0],
+    setCompanionName = _useState168[1];
+  var _useState169 = useState(function () {
       return localStorage.getItem('companionBio') || '22 · Design student, masala chai & late-night banter ✨';
     }),
-    _useState168 = _slicedToArray(_useState167, 2),
-    companionBio = _useState168[0],
-    setCompanionBio = _useState168[1];
-  var _useState169 = useState(function () {
+    _useState170 = _slicedToArray(_useState169, 2),
+    companionBio = _useState170[0],
+    setCompanionBio = _useState170[1];
+  var _useState171 = useState(function () {
       return localStorage.getItem('companionGreeting') || '';
     }),
-    _useState170 = _slicedToArray(_useState169, 2),
-    companionGreeting = _useState170[0],
-    setCompanionGreeting = _useState170[1];
-  var _useState171 = useState(function () {
+    _useState172 = _slicedToArray(_useState171, 2),
+    companionGreeting = _useState172[0],
+    setCompanionGreeting = _useState172[1];
+  var _useState173 = useState(function () {
       return localStorage.getItem('companionAvatar') || 'sofia_avatar.jpg';
     }),
-    _useState172 = _slicedToArray(_useState171, 2),
-    companionAvatar = _useState172[0],
-    setCompanionAvatar = _useState172[1];
-  var _useState173 = useState(userName),
     _useState174 = _slicedToArray(_useState173, 2),
-    tempUserName = _useState174[0],
-    setTempUserName = _useState174[1];
-  var _useState175 = useState(userBio),
+    companionAvatar = _useState174[0],
+    setCompanionAvatar = _useState174[1];
+  var _useState175 = useState(userName),
     _useState176 = _slicedToArray(_useState175, 2),
-    tempUserBio = _useState176[0],
-    setTempUserBio = _useState176[1];
-  var _useState177 = useState(companionName),
+    tempUserName = _useState176[0],
+    setTempUserName = _useState176[1];
+  var _useState177 = useState(userBio),
     _useState178 = _slicedToArray(_useState177, 2),
-    tempCompanionName = _useState178[0],
-    setTempCompanionName = _useState178[1];
-  var _useState179 = useState(companionBio),
+    tempUserBio = _useState178[0],
+    setTempUserBio = _useState178[1];
+  var _useState179 = useState(companionName),
     _useState180 = _slicedToArray(_useState179, 2),
-    tempCompanionBio = _useState180[0],
-    setTempCompanionBio = _useState180[1];
-  var _useState181 = useState(companionAvatar),
+    tempCompanionName = _useState180[0],
+    setTempCompanionName = _useState180[1];
+  var _useState181 = useState(companionBio),
     _useState182 = _slicedToArray(_useState181, 2),
-    tempCompanionAvatar = _useState182[0],
-    setTempCompanionAvatar = _useState182[1];
-  var _useState183 = useState(0),
+    tempCompanionBio = _useState182[0],
+    setTempCompanionBio = _useState182[1];
+  var _useState183 = useState(companionAvatar),
     _useState184 = _slicedToArray(_useState183, 2),
-    moodVal = _useState184[0],
-    setMoodVal = _useState184[1];
-  var _useState185 = useState(null),
+    tempCompanionAvatar = _useState184[0],
+    setTempCompanionAvatar = _useState184[1];
+  var _useState185 = useState(0),
     _useState186 = _slicedToArray(_useState185, 2),
-    ferResult = _useState186[0],
-    setFerResult = _useState186[1];
-  var _useState187 = useState(false),
+    moodVal = _useState186[0],
+    setMoodVal = _useState186[1];
+  var _useState187 = useState(null),
     _useState188 = _slicedToArray(_useState187, 2),
-    ferBusy = _useState188[0],
-    setFerBusy = _useState188[1];
-  var _useState189 = useState(''),
+    ferResult = _useState188[0],
+    setFerResult = _useState188[1];
+  var _useState189 = useState(false),
     _useState190 = _slicedToArray(_useState189, 2),
-    ferError = _useState190[0],
-    setFerError = _useState190[1];
+    ferBusy = _useState190[0],
+    setFerBusy = _useState190[1];
   var _useState191 = useState(''),
     _useState192 = _slicedToArray(_useState191, 2),
-    ferPreviewUrl = _useState192[0],
-    setFerPreviewUrl = _useState192[1];
-  var _useState193 = useState(false),
+    ferError = _useState192[0],
+    setFerError = _useState192[1];
+  var _useState193 = useState(''),
     _useState194 = _slicedToArray(_useState193, 2),
-    cameraActive = _useState194[0],
-    setCameraActive = _useState194[1];
-  var _useState195 = useState('user'),
+    ferPreviewUrl = _useState194[0],
+    setFerPreviewUrl = _useState194[1];
+  var _useState195 = useState(false),
     _useState196 = _slicedToArray(_useState195, 2),
-    cameraFacing = _useState196[0],
-    setCameraFacing = _useState196[1];
-  var _useState197 = useState(false),
+    cameraActive = _useState196[0],
+    setCameraActive = _useState196[1];
+  var _useState197 = useState('user'),
     _useState198 = _slicedToArray(_useState197, 2),
-    liveScanActive = _useState198[0],
-    setLiveScanActive = _useState198[1];
-  var ferEmaRef = useRef(null);
-  var _useState199 = useState(''),
+    cameraFacing = _useState198[0],
+    setCameraFacing = _useState198[1];
+  var _useState199 = useState(false),
     _useState200 = _slicedToArray(_useState199, 2),
-    giftNote = _useState200[0],
-    setGiftNote = _useState200[1];
-  var _useState201 = useState(function () {
+    liveScanActive = _useState200[0],
+    setLiveScanActive = _useState200[1];
+  var ferEmaRef = useRef(null);
+  var _useState201 = useState(''),
+    _useState202 = _slicedToArray(_useState201, 2),
+    giftNote = _useState202[0],
+    setGiftNote = _useState202[1];
+  var _useState203 = useState(function () {
       try {
         var saved = localStorage.getItem('localState');
         if (saved) return JSON.parse(saved);
@@ -5049,9 +5325,9 @@ var App = function App() {
         achievements: []
       };
     }),
-    _useState202 = _slicedToArray(_useState201, 2),
-    localState = _useState202[0],
-    setLocalState = _useState202[1];
+    _useState204 = _slicedToArray(_useState203, 2),
+    localState = _useState204[0],
+    setLocalState = _useState204[1];
   var chatContainerRef = useRef(null);
   var textareaRef = useRef(null);
   var videoRef = useRef(null);
@@ -5246,7 +5522,7 @@ var App = function App() {
     }
   }, [showEditProfile]);
   var fetchBackendState = useCallback(function () {
-    var _ref33 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee8(url) {
+    var _ref34 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee8(url) {
       var res, data;
       return _regeneratorRuntime().wrap(function _callee8$(_context8) {
         while (1) switch (_context8.prev = _context8.next) {
@@ -5291,11 +5567,11 @@ var App = function App() {
       }, _callee8, null, [[0, 13]]);
     }));
     return function (_x5) {
-      return _ref33.apply(this, arguments);
+      return _ref34.apply(this, arguments);
     };
   }(), [getAuthHeaders]);
   var fetchBackendProviders = useCallback(function () {
-    var _ref34 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee9(url) {
+    var _ref35 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee9(url) {
       var res, data;
       return _regeneratorRuntime().wrap(function _callee9$(_context9) {
         while (1) switch (_context9.prev = _context9.next) {
@@ -5338,11 +5614,11 @@ var App = function App() {
       }, _callee9, null, [[0, 13]]);
     }));
     return function (_x6) {
-      return _ref34.apply(this, arguments);
+      return _ref35.apply(this, arguments);
     };
   }(), [getAuthHeaders]);
   var loadChatHistory = useCallback(function () {
-    var _ref35 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee10(url) {
+    var _ref36 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee10(url) {
       var res, data;
       return _regeneratorRuntime().wrap(function _callee10$(_context10) {
         while (1) switch (_context10.prev = _context10.next) {
@@ -5391,11 +5667,11 @@ var App = function App() {
       }, _callee10, null, [[0, 13]]);
     }));
     return function (_x7) {
-      return _ref35.apply(this, arguments);
+      return _ref36.apply(this, arguments);
     };
   }(), [getAuthHeaders]);
   var fetchProfile = useCallback(function () {
-    var _ref36 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee11(url) {
+    var _ref37 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee11(url) {
       var res, data;
       return _regeneratorRuntime().wrap(function _callee11$(_context11) {
         while (1) switch (_context11.prev = _context11.next) {
@@ -5438,17 +5714,176 @@ var App = function App() {
       }, _callee11, null, [[0, 12]]);
     }));
     return function (_x8) {
-      return _ref36.apply(this, arguments);
+      return _ref37.apply(this, arguments);
     };
   }(), [getAuthHeaders]);
+  var fetchBrainStatus = useCallback(function () {
+    var _ref38 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee12(url) {
+      var res;
+      return _regeneratorRuntime().wrap(function _callee12$(_context12) {
+        while (1) switch (_context12.prev = _context12.next) {
+          case 0:
+            if (!(mode === 'backend')) {
+              _context12.next = 16;
+              break;
+            }
+            _context12.prev = 1;
+            _context12.next = 4;
+            return fetch("".concat(url, "/brain/status"), {
+              headers: getAuthHeaders()
+            });
+          case 4:
+            res = _context12.sent;
+            if (!res.ok) {
+              _context12.next = 12;
+              break;
+            }
+            _context12.t0 = setBrainStatus;
+            _context12.next = 9;
+            return res.json();
+          case 9:
+            _context12.t1 = _context12.sent;
+            (0, _context12.t0)(_context12.t1);
+            return _context12.abrupt("return");
+          case 12:
+            _context12.next = 16;
+            break;
+          case 14:
+            _context12.prev = 14;
+            _context12.t2 = _context12["catch"](1);
+          case 16:
+            setBrainStatus(IdleBrainEngine.getStatus());
+          case 17:
+          case "end":
+            return _context12.stop();
+        }
+      }, _callee12, null, [[1, 14]]);
+    }));
+    return function (_x9) {
+      return _ref38.apply(this, arguments);
+    };
+  }(), [mode, getAuthHeaders]);
+  var handleConsolidateBrain = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee13() {
+    var _res, data, res;
+    return _regeneratorRuntime().wrap(function _callee13$(_context13) {
+      while (1) switch (_context13.prev = _context13.next) {
+        case 0:
+          if (!(mode === 'backend')) {
+            _context13.next = 17;
+            break;
+          }
+          _context13.prev = 1;
+          _context13.next = 4;
+          return fetch("".concat(backendUrl, "/brain/consolidate"), {
+            method: 'POST',
+            headers: getAuthHeaders()
+          });
+        case 4:
+          _res = _context13.sent;
+          if (!_res.ok) {
+            _context13.next = 13;
+            break;
+          }
+          _context13.next = 8;
+          return _res.json();
+        case 8:
+          data = _context13.sent;
+          _context13.next = 11;
+          return fetchBrainStatus(backendUrl);
+        case 11:
+          showToast(data.replayed > 0 ? "Learned from ".concat(data.replayed, " chat turns") : 'Brain is already up to date');
+          return _context13.abrupt("return");
+        case 13:
+          _context13.next = 17;
+          break;
+        case 15:
+          _context13.prev = 15;
+          _context13.t0 = _context13["catch"](1);
+        case 17:
+          res = IdleBrainEngine.consolidate(memories);
+          if (Array.isArray(res.memories)) setMemories(res.memories);
+          setBrainStatus(res.brainStatus);
+          showToast(res.replayed > 0 ? "Idle brain learned from ".concat(res.replayed, " turns") : 'Brain is already up to date');
+        case 21:
+        case "end":
+          return _context13.stop();
+      }
+    }, _callee13, null, [[1, 15]]);
+  })), [mode, backendUrl, getAuthHeaders, fetchBrainStatus, memories, showToast]);
+  var handleForgetBrain = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee14() {
+    var res, d;
+    return _regeneratorRuntime().wrap(function _callee14$(_context14) {
+      while (1) switch (_context14.prev = _context14.next) {
+        case 0:
+          if (!(mode === 'backend')) {
+            _context14.next = 16;
+            break;
+          }
+          _context14.prev = 1;
+          _context14.next = 4;
+          return fetch("".concat(backendUrl, "/brain/forget"), {
+            method: 'POST',
+            headers: getAuthHeaders()
+          });
+        case 4:
+          res = _context14.sent;
+          if (!res.ok) {
+            _context14.next = 12;
+            break;
+          }
+          _context14.next = 8;
+          return res.json();
+        case 8:
+          d = _context14.sent;
+          if (d.brain) setBrainStatus(d.brain);
+          showToast('Learned brain memory cleared');
+          return _context14.abrupt("return");
+        case 12:
+          _context14.next = 16;
+          break;
+        case 14:
+          _context14.prev = 14;
+          _context14.t0 = _context14["catch"](1);
+        case 16:
+          setBrainStatus(IdleBrainEngine.forgetAll());
+          showToast('Learned brain memory cleared');
+        case 18:
+        case "end":
+          return _context14.stop();
+      }
+    }, _callee14, null, [[1, 14]]);
+  })), [mode, backendUrl, getAuthHeaders, showToast]);
   useEffect(function () {
     if (mode === 'backend') {
       fetchBackendState(backendUrl);
       fetchBackendProviders(backendUrl);
       loadChatHistory(backendUrl);
       fetchProfile(backendUrl);
+      fetchBrainStatus(backendUrl);
+    } else {
+      setBrainStatus(IdleBrainEngine.getStatus());
     }
-  }, [mode, backendUrl, fetchBackendState, fetchBackendProviders, loadChatHistory, fetchProfile]);
+  }, [mode, backendUrl, fetchBackendState, fetchBackendProviders, loadChatHistory, fetchProfile, fetchBrainStatus]);
+  useEffect(function () {
+    if (mode === 'backend' || isTyping || !brainStatus || !brainStatus.pending_episodes) return;
+    var timer = setTimeout(function () {
+      var runIdle = function runIdle() {
+        var res = IdleBrainEngine.consolidate(memories);
+        if (Array.isArray(res.memories) && res.replayed > 0) setMemories(res.memories);
+        setBrainStatus(res.brainStatus);
+      };
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(runIdle, {
+          timeout: 2000
+        });
+      } else {
+        runIdle();
+      }
+    }, 25000);
+    return function () {
+      return clearTimeout(timer);
+    };
+  }, [mode, isTyping, messages.length, brainStatus, memories]);
   useEffect(function () {
     if (messages.length === 0) {
       var hasCustomBfGreeting = companionGreeting && !/miss kar rahi thi|chill kar rahi/i.test(companionGreeting);
@@ -5626,7 +6061,7 @@ var App = function App() {
     });
   }, []);
   var callDirectCloudProvider = useCallback(function () {
-    var _ref37 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee13(userText, historySnapshot) {
+    var _ref41 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee16(userText, historySnapshot) {
       var callOpts,
         forceNoThink,
         cfg,
@@ -5641,15 +6076,15 @@ var App = function App() {
         guard,
         genderHint,
         guard2,
-        _args13 = arguments;
-      return _regeneratorRuntime().wrap(function _callee13$(_context13) {
-        while (1) switch (_context13.prev = _context13.next) {
+        _args16 = arguments;
+      return _regeneratorRuntime().wrap(function _callee16$(_context16) {
+        while (1) switch (_context16.prev = _context16.next) {
           case 0:
-            callOpts = _args13.length > 2 && _args13[2] !== undefined ? _args13[2] : {};
+            callOpts = _args16.length > 2 && _args16[2] !== undefined ? _args16[2] : {};
             forceNoThink = !!callOpts.isCall;
             cfg = getActiveProviderConfig();
             if (!(cfg.requiresKey && !cfg.apiKey)) {
-              _context13.next = 5;
+              _context16.next = 5;
               break;
             }
             throw new Error("".concat(cfg.name, " API key not configured"));
@@ -5683,15 +6118,16 @@ var App = function App() {
               memories: memories,
               ferResult: ferResult,
               userName: userName,
-              userBio: userBio
+              userBio: userBio,
+              learnedHint: IdleBrainEngine.summarizePrompt()
             };
             effectiveThinking = forceNoThink ? false : thinkingMode;
             runRequest = function () {
-              var _ref38 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee12(sysPrompt) {
+              var _ref42 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee15(sysPrompt) {
                 var _data$choices, _data$choices$;
                 var payload, res, data, msg, content, reasoning, inlineThink;
-                return _regeneratorRuntime().wrap(function _callee12$(_context12) {
-                  while (1) switch (_context12.prev = _context12.next) {
+                return _regeneratorRuntime().wrap(function _callee15$(_context15) {
+                  while (1) switch (_context15.prev = _context15.next) {
                     case 0:
                       payload = {
                         model: cfg.model,
@@ -5708,24 +6144,24 @@ var App = function App() {
                       if (effectiveThinking && (cfg.id === 'openrouter' || cfg.id === 'opencode_zen')) payload.reasoning = {
                         enabled: true
                       };
-                      _context12.next = 4;
+                      _context15.next = 4;
                       return fetch(cfg.url, {
                         method: 'POST',
                         headers: headers,
                         body: JSON.stringify(payload)
                       });
                     case 4:
-                      res = _context12.sent;
+                      res = _context15.sent;
                       if (res.ok) {
-                        _context12.next = 7;
+                        _context15.next = 7;
                         break;
                       }
                       throw new Error("".concat(cfg.name, " HTTP ").concat(res.status));
                     case 7:
-                      _context12.next = 9;
+                      _context15.next = 9;
                       return res.json();
                     case 9:
-                      data = _context12.sent;
+                      data = _context15.sent;
                       msg = (data === null || data === void 0 ? void 0 : (_data$choices = data.choices) === null || _data$choices === void 0 ? void 0 : (_data$choices$ = _data$choices[0]) === null || _data$choices$ === void 0 ? void 0 : _data$choices$.message) || {};
                       content = (msg.content || '').trim();
                       reasoning = (msg.reasoning || msg.reasoning_content || '').trim();
@@ -5736,66 +6172,66 @@ var App = function App() {
                       }
                       content = content.replace(/<think>[\s\S]*$/gi, '').trim();
                       if (!(effectiveThinking && reasoning && content)) {
-                        _context12.next = 18;
+                        _context15.next = 18;
                         break;
                       }
-                      return _context12.abrupt("return", "[Thinking: ".concat(reasoning, "]\n\n").concat(content));
+                      return _context15.abrupt("return", "[Thinking: ".concat(reasoning, "]\n\n").concat(content));
                     case 18:
-                      return _context12.abrupt("return", content);
+                      return _context15.abrupt("return", content);
                     case 19:
                     case "end":
-                      return _context12.stop();
+                      return _context15.stop();
                   }
-                }, _callee12);
+                }, _callee15);
               }));
-              return function runRequest(_x11) {
-                return _ref38.apply(this, arguments);
+              return function runRequest(_x12) {
+                return _ref42.apply(this, arguments);
               };
             }();
-            _context13.next = 16;
+            _context16.next = 16;
             return runRequest(buildDirectSystemPrompt(promptCtx));
           case 16:
-            rawReply = _context13.sent;
+            rawReply = _context16.sent;
             guard = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
             if (!guard.needsRewrite) {
-              _context13.next = 27;
+              _context16.next = 27;
               break;
             }
             genderHint = currentGenderMode === 'girlfriend' ? "Use strictly FEMININE Hindi verbs (karti/rehti/rahi, NEVER karta/rehta/raha)." : "Use strictly MASCULINE Hindi verbs (karta/rehta/raha, NEVER karti/rehti/rahi).";
-            _context13.next = 22;
+            _context16.next = 22;
             return runRequest(buildDirectSystemPrompt(_objectSpread(_objectSpread({}, promptCtx), {}, {
               rewriteFeedback: "Your draft failed persona check (\"".concat(rawReply.slice(0, 120), "\"). Rewrite in MAX 1-2 short WhatsApp sentences matching partner language, using 'tum'. ").concat(genderHint, " Zero anime/AI tone.")
             })));
           case 22:
-            rawReply = _context13.sent;
+            rawReply = _context16.sent;
             guard2 = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
             if (!(!guard2.needsRewrite && guard2.clean)) {
-              _context13.next = 26;
+              _context16.next = 26;
               break;
             }
-            return _context13.abrupt("return", guard2.clean);
+            return _context16.abrupt("return", guard2.clean);
           case 26:
-            return _context13.abrupt("return", computeLocalResponse(userText).response);
+            return _context16.abrupt("return", computeLocalResponse(userText).response);
           case 27:
-            return _context13.abrupt("return", guard.clean);
+            return _context16.abrupt("return", guard.clean);
           case 28:
           case "end":
-            return _context13.stop();
+            return _context16.stop();
         }
-      }, _callee13);
+      }, _callee16);
     }));
-    return function (_x9, _x10) {
-      return _ref37.apply(this, arguments);
+    return function (_x10, _x11) {
+      return _ref41.apply(this, arguments);
     };
   }(), [getActiveProviderConfig, currentGenderMode, companionName, companionBio, currentMod, responseStyle, moodVal, localState.affection, memories, ferResult, userName, userBio, thinkingMode, computeLocalResponse]);
   var callTinyLocalAI = useCallback(function () {
-    var _ref39 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee14(userText, historySnapshot) {
+    var _ref43 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee17(userText, historySnapshot) {
       var sys, recentMsgs, rawReply, guard;
-      return _regeneratorRuntime().wrap(function _callee14$(_context14) {
-        while (1) switch (_context14.prev = _context14.next) {
+      return _regeneratorRuntime().wrap(function _callee17$(_context17) {
+        while (1) switch (_context17.prev = _context17.next) {
           case 0:
             if (window.LocalTinyAI) {
-              _context14.next = 2;
+              _context17.next = 2;
               break;
             }
             throw new Error('Tiny AI engine not available');
@@ -5811,7 +6247,8 @@ var App = function App() {
               memories: memories.slice(-3),
               ferResult: ferResult,
               userName: userName,
-              userBio: userBio
+              userBio: userBio,
+              learnedHint: IdleBrainEngine.summarizePrompt()
             });
             recentMsgs = historySnapshot.filter(function (m) {
               return m.type === 'text' && m.text;
@@ -5821,7 +6258,7 @@ var App = function App() {
                 content: m.text
               };
             });
-            _context14.next = 6;
+            _context17.next = 6;
             return window.LocalTinyAI.generateReply([{
               role: 'system',
               content: sys
@@ -5835,39 +6272,39 @@ var App = function App() {
               genderMode: currentGenderMode
             });
           case 6:
-            rawReply = _context14.sent;
+            rawReply = _context17.sent;
             guard = enforceGirlfriendReplyClient(rawReply, userText, currentGenderMode);
             if (!(!guard.needsRewrite && guard.clean)) {
-              _context14.next = 10;
+              _context17.next = 10;
               break;
             }
-            return _context14.abrupt("return", guard.clean);
+            return _context17.abrupt("return", guard.clean);
           case 10:
-            return _context14.abrupt("return", computeLocalResponse(userText).response);
+            return _context17.abrupt("return", computeLocalResponse(userText).response);
           case 11:
           case "end":
-            return _context14.stop();
+            return _context17.stop();
         }
-      }, _callee14);
+      }, _callee17);
     }));
-    return function (_x12, _x13) {
-      return _ref39.apply(this, arguments);
+    return function (_x13, _x14) {
+      return _ref43.apply(this, arguments);
     };
   }(), [companionName, companionBio, currentMod, currentGenderMode, responseStyle, moodVal, localState.affection, memories, ferResult, userName, userBio, computeLocalResponse]);
   var generateCallReply = useCallback(function () {
-    var _ref40 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee15(spokenText) {
+    var _ref44 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee18(spokenText) {
       var callCue, cfg, res, data;
-      return _regeneratorRuntime().wrap(function _callee15$(_context15) {
-        while (1) switch (_context15.prev = _context15.next) {
+      return _regeneratorRuntime().wrap(function _callee18$(_context18) {
+        while (1) switch (_context18.prev = _context18.next) {
           case 0:
             callCue = "[Phone call: reply in 1 super short natural spoken sentence, under 15 words, zero emojis] ".concat(spokenText);
             if (!(mode === 'backend')) {
-              _context15.next = 19;
+              _context18.next = 19;
               break;
             }
-            _context15.prev = 2;
+            _context18.prev = 2;
             cfg = getActiveProviderConfig();
-            _context15.next = 6;
+            _context18.next = 6;
             return fetch("".concat(backendUrl, "/chat"), {
               method: 'POST',
               headers: getAuthHeaders({
@@ -5887,67 +6324,67 @@ var App = function App() {
               })
             });
           case 6:
-            res = _context15.sent;
+            res = _context18.sent;
             if (!res.ok) {
-              _context15.next = 15;
+              _context18.next = 15;
               break;
             }
-            _context15.next = 10;
+            _context18.next = 10;
             return res.json();
           case 10:
-            data = _context15.sent;
-            _context15.next = 13;
+            data = _context18.sent;
+            _context18.next = 13;
             return fetchBackendState(backendUrl);
           case 13:
             if (!data.response) {
-              _context15.next = 15;
+              _context18.next = 15;
               break;
             }
-            return _context15.abrupt("return", data.response);
+            return _context18.abrupt("return", data.response);
           case 15:
-            _context15.next = 19;
+            _context18.next = 19;
             break;
           case 17:
-            _context15.prev = 17;
-            _context15.t0 = _context15["catch"](2);
+            _context18.prev = 17;
+            _context18.t0 = _context18["catch"](2);
           case 19:
             if (!(mode === 'tiny_local')) {
-              _context15.next = 28;
+              _context18.next = 28;
               break;
             }
-            _context15.prev = 20;
-            _context15.next = 23;
+            _context18.prev = 20;
+            _context18.next = 23;
             return callTinyLocalAI(callCue, messages);
           case 23:
-            return _context15.abrupt("return", _context15.sent);
+            return _context18.abrupt("return", _context18.sent);
           case 26:
-            _context15.prev = 26;
-            _context15.t1 = _context15["catch"](20);
+            _context18.prev = 26;
+            _context18.t1 = _context18["catch"](20);
           case 28:
             if (!(mode === 'direct' || mode === 'backend')) {
-              _context15.next = 37;
+              _context18.next = 37;
               break;
             }
-            _context15.prev = 29;
-            _context15.next = 32;
+            _context18.prev = 29;
+            _context18.next = 32;
             return callDirectCloudProvider(callCue, messages, {
               isCall: true
             });
           case 32:
-            return _context15.abrupt("return", _context15.sent);
+            return _context18.abrupt("return", _context18.sent);
           case 35:
-            _context15.prev = 35;
-            _context15.t2 = _context15["catch"](29);
+            _context18.prev = 35;
+            _context18.t2 = _context18["catch"](29);
           case 37:
-            return _context15.abrupt("return", computeLocalResponse(spokenText).response);
+            return _context18.abrupt("return", computeLocalResponse(spokenText).response);
           case 38:
           case "end":
-            return _context15.stop();
+            return _context18.stop();
         }
-      }, _callee15, null, [[2, 17], [20, 26], [29, 35]]);
+      }, _callee18, null, [[2, 17], [20, 26], [29, 35]]);
     }));
-    return function (_x14) {
-      return _ref40.apply(this, arguments);
+    return function (_x15) {
+      return _ref44.apply(this, arguments);
     };
   }(), [mode, backendUrl, currentMod, currentGenderMode, apiProvider, responseStyle, moodVal, userName, getActiveProviderConfig, fetchBackendState, callTinyLocalAI, callDirectCloudProvider, messages, computeLocalResponse]);
   var callSession = useCallSession({
@@ -5980,16 +6417,16 @@ var App = function App() {
     onErrorToast: showToast
   });
   var handleDownloadTinyModel = useCallback(function () {
-    var _ref41 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee16(modelEntryOrUrl) {
+    var _ref45 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee19(modelEntryOrUrl) {
       var isStr, busyKey, res;
-      return _regeneratorRuntime().wrap(function _callee16$(_context16) {
-        while (1) switch (_context16.prev = _context16.next) {
+      return _regeneratorRuntime().wrap(function _callee19$(_context19) {
+        while (1) switch (_context19.prev = _context19.next) {
           case 0:
             if (window.LocalTinyAI) {
-              _context16.next = 2;
+              _context19.next = 2;
               break;
             }
-            return _context16.abrupt("return");
+            return _context19.abrupt("return");
           case 2:
             isStr = typeof modelEntryOrUrl === 'string';
             busyKey = isStr ? '__custom__' : modelEntryOrUrl.id;
@@ -6001,14 +6438,14 @@ var App = function App() {
               percent: 0,
               stage: 'downloading'
             });
-            _context16.prev = 7;
-            _context16.next = 10;
+            _context19.prev = 7;
+            _context19.next = 10;
             return window.LocalTinyAI.downloadAndLoadModel(modelEntryOrUrl, function (p) {
               return setTinyDownloadProgress(p);
             });
           case 10:
-            res = _context16.sent;
-            _context16.next = 13;
+            res = _context19.sent;
+            _context19.next = 13;
             return refreshTinyCache();
           case 13:
             setMode('tiny_local');
@@ -6016,42 +6453,42 @@ var App = function App() {
             localStorage.setItem('mode', 'tiny_local');
             setLastActiveModeLabel("Tiny AI \xB7 ".concat(res.name));
             showToast("Loaded offline: ".concat(res.name));
-            _context16.next = 23;
+            _context19.next = 23;
             break;
           case 20:
-            _context16.prev = 20;
-            _context16.t0 = _context16["catch"](7);
-            if (_context16.t0 && _context16.t0.name === 'AbortError') {
+            _context19.prev = 20;
+            _context19.t0 = _context19["catch"](7);
+            if (_context19.t0 && _context19.t0.name === 'AbortError') {
               setTinyError('Download cancelled.');
             } else {
-              setTinyError((_context16.t0 === null || _context16.t0 === void 0 ? void 0 : _context16.t0.message) || 'Failed to download/load model');
+              setTinyError((_context19.t0 === null || _context19.t0 === void 0 ? void 0 : _context19.t0.message) || 'Failed to download/load model');
             }
           case 23:
-            _context16.prev = 23;
+            _context19.prev = 23;
             setTinyDownloadingId('');
             setTinyDownloadProgress(null);
-            return _context16.finish(23);
+            return _context19.finish(23);
           case 27:
           case "end":
-            return _context16.stop();
+            return _context19.stop();
         }
-      }, _callee16, null, [[7, 20, 23, 27]]);
+      }, _callee19, null, [[7, 20, 23, 27]]);
     }));
-    return function (_x15) {
-      return _ref41.apply(this, arguments);
+    return function (_x16) {
+      return _ref45.apply(this, arguments);
     };
   }(), [refreshTinyCache, showToast]);
   var handleLoadLocalTinyFile = useCallback(function () {
-    var _ref42 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee17(file) {
+    var _ref46 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee20(file) {
       var res;
-      return _regeneratorRuntime().wrap(function _callee17$(_context17) {
-        while (1) switch (_context17.prev = _context17.next) {
+      return _regeneratorRuntime().wrap(function _callee20$(_context20) {
+        while (1) switch (_context20.prev = _context20.next) {
           case 0:
             if (window.LocalTinyAI) {
-              _context17.next = 2;
+              _context20.next = 2;
               break;
             }
-            return _context17.abrupt("return");
+            return _context20.abrupt("return");
           case 2:
             setTinyError('');
             setTinyDownloadingId('__file__');
@@ -6061,14 +6498,14 @@ var App = function App() {
               percent: 100,
               stage: 'loading'
             });
-            _context17.prev = 5;
-            _context17.next = 8;
+            _context20.prev = 5;
+            _context20.next = 8;
             return window.LocalTinyAI.loadLocalGgufFile(file, function (p) {
               return setTinyDownloadProgress(p);
             });
           case 8:
-            res = _context17.sent;
-            _context17.next = 11;
+            res = _context20.sent;
+            _context20.next = 11;
             return refreshTinyCache();
           case 11:
             setMode('tiny_local');
@@ -6076,73 +6513,73 @@ var App = function App() {
             localStorage.setItem('mode', 'tiny_local');
             setLastActiveModeLabel("Tiny AI \xB7 ".concat(res.name));
             showToast("Loaded local file: ".concat(res.name));
-            _context17.next = 21;
+            _context20.next = 21;
             break;
           case 18:
-            _context17.prev = 18;
-            _context17.t0 = _context17["catch"](5);
-            setTinyError((_context17.t0 === null || _context17.t0 === void 0 ? void 0 : _context17.t0.message) || 'Failed to load .gguf file');
+            _context20.prev = 18;
+            _context20.t0 = _context20["catch"](5);
+            setTinyError((_context20.t0 === null || _context20.t0 === void 0 ? void 0 : _context20.t0.message) || 'Failed to load .gguf file');
           case 21:
-            _context17.prev = 21;
+            _context20.prev = 21;
             setTinyDownloadingId('');
             setTinyDownloadProgress(null);
-            return _context17.finish(21);
+            return _context20.finish(21);
           case 25:
           case "end":
-            return _context17.stop();
+            return _context20.stop();
         }
-      }, _callee17, null, [[5, 18, 21, 25]]);
+      }, _callee20, null, [[5, 18, 21, 25]]);
     }));
-    return function (_x16) {
-      return _ref42.apply(this, arguments);
+    return function (_x17) {
+      return _ref46.apply(this, arguments);
     };
   }(), [refreshTinyCache, showToast]);
   var handleDeleteTinyModel = useCallback(function () {
-    var _ref43 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee18(url) {
-      return _regeneratorRuntime().wrap(function _callee18$(_context18) {
-        while (1) switch (_context18.prev = _context18.next) {
+    var _ref47 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee21(url) {
+      return _regeneratorRuntime().wrap(function _callee21$(_context21) {
+        while (1) switch (_context21.prev = _context21.next) {
           case 0:
             if (window.LocalTinyAI) {
-              _context18.next = 2;
+              _context21.next = 2;
               break;
             }
-            return _context18.abrupt("return");
+            return _context21.abrupt("return");
           case 2:
-            _context18.prev = 2;
-            _context18.next = 5;
+            _context21.prev = 2;
+            _context21.next = 5;
             return window.LocalTinyAI.deleteCachedModel(url);
           case 5:
-            _context18.next = 7;
+            _context21.next = 7;
             return refreshTinyCache();
           case 7:
             showToast('Cached tiny model removed');
-            _context18.next = 13;
+            _context21.next = 13;
             break;
           case 10:
-            _context18.prev = 10;
-            _context18.t0 = _context18["catch"](2);
-            setTinyError((_context18.t0 === null || _context18.t0 === void 0 ? void 0 : _context18.t0.message) || 'Could not remove cached model');
+            _context21.prev = 10;
+            _context21.t0 = _context21["catch"](2);
+            setTinyError((_context21.t0 === null || _context21.t0 === void 0 ? void 0 : _context21.t0.message) || 'Could not remove cached model');
           case 13:
           case "end":
-            return _context18.stop();
+            return _context21.stop();
         }
-      }, _callee18, null, [[2, 10]]);
+      }, _callee21, null, [[2, 10]]);
     }));
-    return function (_x17) {
-      return _ref43.apply(this, arguments);
+    return function (_x18) {
+      return _ref47.apply(this, arguments);
     };
   }(), [refreshTinyCache, showToast]);
   var handleDownloadTinyTtsVoice = useCallback(function () {
-    var _ref44 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee19(voiceEntry) {
+    var _ref48 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee22(voiceEntry) {
       var res;
-      return _regeneratorRuntime().wrap(function _callee19$(_context19) {
-        while (1) switch (_context19.prev = _context19.next) {
+      return _regeneratorRuntime().wrap(function _callee22$(_context22) {
+        while (1) switch (_context22.prev = _context22.next) {
           case 0:
             if (window.LocalTinyTTS) {
-              _context19.next = 2;
+              _context22.next = 2;
               break;
             }
-            return _context19.abrupt("return");
+            return _context22.abrupt("return");
           case 2:
             setTtsError('');
             setTtsDownloadingId(voiceEntry.id);
@@ -6152,76 +6589,76 @@ var App = function App() {
               percent: 0,
               stage: 'downloading'
             });
-            _context19.prev = 5;
-            _context19.next = 8;
+            _context22.prev = 5;
+            _context22.next = 8;
             return window.LocalTinyTTS.downloadAndLoadVoice(voiceEntry, function (p) {
               return setTtsDownloadProgress(p);
             });
           case 8:
-            res = _context19.sent;
-            _context19.next = 11;
+            res = _context22.sent;
+            _context22.next = 11;
             return refreshTinyTtsCache();
           case 11:
             setTtsEnabled(true);
             showToast("Offline voice active: ".concat(res.name));
-            _context19.next = 18;
+            _context22.next = 18;
             break;
           case 15:
-            _context19.prev = 15;
-            _context19.t0 = _context19["catch"](5);
-            if (_context19.t0 && _context19.t0.name === 'AbortError') {
+            _context22.prev = 15;
+            _context22.t0 = _context22["catch"](5);
+            if (_context22.t0 && _context22.t0.name === 'AbortError') {
               setTtsError('Voice download cancelled.');
             } else {
-              setTtsError((_context19.t0 === null || _context19.t0 === void 0 ? void 0 : _context19.t0.message) || 'Failed to download/load offline voice');
+              setTtsError((_context22.t0 === null || _context22.t0 === void 0 ? void 0 : _context22.t0.message) || 'Failed to download/load offline voice');
             }
           case 18:
-            _context19.prev = 18;
+            _context22.prev = 18;
             setTtsDownloadingId('');
             setTtsDownloadProgress(null);
-            return _context19.finish(18);
+            return _context22.finish(18);
           case 22:
           case "end":
-            return _context19.stop();
+            return _context22.stop();
         }
-      }, _callee19, null, [[5, 15, 18, 22]]);
+      }, _callee22, null, [[5, 15, 18, 22]]);
     }));
-    return function (_x18) {
-      return _ref44.apply(this, arguments);
+    return function (_x19) {
+      return _ref48.apply(this, arguments);
     };
   }(), [refreshTinyTtsCache, showToast]);
   var handleDeleteTinyTtsVoice = useCallback(function () {
-    var _ref45 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee20(voiceId) {
-      return _regeneratorRuntime().wrap(function _callee20$(_context20) {
-        while (1) switch (_context20.prev = _context20.next) {
+    var _ref49 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee23(voiceId) {
+      return _regeneratorRuntime().wrap(function _callee23$(_context23) {
+        while (1) switch (_context23.prev = _context23.next) {
           case 0:
             if (window.LocalTinyTTS) {
-              _context20.next = 2;
+              _context23.next = 2;
               break;
             }
-            return _context20.abrupt("return");
+            return _context23.abrupt("return");
           case 2:
-            _context20.prev = 2;
-            _context20.next = 5;
+            _context23.prev = 2;
+            _context23.next = 5;
             return window.LocalTinyTTS.deleteCachedVoice(voiceId);
           case 5:
-            _context20.next = 7;
+            _context23.next = 7;
             return refreshTinyTtsCache();
           case 7:
             showToast('Cached offline voice removed');
-            _context20.next = 13;
+            _context23.next = 13;
             break;
           case 10:
-            _context20.prev = 10;
-            _context20.t0 = _context20["catch"](2);
-            setTtsError((_context20.t0 === null || _context20.t0 === void 0 ? void 0 : _context20.t0.message) || 'Could not remove cached voice');
+            _context23.prev = 10;
+            _context23.t0 = _context23["catch"](2);
+            setTtsError((_context23.t0 === null || _context23.t0 === void 0 ? void 0 : _context23.t0.message) || 'Could not remove cached voice');
           case 13:
           case "end":
-            return _context20.stop();
+            return _context23.stop();
         }
-      }, _callee20, null, [[2, 10]]);
+      }, _callee23, null, [[2, 10]]);
     }));
-    return function (_x19) {
-      return _ref45.apply(this, arguments);
+    return function (_x20) {
+      return _ref49.apply(this, arguments);
     };
   }(), [refreshTinyTtsCache, showToast]);
   var handleTestTinyTtsVoice = useCallback(function () {
@@ -6235,7 +6672,7 @@ var App = function App() {
     });
   }, [currentGenderMode, companionName]);
   var handleSendMessage = useCallback(function () {
-    var _ref46 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee21(textToSend) {
+    var _ref50 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee24(textToSend) {
       var customType,
         customMedia,
         text,
@@ -6254,24 +6691,24 @@ var App = function App() {
         _local3,
         companionMsgId,
         shouldSpeak,
-        _args21 = arguments;
-      return _regeneratorRuntime().wrap(function _callee21$(_context21) {
-        while (1) switch (_context21.prev = _context21.next) {
+        _args24 = arguments;
+      return _regeneratorRuntime().wrap(function _callee24$(_context24) {
+        while (1) switch (_context24.prev = _context24.next) {
           case 0:
-            customType = _args21.length > 1 && _args21[1] !== undefined ? _args21[1] : 'text';
-            customMedia = _args21.length > 2 && _args21[2] !== undefined ? _args21[2] : null;
+            customType = _args24.length > 1 && _args24[1] !== undefined ? _args24[1] : 'text';
+            customMedia = _args24.length > 2 && _args24[2] !== undefined ? _args24[2] : null;
             if (!isSendingRef.current) {
-              _context21.next = 4;
+              _context24.next = 4;
               break;
             }
-            return _context21.abrupt("return");
+            return _context24.abrupt("return");
           case 4:
             text = (textToSend !== undefined ? textToSend : inputValue).trim();
             if (!(!text && !customMedia)) {
-              _context21.next = 7;
+              _context24.next = 7;
               break;
             }
-            return _context21.abrupt("return");
+            return _context24.abrupt("return");
           case 7:
             isSendingRef.current = true;
             if (customType === 'text') setInputValue('');
@@ -6290,26 +6727,26 @@ var App = function App() {
               return [].concat(_toConsumableArray(prev), [newUserMessage]);
             });
             setIsTyping(true);
-            _context21.prev = 14;
+            _context24.prev = 14;
             responseText = '';
             companionType = 'text';
             companionMedia = null;
             if (!(customType === 'image')) {
-              _context21.next = 23;
+              _context24.next = 23;
               break;
             }
             responseText = currentGenderMode === 'boyfriend' ? 'Nice click! Lookin good—saved this in mind 🥰' : 'Cute pic! Saved that straight to my mind 🥰';
             setLastActiveModeLabel('Media');
-            _context21.next = 98;
+            _context24.next = 98;
             break;
           case 23:
             if (!(mode === 'backend')) {
-              _context21.next = 58;
+              _context24.next = 58;
               break;
             }
-            _context21.prev = 24;
+            _context24.prev = 24;
             cfg = getActiveProviderConfig();
-            _context21.next = 28;
+            _context24.next = 28;
             return fetch("".concat(backendUrl, "/chat"), {
               method: 'POST',
               headers: getAuthHeaders({
@@ -6332,95 +6769,95 @@ var App = function App() {
               })
             });
           case 28:
-            res = _context21.sent;
+            res = _context24.sent;
             if (res.ok) {
-              _context21.next = 31;
+              _context24.next = 31;
               break;
             }
             throw new Error("HTTP ".concat(res.status));
           case 31:
-            _context21.next = 33;
+            _context24.next = 33;
             return res.json();
           case 33:
-            data = _context21.sent;
+            data = _context24.sent;
             responseText = data.response;
             setLastActiveModeLabel("Server \xB7 ".concat(data.mode));
-            _context21.next = 38;
+            _context24.next = 38;
             return fetchBackendState(backendUrl);
           case 38:
-            _context21.next = 56;
+            _context24.next = 56;
             break;
           case 40:
-            _context21.prev = 40;
-            _context21.t0 = _context21["catch"](24);
-            _context21.prev = 42;
-            _context21.next = 45;
+            _context24.prev = 40;
+            _context24.t0 = _context24["catch"](24);
+            _context24.prev = 42;
+            _context24.next = 45;
             return callDirectCloudProvider(text, historyBefore);
           case 45:
-            responseText = _context21.sent;
+            responseText = _context24.sent;
             setLastActiveModeLabel("Direct \xB7 ".concat(getActiveProviderConfig().name));
             updateLocalMetrics(detectLocalIntent(text));
-            _context21.next = 56;
+            _context24.next = 56;
             break;
           case 50:
-            _context21.prev = 50;
-            _context21.t1 = _context21["catch"](42);
+            _context24.prev = 50;
+            _context24.t1 = _context24["catch"](42);
             local = computeLocalResponse(text);
             responseText = local.response;
             setLastActiveModeLabel('Offline');
             updateLocalMetrics(local.intent);
           case 56:
-            _context21.next = 98;
+            _context24.next = 98;
             break;
           case 58:
             if (!(mode === 'tiny_local')) {
-              _context21.next = 77;
+              _context24.next = 77;
               break;
             }
-            _context21.prev = 59;
-            _context21.next = 62;
+            _context24.prev = 59;
+            _context24.next = 62;
             return callTinyLocalAI(text, historyBefore);
           case 62:
-            responseText = _context21.sent;
+            responseText = _context24.sent;
             curStatus = window.LocalTinyAI ? window.LocalTinyAI.getStatus() : tinyAiStatus;
             setLastActiveModeLabel("Tiny AI \xB7 ".concat((curStatus === null || curStatus === void 0 ? void 0 : curStatus.name) || 'Local'));
             updateLocalMetrics(detectLocalIntent(text));
-            _context21.next = 75;
+            _context24.next = 75;
             break;
           case 68:
-            _context21.prev = 68;
-            _context21.t2 = _context21["catch"](59);
+            _context24.prev = 68;
+            _context24.t2 = _context24["catch"](59);
             _local = computeLocalResponse(text);
             responseText = _local.response;
             setLastActiveModeLabel('Offline Rules');
             updateLocalMetrics(_local.intent);
             showToast('Download a 10M–500M model in Tiny AI Manager first');
           case 75:
-            _context21.next = 98;
+            _context24.next = 98;
             break;
           case 77:
             if (!(mode === 'direct')) {
-              _context21.next = 94;
+              _context24.next = 94;
               break;
             }
-            _context21.prev = 78;
-            _context21.next = 81;
+            _context24.prev = 78;
+            _context24.next = 81;
             return callDirectCloudProvider(text, historyBefore);
           case 81:
-            responseText = _context21.sent;
+            responseText = _context24.sent;
             setLastActiveModeLabel("Direct \xB7 ".concat(getActiveProviderConfig().name));
             updateLocalMetrics(detectLocalIntent(text));
-            _context21.next = 92;
+            _context24.next = 92;
             break;
           case 86:
-            _context21.prev = 86;
-            _context21.t3 = _context21["catch"](78);
+            _context24.prev = 86;
+            _context24.t3 = _context24["catch"](78);
             _local2 = computeLocalResponse(text);
             responseText = _local2.response;
             setLastActiveModeLabel('Offline Fallback');
             updateLocalMetrics(_local2.intent);
           case 92:
-            _context21.next = 98;
+            _context24.next = 98;
             break;
           case 94:
             _local3 = computeLocalResponse(text);
@@ -6440,6 +6877,18 @@ var App = function App() {
               }]);
             });
             setIsTyping(false);
+            if (mode === 'backend') {
+              fetchBrainStatus(backendUrl);
+            } else if (customType === 'text') {
+              IdleBrainEngine.recordEpisode({
+                userText: text,
+                aiReply: responseText,
+                intent: detectLocalIntent(text),
+                mod: currentMod,
+                gender: currentGenderMode
+              });
+              setBrainStatus(IdleBrainEngine.getStatus());
+            }
             if (companionType === 'text') {
               shouldSpeak = spokenTurnRef.current;
               spokenTurnRef.current = false;
@@ -6448,27 +6897,27 @@ var App = function App() {
             } else {
               spokenTurnRef.current = false;
             }
-            _context21.next = 108;
+            _context24.next = 109;
             break;
-          case 104:
-            _context21.prev = 104;
-            _context21.t4 = _context21["catch"](14);
+          case 105:
+            _context24.prev = 105;
+            _context24.t4 = _context24["catch"](14);
             spokenTurnRef.current = false;
             setIsTyping(false);
-          case 108:
-            _context21.prev = 108;
+          case 109:
+            _context24.prev = 109;
             isSendingRef.current = false;
-            return _context21.finish(108);
-          case 111:
+            return _context24.finish(109);
+          case 112:
           case "end":
-            return _context21.stop();
+            return _context24.stop();
         }
-      }, _callee21, null, [[14, 104, 108, 111], [24, 40], [42, 50], [59, 68], [78, 86]]);
+      }, _callee24, null, [[14, 105, 109, 112], [24, 40], [42, 50], [59, 68], [78, 86]]);
     }));
-    return function (_x20) {
-      return _ref46.apply(this, arguments);
+    return function (_x21) {
+      return _ref50.apply(this, arguments);
     };
-  }(), [inputValue, messages, mode, backendUrl, currentMod, currentGenderMode, apiProvider, thinkingMode, userName, ferResult, tinyAiStatus, responseStyle, moodVal, getAuthHeaders, getActiveProviderConfig, fetchBackendState, callDirectCloudProvider, callTinyLocalAI, updateLocalMetrics, computeLocalResponse, simulateTypewriter, speakText, showToast]);
+  }(), [inputValue, messages, mode, backendUrl, currentMod, currentGenderMode, apiProvider, thinkingMode, userName, ferResult, tinyAiStatus, responseStyle, moodVal, getAuthHeaders, getActiveProviderConfig, fetchBackendState, fetchBrainStatus, callDirectCloudProvider, callTinyLocalAI, updateLocalMetrics, computeLocalResponse, simulateTypewriter, speakText, showToast]);
   var chatDictation = useChatDictation({
     speechLang: callSession.speechLang,
     onFinalTranscript: useCallback(function (spokenText) {
@@ -6481,20 +6930,20 @@ var App = function App() {
     if (callSession.activeCall) chatDictation.stopDictation();
   }, [callSession.activeCall, chatDictation.stopDictation]);
   var handleSendGift = useCallback(function () {
-    var _ref47 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee22(gift) {
+    var _ref51 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee25(gift) {
       var reply, res, data;
-      return _regeneratorRuntime().wrap(function _callee22$(_context22) {
-        while (1) switch (_context22.prev = _context22.next) {
+      return _regeneratorRuntime().wrap(function _callee25$(_context25) {
+        while (1) switch (_context25.prev = _context25.next) {
           case 0:
             setShowGiftModal(false);
             reply = "".concat(gift.emoji, " Thank you for the ").concat(gift.label, "! (+").concat(gift.points, " affection)");
             if (giftNote.trim()) reply += " \"".concat(giftNote.trim(), "\"");
             if (!(mode === 'backend')) {
-              _context22.next = 22;
+              _context25.next = 22;
               break;
             }
-            _context22.prev = 4;
-            _context22.next = 7;
+            _context25.prev = 4;
+            _context25.next = 7;
             return fetch("".concat(backendUrl, "/gift"), {
               method: 'POST',
               headers: getAuthHeaders({
@@ -6506,27 +6955,27 @@ var App = function App() {
               })
             });
           case 7:
-            res = _context22.sent;
+            res = _context25.sent;
             if (!res.ok) {
-              _context22.next = 15;
+              _context25.next = 15;
               break;
             }
-            _context22.next = 11;
+            _context25.next = 11;
             return res.json();
           case 11:
-            data = _context22.sent;
+            data = _context25.sent;
             reply = data.response;
-            _context22.next = 15;
+            _context25.next = 15;
             return fetchBackendState(backendUrl);
           case 15:
-            _context22.next = 20;
+            _context25.next = 20;
             break;
           case 17:
-            _context22.prev = 17;
-            _context22.t0 = _context22["catch"](4);
+            _context25.prev = 17;
+            _context25.t0 = _context25["catch"](4);
             updateLocalMetrics('gift', gift.points);
           case 20:
-            _context22.next = 23;
+            _context25.next = 23;
             break;
           case 22:
             updateLocalMetrics('gift', gift.points);
@@ -6550,12 +6999,12 @@ var App = function App() {
             speakText(reply);
           case 26:
           case "end":
-            return _context22.stop();
+            return _context25.stop();
         }
-      }, _callee22, null, [[4, 17]]);
+      }, _callee25, null, [[4, 17]]);
     }));
-    return function (_x21) {
-      return _ref47.apply(this, arguments);
+    return function (_x22) {
+      return _ref51.apply(this, arguments);
     };
   }(), [giftNote, mode, backendUrl, fetchBackendState, updateLocalMetrics, speakText]);
   var stopCamera = useCallback(function () {
@@ -6578,21 +7027,21 @@ var App = function App() {
     setCameraActive(false);
   }, []);
   var startCamera = useCallback(function () {
-    var _ref48 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee23(facingOverride) {
+    var _ref52 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee26(facingOverride) {
       var seq, facing, attempts, stream, lastErr, _i3, _attempts2, constraints, msg;
-      return _regeneratorRuntime().wrap(function _callee23$(_context23) {
-        while (1) switch (_context23.prev = _context23.next) {
+      return _regeneratorRuntime().wrap(function _callee26$(_context26) {
+        while (1) switch (_context26.prev = _context26.next) {
           case 0:
             setFerError('');
             seq = ++camSeqRef.current;
             facing = typeof facingOverride === 'string' ? facingOverride : cameraFacing;
-            _context23.prev = 3;
+            _context26.prev = 3;
             if (!(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) {
-              _context23.next = 7;
+              _context26.next = 7;
               break;
             }
             setFerError('Live camera unavailable here — tap Snap Photo or Upload Selfie below.');
-            return _context23.abrupt("return");
+            return _context26.abrupt("return");
           case 7:
             if (streamRef.current) {
               streamRef.current.getTracks().forEach(function (t) {
@@ -6629,40 +7078,40 @@ var App = function App() {
             _i3 = 0, _attempts2 = attempts;
           case 12:
             if (!(_i3 < _attempts2.length)) {
-              _context23.next = 28;
+              _context26.next = 28;
               break;
             }
             constraints = _attempts2[_i3];
-            _context23.prev = 14;
-            _context23.next = 17;
+            _context26.prev = 14;
+            _context26.next = 17;
             return navigator.mediaDevices.getUserMedia(constraints);
           case 17:
-            stream = _context23.sent;
+            stream = _context26.sent;
             if (!stream) {
-              _context23.next = 20;
+              _context26.next = 20;
               break;
             }
-            return _context23.abrupt("break", 28);
+            return _context26.abrupt("break", 28);
           case 20:
-            _context23.next = 25;
+            _context26.next = 25;
             break;
           case 22:
-            _context23.prev = 22;
-            _context23.t0 = _context23["catch"](14);
-            lastErr = _context23.t0;
+            _context26.prev = 22;
+            _context26.t0 = _context26["catch"](14);
+            lastErr = _context26.t0;
           case 25:
             _i3++;
-            _context23.next = 12;
+            _context26.next = 12;
             break;
           case 28:
             if (stream) {
-              _context23.next = 30;
+              _context26.next = 30;
               break;
             }
             throw lastErr || new Error('Could not open camera');
           case 30:
             if (!(seq !== camSeqRef.current || !ferModalOpenRef.current)) {
-              _context23.next = 33;
+              _context26.next = 33;
               break;
             }
             stream.getTracks().forEach(function (t) {
@@ -6670,32 +7119,32 @@ var App = function App() {
                 t.stop();
               } catch (e) {}
             });
-            return _context23.abrupt("return");
+            return _context26.abrupt("return");
           case 33:
             ferEmaRef.current = null;
             streamRef.current = stream;
             setCameraActive(true);
-            _context23.next = 44;
+            _context26.next = 44;
             break;
           case 38:
-            _context23.prev = 38;
-            _context23.t1 = _context23["catch"](3);
+            _context26.prev = 38;
+            _context26.t1 = _context26["catch"](3);
             if (!(seq !== camSeqRef.current)) {
-              _context23.next = 42;
+              _context26.next = 42;
               break;
             }
-            return _context23.abrupt("return");
+            return _context26.abrupt("return");
           case 42:
-            msg = _context23.t1 && _context23.t1.name === 'NotAllowedError' ? 'Camera permission denied — tap Snap Photo or Upload Selfie below.' : 'Camera unavailable on this device — tap Snap Photo or Upload Selfie below.';
+            msg = _context26.t1 && _context26.t1.name === 'NotAllowedError' ? 'Camera permission denied — tap Snap Photo or Upload Selfie below.' : 'Camera unavailable on this device — tap Snap Photo or Upload Selfie below.';
             setFerError(msg);
           case 44:
           case "end":
-            return _context23.stop();
+            return _context26.stop();
         }
-      }, _callee23, null, [[3, 38], [14, 22]]);
+      }, _callee26, null, [[3, 38], [14, 22]]);
     }));
-    return function (_x22) {
-      return _ref48.apply(this, arguments);
+    return function (_x23) {
+      return _ref52.apply(this, arguments);
     };
   }(), [cameraFacing]);
   useEffect(function () {
@@ -6717,7 +7166,7 @@ var App = function App() {
     if (cameraActive) startCamera(next);
   }, [cameraFacing, cameraActive, startCamera]);
   var analyzeFerFromSource = useCallback(function () {
-    var _ref49 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee24(dataUrlOrVideo) {
+    var _ref53 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee27(dataUrlOrVideo) {
       var isVideo,
         options,
         silent,
@@ -6735,59 +7184,59 @@ var App = function App() {
         ctx,
         res,
         ferPayload,
-        _args24 = arguments;
-      return _regeneratorRuntime().wrap(function _callee24$(_context24) {
-        while (1) switch (_context24.prev = _context24.next) {
+        _args27 = arguments;
+      return _regeneratorRuntime().wrap(function _callee27$(_context27) {
+        while (1) switch (_context27.prev = _context27.next) {
           case 0:
-            isVideo = _args24.length > 1 && _args24[1] !== undefined ? _args24[1] : false;
-            options = _args24.length > 2 && _args24[2] !== undefined ? _args24[2] : {};
+            isVideo = _args27.length > 1 && _args27[1] !== undefined ? _args27[1] : false;
+            options = _args27.length > 2 && _args27[2] !== undefined ? _args27[2] : {};
             silent = !!options.silent;
             if (!silent) setFerBusy(true);
             setFerError('');
-            _context24.prev = 5;
+            _context27.prev = 5;
             result = null;
             if (!isVideo) {
-              _context24.next = 28;
+              _context27.next = 28;
               break;
             }
             videoEl = videoRef.current;
             if (!(!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth)) {
-              _context24.next = 13;
+              _context27.next = 13;
               break;
             }
             if (!silent) {
-              _context24.next = 12;
+              _context27.next = 12;
               break;
             }
-            return _context24.abrupt("return");
+            return _context27.abrupt("return");
           case 12:
             throw new Error('Camera warming up — wait 1 second and tap Capture again.');
           case 13:
             if (!window.FEREngine) {
-              _context24.next = 25;
+              _context27.next = 25;
               break;
             }
-            _context24.next = 16;
+            _context27.next = 16;
             return window.FEREngine.loadWeights('models/fer_weights.json');
           case 16:
-            model = _context24.sent;
+            model = _context27.sent;
             if (!window.FEREngine.predictMultiView) {
-              _context24.next = 23;
+              _context27.next = 23;
               break;
             }
-            _context24.next = 20;
+            _context27.next = 20;
             return window.FEREngine.predictMultiView(videoEl, model, {
               includePreview: !silent,
               includePixels: !silent && mode === 'backend'
             });
           case 20:
-            _context24.t0 = _context24.sent;
-            _context24.next = 24;
+            _context27.t0 = _context27.sent;
+            _context27.next = 24;
             break;
           case 23:
-            _context24.t0 = window.FEREngine.predictGrayscale48(window.FEREngine.imageElementToGrayscale48(videoEl), model);
+            _context27.t0 = window.FEREngine.predictGrayscale48(window.FEREngine.imageElementToGrayscale48(videoEl), model);
           case 24:
-            result = _context24.t0;
+            result = _context27.t0;
           case 25:
             if (silent && result && result.probabilities) {
               prev = ferEmaRef.current;
@@ -6825,32 +7274,32 @@ var App = function App() {
               ctx.drawImage(videoEl, (vW - side) / 2, (vH - side) / 2, side, side, 0, 0, 240, 240);
               setFerPreviewUrl(c.toDataURL('image/jpeg', 0.85));
             }
-            _context24.next = 44;
+            _context27.next = 44;
             break;
           case 28:
             if (!(typeof dataUrlOrVideo === 'string')) {
-              _context24.next = 44;
+              _context27.next = 44;
               break;
             }
             setFerPreviewUrl(dataUrlOrVideo);
             if (!window.FEREngine) {
-              _context24.next = 36;
+              _context27.next = 36;
               break;
             }
-            _context24.next = 33;
+            _context27.next = 33;
             return window.FEREngine.predictFromDataUrl(dataUrlOrVideo, 'models/fer_weights.json', {
               includePixels: !silent && mode === 'backend'
             });
           case 33:
-            result = _context24.sent;
-            _context24.next = 44;
+            result = _context27.sent;
+            _context27.next = 44;
             break;
           case 36:
             if (!(mode === 'backend')) {
-              _context24.next = 44;
+              _context27.next = 44;
               break;
             }
-            _context24.next = 39;
+            _context27.next = 39;
             return fetch("".concat(backendUrl, "/emotion/fer"), {
               method: 'POST',
               headers: getAuthHeaders({
@@ -6862,18 +7311,18 @@ var App = function App() {
               })
             });
           case 39:
-            res = _context24.sent;
+            res = _context27.sent;
             if (!res.ok) {
-              _context24.next = 44;
+              _context27.next = 44;
               break;
             }
-            _context24.next = 43;
+            _context27.next = 43;
             return res.json();
           case 43:
-            result = _context24.sent;
+            result = _context27.sent;
           case 44:
             if (result) {
-              _context24.next = 46;
+              _context27.next = 46;
               break;
             }
             throw new Error('FER weights not available');
@@ -6898,24 +7347,24 @@ var App = function App() {
                 }).catch(function () {});
               }
             }
-            _context24.next = 54;
+            _context27.next = 54;
             break;
           case 51:
-            _context24.prev = 51;
-            _context24.t1 = _context24["catch"](5);
-            if (!silent) setFerError(_context24.t1.message || 'FER analysis failed');
+            _context27.prev = 51;
+            _context27.t1 = _context27["catch"](5);
+            if (!silent) setFerError(_context27.t1.message || 'FER analysis failed');
           case 54:
-            _context24.prev = 54;
+            _context27.prev = 54;
             if (!silent) setFerBusy(false);
-            return _context24.finish(54);
+            return _context27.finish(54);
           case 57:
           case "end":
-            return _context24.stop();
+            return _context27.stop();
         }
-      }, _callee24, null, [[5, 51, 54, 57]]);
+      }, _callee27, null, [[5, 51, 54, 57]]);
     }));
-    return function (_x23) {
-      return _ref49.apply(this, arguments);
+    return function (_x24) {
+      return _ref53.apply(this, arguments);
     };
   }(), [mode, backendUrl, cameraFacing]);
   useEffect(function () {
@@ -6923,17 +7372,17 @@ var App = function App() {
     var cancelled = false;
     var timerId = null;
     var tick = function () {
-      var _ref50 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee25() {
-        return _regeneratorRuntime().wrap(function _callee25$(_context25) {
-          while (1) switch (_context25.prev = _context25.next) {
+      var _ref54 = _asyncToGenerator(_regeneratorRuntime().mark(function _callee28() {
+        return _regeneratorRuntime().wrap(function _callee28$(_context28) {
+          while (1) switch (_context28.prev = _context28.next) {
             case 0:
               if (!cancelled) {
-                _context25.next = 2;
+                _context28.next = 2;
                 break;
               }
-              return _context25.abrupt("return");
+              return _context28.abrupt("return");
             case 2:
-              _context25.next = 4;
+              _context28.next = 4;
               return analyzeFerFromSource(null, true, {
                 silent: true
               });
@@ -6941,12 +7390,12 @@ var App = function App() {
               if (!cancelled) timerId = setTimeout(tick, 900);
             case 5:
             case "end":
-              return _context25.stop();
+              return _context28.stop();
           }
-        }, _callee25);
+        }, _callee28);
       }));
       return function tick() {
-        return _ref50.apply(this, arguments);
+        return _ref54.apply(this, arguments);
       };
     }();
     tick();
@@ -6961,17 +7410,17 @@ var App = function App() {
     setFerPreviewUrl('');
     setFerError('');
   }, []);
-  var testProviderConnection = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee26() {
-    var def, modelMap, keyMap, key, _yield$provRes$json, _yield$provRes$json$c, res, h, provRes, serverHasKey, _data$choices2, _data$choices2$, _data$choices2$$messa, _data$choices3, _data$choices3$, _data$choices3$$messa, headers, _res, data, reply;
-    return _regeneratorRuntime().wrap(function _callee26$(_context26) {
-      while (1) switch (_context26.prev = _context26.next) {
+  var testProviderConnection = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee29() {
+    var def, modelMap, keyMap, key, _yield$provRes$json, _yield$provRes$json$c, res, h, provRes, serverHasKey, _data$choices2, _data$choices2$, _data$choices2$$messa, _data$choices3, _data$choices3$, _data$choices3$$messa, headers, _res2, data, reply;
+    return _regeneratorRuntime().wrap(function _callee29$(_context29) {
+      while (1) switch (_context29.prev = _context29.next) {
         case 0:
           setApiTestStatus({
             loading: true,
             ok: null,
             msg: 'Testing connection...'
           });
-          _context26.prev = 1;
+          _context29.prev = 1;
           def = FREE_PROVIDERS[tempApiProvider];
           modelMap = {
             pollinations: tempPollinationsModel,
@@ -6987,7 +7436,7 @@ var App = function App() {
           };
           key = (keyMap[def.id] || '').trim();
           if (!(def.requiresKey && !key && tempMode === 'direct')) {
-            _context26.next = 9;
+            _context29.next = 9;
             break;
           }
           setApiTestStatus({
@@ -6995,67 +7444,67 @@ var App = function App() {
             ok: false,
             msg: "Enter your ".concat(def.name, " API key first.")
           });
-          return _context26.abrupt("return");
+          return _context29.abrupt("return");
         case 9:
           if (!(tempMode === 'backend')) {
-            _context26.next = 41;
+            _context29.next = 41;
             break;
           }
-          _context26.next = 12;
+          _context29.next = 12;
           return fetch("".concat(tempBackendUrl, "/health"));
         case 12:
-          res = _context26.sent;
+          res = _context29.sent;
           if (res.ok) {
-            _context26.next = 15;
+            _context29.next = 15;
             break;
           }
           throw new Error("HTTP ".concat(res.status));
         case 15:
-          _context26.next = 17;
+          _context29.next = 17;
           return res.json();
         case 17:
-          h = _context26.sent;
-          _context26.next = 20;
+          h = _context29.sent;
+          _context29.next = 20;
           return fetch("".concat(tempBackendUrl, "/providers"), {
             headers: getAuthHeaders({}, tempAuthToken)
           });
         case 20:
-          provRes = _context26.sent;
+          provRes = _context29.sent;
           if (!(provRes.status === 401 || provRes.status === 403)) {
-            _context26.next = 23;
+            _context29.next = 23;
             break;
           }
           throw new Error('Server requires valid APP_AUTH_TOKEN');
         case 23:
           if (!provRes.ok) {
-            _context26.next = 36;
+            _context29.next = 36;
             break;
           }
-          _context26.next = 26;
+          _context29.next = 26;
           return provRes.json();
         case 26:
-          _context26.t3 = _yield$provRes$json = _context26.sent;
-          _context26.t2 = _context26.t3 !== null;
-          if (!_context26.t2) {
-            _context26.next = 30;
+          _context29.t3 = _yield$provRes$json = _context29.sent;
+          _context29.t2 = _context29.t3 !== null;
+          if (!_context29.t2) {
+            _context29.next = 30;
             break;
           }
-          _context26.t2 = _yield$provRes$json !== void 0;
+          _context29.t2 = _yield$provRes$json !== void 0;
         case 30:
-          _context26.t1 = _context26.t2;
-          if (!_context26.t1) {
-            _context26.next = 33;
+          _context29.t1 = _context29.t2;
+          if (!_context29.t1) {
+            _context29.next = 33;
             break;
           }
-          _context26.t1 = (_yield$provRes$json$c = _yield$provRes$json.configured) !== null && _yield$provRes$json$c !== void 0 && _yield$provRes$json$c[def.id];
+          _context29.t1 = (_yield$provRes$json$c = _yield$provRes$json.configured) !== null && _yield$provRes$json$c !== void 0 && _yield$provRes$json$c[def.id];
         case 33:
-          _context26.t0 = !!_context26.t1;
-          _context26.next = 37;
+          _context29.t0 = !!_context29.t1;
+          _context29.next = 37;
           break;
         case 36:
-          _context26.t0 = false;
+          _context29.t0 = false;
         case 37:
-          serverHasKey = _context26.t0;
+          serverHasKey = _context29.t0;
           if (def.requiresKey && !key && !serverHasKey) {
             setApiTestStatus({
               loading: false,
@@ -7069,7 +7518,7 @@ var App = function App() {
               msg: "Connected (".concat(h.provider, ", FER ").concat(h.fer_ready ? 'ready' : 'off', ")")
             });
           }
-          _context26.next = 54;
+          _context29.next = 54;
           break;
         case 41:
           headers = {
@@ -7080,7 +7529,7 @@ var App = function App() {
             headers['HTTP-Referer'] = window.location.origin || 'https://sofia.app';
             headers['X-Title'] = companionName || 'Sofia';
           }
-          _context26.next = 46;
+          _context29.next = 46;
           return fetch(def.url, {
             method: 'POST',
             headers: headers,
@@ -7094,17 +7543,17 @@ var App = function App() {
             })
           });
         case 46:
-          _res = _context26.sent;
-          if (_res.ok) {
-            _context26.next = 49;
+          _res2 = _context29.sent;
+          if (_res2.ok) {
+            _context29.next = 49;
             break;
           }
-          throw new Error("HTTP ".concat(_res.status));
+          throw new Error("HTTP ".concat(_res2.status));
         case 49:
-          _context26.next = 51;
-          return _res.json();
+          _context29.next = 51;
+          return _res2.json();
         case 51:
-          data = _context26.sent;
+          data = _context29.sent;
           reply = ((data === null || data === void 0 ? void 0 : (_data$choices2 = data.choices) === null || _data$choices2 === void 0 ? void 0 : (_data$choices2$ = _data$choices2[0]) === null || _data$choices2$ === void 0 ? void 0 : (_data$choices2$$messa = _data$choices2$.message) === null || _data$choices2$$messa === void 0 ? void 0 : _data$choices2$$messa.content) || (data === null || data === void 0 ? void 0 : (_data$choices3 = data.choices) === null || _data$choices3 === void 0 ? void 0 : (_data$choices3$ = _data$choices3[0]) === null || _data$choices3$ === void 0 ? void 0 : (_data$choices3$$messa = _data$choices3$.message) === null || _data$choices3$$messa === void 0 ? void 0 : _data$choices3$$messa.reasoning) || 'OK').slice(0, 48);
           setApiTestStatus({
             loading: false,
@@ -7112,25 +7561,25 @@ var App = function App() {
             msg: "".concat(def.name, " OK: \"").concat(reply, "\"")
           });
         case 54:
-          _context26.next = 59;
+          _context29.next = 59;
           break;
         case 56:
-          _context26.prev = 56;
-          _context26.t4 = _context26["catch"](1);
+          _context29.prev = 56;
+          _context29.t4 = _context29["catch"](1);
           setApiTestStatus({
             loading: false,
             ok: false,
-            msg: "Error: ".concat(_context26.t4.message)
+            msg: "Error: ".concat(_context29.t4.message)
           });
         case 59:
         case "end":
-          return _context26.stop();
+          return _context29.stop();
       }
-    }, _callee26, null, [[1, 56]]);
+    }, _callee29, null, [[1, 56]]);
   })), [tempApiProvider, tempPollinationsModel, tempGroqModel, tempOpenrouterModel, tempOpencodeZenModel, tempGroqKey, tempOpenrouterKey, tempOpencodeZenKey, tempMode, tempBackendUrl]);
-  var saveSettings = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee27() {
-    return _regeneratorRuntime().wrap(function _callee27$(_context27) {
-      while (1) switch (_context27.prev = _context27.next) {
+  var saveSettings = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee30() {
+    return _regeneratorRuntime().wrap(function _callee30$(_context30) {
+      while (1) switch (_context30.prev = _context30.next) {
         case 0:
           setBackendUrl(tempBackendUrl);
           setAuthToken(tempAuthToken);
@@ -7160,11 +7609,11 @@ var App = function App() {
           localStorage.setItem('mode', tempMode);
           localStorage.setItem('theme', tempTheme);
           if (!(tempMode === 'backend')) {
-            _context27.next = 39;
+            _context30.next = 39;
             break;
           }
-          _context27.prev = 28;
-          _context27.next = 31;
+          _context30.prev = 28;
+          _context30.next = 31;
           return fetch("".concat(tempBackendUrl, "/settings"), {
             method: 'POST',
             headers: getAuthHeaders({
@@ -7185,17 +7634,17 @@ var App = function App() {
             })
           });
         case 31:
-          _context27.next = 33;
+          _context30.next = 33;
           return fetchBackendState(tempBackendUrl);
         case 33:
-          _context27.next = 35;
+          _context30.next = 35;
           return fetchBackendProviders(tempBackendUrl);
         case 35:
-          _context27.next = 39;
+          _context30.next = 39;
           break;
         case 37:
-          _context27.prev = 37;
-          _context27.t0 = _context27["catch"](28);
+          _context30.prev = 37;
+          _context30.t0 = _context30["catch"](28);
         case 39:
           if (tempMode !== 'tiny_local' && window.LocalTinyAI && window.LocalTinyAI.isLoaded()) {
             window.LocalTinyAI.unload().then(function () {
@@ -7206,14 +7655,14 @@ var App = function App() {
           showToast('Settings saved');
         case 42:
         case "end":
-          return _context27.stop();
+          return _context30.stop();
       }
-    }, _callee27, null, [[28, 37]]);
+    }, _callee30, null, [[28, 37]]);
   })), [tempBackendUrl, tempApiProvider, tempThinkingMode, tempPollinationsModel, tempGroqKey, tempGroqModel, tempOpenrouterKey, tempOpenrouterModel, tempOpencodeZenKey, tempOpencodeZenModel, tempMode, tempTheme, currentMod, currentGenderMode, fetchBackendState, showToast]);
-  var saveEditProfile = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee28() {
+  var saveEditProfile = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee31() {
     var cleanPartnerName, cleanPartnerBio, cleanUserName, cleanUserBio, cleanAvatar, storageOk;
-    return _regeneratorRuntime().wrap(function _callee28$(_context28) {
-      while (1) switch (_context28.prev = _context28.next) {
+    return _regeneratorRuntime().wrap(function _callee31$(_context31) {
+      while (1) switch (_context31.prev = _context31.next) {
         case 0:
           cleanPartnerName = (tempCompanionName || '').trim() || 'Sofia';
           cleanPartnerBio = (tempCompanionBio || '').trim();
@@ -7240,11 +7689,11 @@ var App = function App() {
           }
           syncDynamicAppIdentity(cleanPartnerName, cleanAvatar);
           if (!(mode === 'backend')) {
-            _context28.next = 23;
+            _context31.next = 23;
             break;
           }
-          _context28.prev = 14;
-          _context28.next = 17;
+          _context31.prev = 14;
+          _context31.next = 17;
           return fetch("".concat(backendUrl, "/profile/me"), {
             method: 'PUT',
             headers: getAuthHeaders({
@@ -7256,7 +7705,7 @@ var App = function App() {
             })
           });
         case 17:
-          _context28.next = 19;
+          _context31.next = 19;
           return fetch("".concat(backendUrl, "/profile/companion"), {
             method: 'PUT',
             headers: getAuthHeaders({
@@ -7269,51 +7718,51 @@ var App = function App() {
             })
           });
         case 19:
-          _context28.next = 23;
+          _context31.next = 23;
           break;
         case 21:
-          _context28.prev = 21;
-          _context28.t0 = _context28["catch"](14);
+          _context31.prev = 21;
+          _context31.t0 = _context31["catch"](14);
         case 23:
           setShowEditProfile(false);
           showToast(storageOk ? "Updated identity to ".concat(cleanPartnerName) : 'Profile updated (photo too large for local storage)');
         case 25:
         case "end":
-          return _context28.stop();
+          return _context31.stop();
       }
-    }, _callee28, null, [[14, 21]]);
+    }, _callee31, null, [[14, 21]]);
   })), [tempUserName, tempUserBio, tempCompanionName, tempCompanionBio, tempCompanionAvatar, mode, backendUrl, showToast]);
-  var handleReset = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee29() {
+  var handleReset = useCallback(_asyncToGenerator(_regeneratorRuntime().mark(function _callee32() {
     var blank, defaultMems;
-    return _regeneratorRuntime().wrap(function _callee29$(_context29) {
-      while (1) switch (_context29.prev = _context29.next) {
+    return _regeneratorRuntime().wrap(function _callee32$(_context32) {
+      while (1) switch (_context32.prev = _context32.next) {
         case 0:
           if (window.confirm('Reset conversation and bond progress?')) {
-            _context29.next = 2;
+            _context32.next = 2;
             break;
           }
-          return _context29.abrupt("return");
+          return _context32.abrupt("return");
         case 2:
           Object.values(typingIntervals.current).forEach(function (id) {
             return clearInterval(id);
           });
           typingIntervals.current = {};
           if (!(mode === 'backend')) {
-            _context29.next = 12;
+            _context32.next = 12;
             break;
           }
-          _context29.prev = 5;
-          _context29.next = 8;
+          _context32.prev = 5;
+          _context32.next = 8;
           return fetch("".concat(backendUrl, "/reset"), {
             method: 'POST',
             headers: getAuthHeaders()
           });
         case 8:
-          _context29.next = 12;
+          _context32.next = 12;
           break;
         case 10:
-          _context29.prev = 10;
-          _context29.t0 = _context29["catch"](5);
+          _context32.prev = 10;
+          _context32.t0 = _context32["catch"](5);
         case 12:
           blank = {
             affection: 0,
@@ -7333,16 +7782,18 @@ var App = function App() {
           setMessages([]);
           localStorage.removeItem('localChatHistory');
           localStorage.setItem('localState', JSON.stringify(blank));
+          setBrainStatus(IdleBrainEngine.forgetAll());
           if (mode === 'backend') {
             fetchProfile(backendUrl);
             fetchBackendState(backendUrl);
+            fetchBrainStatus(backendUrl);
           }
           showToast('Conversation reset');
-        case 25:
+        case 26:
         case "end":
-          return _context29.stop();
+          return _context32.stop();
       }
-    }, _callee29, null, [[5, 10]]);
+    }, _callee32, null, [[5, 10]]);
   })), [mode, backendUrl, showToast, fetchProfile, fetchBackendState]);
   var intimacyInfo = useMemo(function () {
     var pts = localState.affection || 0;
@@ -7516,6 +7967,9 @@ var App = function App() {
       setShowTinyTtsModal(true);
     },
     tinyTtsStatus: tinyTtsStatus,
+    brainStatus: brainStatus,
+    onConsolidateBrain: handleConsolidateBrain,
+    onForgetBrain: handleForgetBrain,
     onReset: handleReset
   }), React.createElement("main", {
     className: "flex-1 flex flex-col h-full relative z-10 min-w-0"

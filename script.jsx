@@ -49,6 +49,7 @@ const App = () => {
   const [ttsDownloadProgress, setTtsDownloadProgress] = useState(null);
   const [ttsDownloadingId, setTtsDownloadingId] = useState('');
   const [ttsError, setTtsError] = useState('');
+  const [brainStatus, setBrainStatus] = useState(() => (typeof IdleBrainEngine !== 'undefined' ? IdleBrainEngine.getStatus() : null));
 
   // Provider & Model State
   const [backendUrl, setBackendUrl] = useState(() => localStorage.getItem('backendUrl') || window.location.origin);
@@ -362,14 +363,82 @@ const App = () => {
     } catch (e) {}
   }, [getAuthHeaders]);
 
+  const fetchBrainStatus = useCallback(async (url) => {
+    if (mode === 'backend') {
+      try {
+        const res = await fetch(`${url}/brain/status`, { headers: getAuthHeaders() });
+        if (res.ok) {
+          setBrainStatus(await res.json());
+          return;
+        }
+      } catch (e) {}
+    }
+    setBrainStatus(IdleBrainEngine.getStatus());
+  }, [mode, getAuthHeaders]);
+
+  const handleConsolidateBrain = useCallback(async () => {
+    if (mode === 'backend') {
+      try {
+        const res = await fetch(`${backendUrl}/brain/consolidate`, { method: 'POST', headers: getAuthHeaders() });
+        if (res.ok) {
+          const data = await res.json();
+          await fetchBrainStatus(backendUrl);
+          showToast(data.replayed > 0 ? `Learned from ${data.replayed} chat turns` : 'Brain is already up to date');
+          return;
+        }
+      } catch (e) {}
+    }
+    const res = IdleBrainEngine.consolidate(memories);
+    if (Array.isArray(res.memories)) setMemories(res.memories);
+    setBrainStatus(res.brainStatus);
+    showToast(res.replayed > 0 ? `Idle brain learned from ${res.replayed} turns` : 'Brain is already up to date');
+  }, [mode, backendUrl, getAuthHeaders, fetchBrainStatus, memories, showToast]);
+
+  const handleForgetBrain = useCallback(async () => {
+    if (mode === 'backend') {
+      try {
+        const res = await fetch(`${backendUrl}/brain/forget`, { method: 'POST', headers: getAuthHeaders() });
+        if (res.ok) {
+          const d = await res.json();
+          if (d.brain) setBrainStatus(d.brain);
+          showToast('Learned brain memory cleared');
+          return;
+        }
+      } catch (e) {}
+    }
+    setBrainStatus(IdleBrainEngine.forgetAll());
+    showToast('Learned brain memory cleared');
+  }, [mode, backendUrl, getAuthHeaders, showToast]);
+
   useEffect(() => {
     if (mode === 'backend') {
       fetchBackendState(backendUrl);
       fetchBackendProviders(backendUrl);
       loadChatHistory(backendUrl);
       fetchProfile(backendUrl);
+      fetchBrainStatus(backendUrl);
+    } else {
+      setBrainStatus(IdleBrainEngine.getStatus());
     }
-  }, [mode, backendUrl, fetchBackendState, fetchBackendProviders, loadChatHistory, fetchProfile]);
+  }, [mode, backendUrl, fetchBackendState, fetchBackendProviders, loadChatHistory, fetchProfile, fetchBrainStatus]);
+
+  // Automatic zero-interruption idle consolidation loop for offline/APK modes
+  useEffect(() => {
+    if (mode === 'backend' || isTyping || !brainStatus || !brainStatus.pending_episodes) return;
+    const timer = setTimeout(() => {
+      const runIdle = () => {
+        const res = IdleBrainEngine.consolidate(memories);
+        if (Array.isArray(res.memories) && res.replayed > 0) setMemories(res.memories);
+        setBrainStatus(res.brainStatus);
+      };
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(runIdle, { timeout: 2000 });
+      } else {
+        runIdle();
+      }
+    }, 25000);
+    return () => clearTimeout(timer);
+  }, [mode, isTyping, messages.length, brainStatus, memories]);
 
   useEffect(() => {
     if (messages.length === 0) {
@@ -560,6 +629,7 @@ const App = () => {
       ferResult,
       userName,
       userBio,
+      learnedHint: IdleBrainEngine.summarizePrompt(),
     };
 
     const effectiveThinking = forceNoThink ? false : thinkingMode;
@@ -620,6 +690,7 @@ const App = () => {
       ferResult,
       userName,
       userBio,
+      learnedHint: IdleBrainEngine.summarizePrompt(),
     });
     const recentMsgs = historySnapshot
       .filter((m) => m.type === 'text' && m.text)
@@ -904,6 +975,19 @@ const App = () => {
       ]);
       setIsTyping(false);
 
+      if (mode === 'backend') {
+        fetchBrainStatus(backendUrl);
+      } else if (customType === 'text') {
+        IdleBrainEngine.recordEpisode({
+          userText: text,
+          aiReply: responseText,
+          intent: detectLocalIntent(text),
+          mod: currentMod,
+          gender: currentGenderMode,
+        });
+        setBrainStatus(IdleBrainEngine.getStatus());
+      }
+
       if (companionType === 'text') {
         const shouldSpeak = spokenTurnRef.current;
         spokenTurnRef.current = false;
@@ -918,7 +1002,7 @@ const App = () => {
     } finally {
       isSendingRef.current = false;
     }
-  }, [inputValue, messages, mode, backendUrl, currentMod, currentGenderMode, apiProvider, thinkingMode, userName, ferResult, tinyAiStatus, responseStyle, moodVal, getAuthHeaders, getActiveProviderConfig, fetchBackendState, callDirectCloudProvider, callTinyLocalAI, updateLocalMetrics, computeLocalResponse, simulateTypewriter, speakText, showToast]);
+  }, [inputValue, messages, mode, backendUrl, currentMod, currentGenderMode, apiProvider, thinkingMode, userName, ferResult, tinyAiStatus, responseStyle, moodVal, getAuthHeaders, getActiveProviderConfig, fetchBackendState, fetchBrainStatus, callDirectCloudProvider, callTinyLocalAI, updateLocalMetrics, computeLocalResponse, simulateTypewriter, speakText, showToast]);
 
   const chatDictation = useChatDictation({
     speechLang: callSession.speechLang,
@@ -1330,9 +1414,11 @@ const App = () => {
     setMessages([]);
     localStorage.removeItem('localChatHistory');
     localStorage.setItem('localState', JSON.stringify(blank));
+    setBrainStatus(IdleBrainEngine.forgetAll());
     if (mode === 'backend') {
       fetchProfile(backendUrl);
       fetchBackendState(backendUrl);
+      fetchBrainStatus(backendUrl);
     }
     showToast('Conversation reset');
   }, [mode, backendUrl, showToast, fetchProfile, fetchBackendState]);
@@ -1441,6 +1527,9 @@ const App = () => {
         tinyAiStatus={tinyAiStatus}
         onOpenTinyTts={() => { setSidebarOpen(false); setShowTinyTtsModal(true); }}
         tinyTtsStatus={tinyTtsStatus}
+        brainStatus={brainStatus}
+        onConsolidateBrain={handleConsolidateBrain}
+        onForgetBrain={handleForgetBrain}
         onReset={handleReset}
       />
 

@@ -3,8 +3,8 @@
   "version": "2.2.0",
   "description": "Sofia — Termux & Backend-less Android 7.0+ Edition",
   "scripts": {
-    "test": "python3 -m py_compile brain.py app.py emotion/*.py memory/*.py harness/*.py && python3 -m unittest discover -s tests -p \"test_*.py\" -v && node --check script.js local_ai.js fer_inference.js local_tts.js",
-    "lint": "python3 -m pyflakes brain.py app.py emotion/*.py memory/*.py harness/*.py",
+    "test": "python3 -m py_compile brain.py brain_learner.py app.py emotion/*.py memory/*.py harness/*.py && python3 -m unittest discover -s tests -p \"test_*.py\" -v && node --check script.js local_ai.js fer_inference.js local_tts.js",
+    "lint": "python3 -m pyflakes brain.py brain_learner.py app.py emotion/*.py memory/*.py harness/*.py",
     "build": "node scripts/build_ui.js"
   },
   "devDependencies": {
